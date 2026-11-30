@@ -1,0 +1,24 @@
+PRE-REGISTRATION — daily run 30 Nov 2026, written 16:51 ET BEFORE any of N13–N15 was run.
+Data: day zips 12, 16, 18, 20, 23 (14:00), 24, 25 (14:00), 30 Nov (15:30; no close copy); lean files 5 Nov – 30 Nov (13 days).
+App code scored = origin/main v0.44.0. Nothing in the app is changed by this run.
+
+Forward-only items scored today (rules fixed earlier, no refit):
+  F1 = lean rule E with X 0.10, cooldown 15 (from 26 Nov).  F2 = M2 opening 5-min money sign -> SPX 09:35->10:35 (from 26 Nov).
+  H4/H5/H6 + AM bought calls (pre-registered 25 Nov, research/unusual + hyp.py): OUT OF SAMPLE day 2 = 30 Nov.
+
+N13 — clusters of unusual "new positions" flags (v0.44.0 defaults, cut-offs from PREVIOUS sessions only, as n10.py).
+  Cluster = the 3rd new-position flag in the same direction inside a rolling 10-minute window; entry = that flag's minute;
+  after an entry, the same direction can't enter again for 20 min. Score = SPX 20 min later x direction minus the mean of
+  all single-leg 0DTE orders that day in that direction (UN._score style). PASS if pooled cluster edge > the single-flag
+  pooled edge on the same days AND >= 6 of the days with clusters are positive. Else FAIL.
+
+N14 — SPX vs SPY 0DTE flow divergence. 5-min bars 09:45–15:25. Net flow = sum(aggr x cp x size) over single-leg (spread_leg
+  False), valid, non-ETH, same-day-expiry prints; SPX from prints.parquet, SPY from x_spy_prints.parquet (no replay rows).
+  Event = bar where both nets are non-zero and have opposite signs. Trade in the direction of the SPY net, SPX bar close ->
+  15 min later. Edge = mean(points x dir) minus same-day 15-min drift x dir. PASS if pooled edge > +0.5 pt AND >= 5 of 8 days
+  positive. (Mirror: if pooled edge < −0.5 and <= 3/8 days positive, report "follow SPX flow" as a lead, in-sample only.)
+
+N15 — 0DTE max-OI pin, 14:00 -> 15:30. At the first chain snapshot at/after 14:00 ET, K = the 0DTE strike with the largest
+  call+put OI within ±50 pts of spot. Pin = |SPX(15:30) − K| < |SPX(14:00) − K|. Control = the mirror strike
+  K' = 2*spot − K rounded to 5. Days = zips with a 14:00 snapshot and SPX known at 15:30 (lean file / spx1m, no fill).
+  PASS if pin rate on K >= 2/3 of days AND higher than on K', AND mean shrink of the distance > 0. Else FAIL.

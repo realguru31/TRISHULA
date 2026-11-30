@@ -529,3 +529,100 @@ f) NEW IDEAS (pre-registered 16:49 ET)
 Verdict: nothing has 15 days, so nothing to APPROVE. The leading candidate is now firmer: unusual **new positions** passed its
 pre-registered robustness test (h20/h30 +, AM and PM +, every leave-one-day-out +). Next to it: lean A (12 days, 94th pct),
 S1 middle / S4 middle (6/7), DT v2 follow (5/7). Missed day: 27 Nov. Next forward scoring is Mon 30 Nov, if the app is running.
+
+## §26 · 30 Nov — daily research run #5 (scheduled; scoring only, nothing in the app changed)
+**Data: 15:30 copy only. The recorder died again between 15:31 and 15:46 ET.** Shipped: 12:00, 14:00, 15:30 (56.7 MB). There's no
+close copy, and no unusual/2026-11-30_*.json baseline (it's written after the close). The last lean save was at 15:31 (362 RTH min).
+The standalone SPX BB writer kept committing until after 16:45, so only the TRISHULA recorder stopped. 15:30 status: v0.44.0,
+started ~06:39 ET (uptime 531 min), 1.52 M prints, **rss 1,517 MB, peak 1,899 MB, mem_thins 153 (11 at 14:00)**, 40 errors,
+auto_recovered 0. This is the same pattern as 25 Nov (died 14:34–14:49 at ~1.3 M prints, peak 1,668) and 24 Nov (restart at
+~1.8 GB). The memory thinning ran ~14× more often between 14:00 and 15:30 and then the process vanished. I read it as a
+memory ceiling at roughly 1.3–1.5 M prints / ~1.9 GB peak. That's still an inference: no crash record is readable from here.
+Effect on research: every day with > ~1.3 M prints loses its last 30–90 min (25 Nov, 30 Nov), and the unusual baseline for
+that day is never written, so tomorrow's cut-offs use one session fewer. **Suggested fix to test (needs APPROVE; no code was
+touched):** make the 15:30 ship also write unusual/<day>_<mkt>.json, and/or ship a 15:00 copy, until the memory ceiling is fixed.
+Market (Yahoo ^GSPC): open 7328.27 (+30.8 gap over 27 Nov's 7297.49), low 7304.94, high 7372.70, close 7344.73.
+Scripts, pre-registration and outputs: research/daily/2026-11-30/ (prereg.txt written 16:51 ET, before N13–N15 were run).
+App code scored = origin/main v0.44.0. Cost 0.5 pt per round trip. Days now: lean 13 (5 Nov – 30 Nov), zips 8.
+state/calls/ still doesn't exist, so the option-priced call log can't be scored (4th run in a row).
+
+a) LEAN (single-leg 0DTE, 13 days, null = 200 time-shifted-flow runs; 30 Nov to 15:31)
+   rule  total   days up  trades  all-prints  null p50/p95  pctile   30 Nov
+   A    +335.6    6/13      23      −41.9     −57 / +406     91 %    −31.9 (2 trades)
+   B    −177.0    7/13     133     +199.9    −218 / +174     55 %    +36.7
+   D     +34.1    7/13      89     +138.2    −343 / +18      96 %     −3.5
+   E    −343.7    6/13     107     −113.4     −91 / +378     18 %    −31.4 (9 trades)
+   A slipped from the 94th to the 91st percentile, and its 13-day total is still carried by 5 Nov and 25 Nov (1 trade each).
+   D is now above its null's 95th percentile, but that's because the null is very negative (89 trades × cost). The rule
+   itself is +34 over 13 days with 7/13 up, so it isn't worth trading.
+   E neighbourhood (13-day totals), X × cooldown 5/7/10/12/15:
+     X .10: +49 −2 +183 +9 +377 · .125: −138 −111 +11 −26 +30 · .15: −243 −385 −344 −303 −193 · .175: ≤ −408 · .20: ≤ −271
+   The ridge is still X 0.10 (it was +426 at cool 15 on 12 days). The default E (X .15 / cool 10) is still in the valley.
+   **F1 (E at X .10 / cool 15), forward day 1: −49.7** (4 trades, all losers: long 09:35, short 12:30, long 12:53, short 14:46).
+   Rolling-window lean variants still barely trade (0–17 trades in 13 days, all ≤ 0).
+   M1 money-state flips: 172 flips · edge vs drift +0.31 / −0.27 / +0.01 at 10/20/30 · 6/13 days + → still NO EDGE.
+   **F2 (M2, forward day 1): right.** Money −1 against a +30.8 gap; SPX 09:35→10:35 −24.0. Cumulative 12/13 (92 %), including
+   in-sample. It's 1/1 out of sample; it needs many more forward days.
+   N4 morning lean → afternoon: 10/13 (77 %). 30 Nov: AM +2,869 → PM +18.4, right. Descriptive.
+b) DT tab (8 zip days, recomputed offline; edge20 = fw20 − same-day random; signals overlap, so t is optimistic)
+   DT v2 follow 24 sig · edge20 +6.0 · 5/7 days + (no follow signal fired on 30 Nov) · follow & GEX>0 still 9 sig on 2 days
+   DT v2 initiation 109 · edge20 −2.5 · 1/8 days + (30 Nov −3.6, 15 sig) → consistently negative, now 8 days
+   S1 middle/more 187 · edge20 +3.8 · edge30 +5.2 · **7/8 days +** (30 Nov +4.1, 21 sig) · S1 fewer +1.7 (5/8)
+   S4 middle 25 · +6.2 · 6/7 (no S4 middle today) · S6 fewer 83 · +2.8 · 7/8 · S6 middle +2.2 (5/8) · S7 more 53 · +4.8 · 5/7
+   S3 and S5 are ≤ 0 everywhere (S5 = initiation, 1/8).
+c) ORDERFLOW
+   Extremes: fade 19 · 37 % · −5.0 @30 (2/7 days +); follow 46 · 54 % · +2.0 (sess on: 28 · 57 % · +2.9, 4/10 days).
+     Walk-forward verdict: 30 Nov sess-on said FOLLOW: 5 events, −14.4. Cumulative WF: sess off 15 trades −94.7, sess on 17 −45.5.
+   Unusual flags, v0.44.0 code (cut-offs from PREVIOUS sessions only), SPX 20 min, edge vs same-day same-direction orders:
+     new positions  8 days · 419 flags · +2.10 pooled · 7/8 days + (drop mid ON: 334 · +2.34 · **8/8 days +**)
+                    30 Nov: 45 flags · −0.16 (first negative day; drop mid ON +1.0)
+     big orders     5 days · 152 · +2.54 · 4/5 (drop mid on 134 · +3.45 · 4/5). 30 Nov: 98 flags, +0.2. The previous high was
+                    40 (25 Nov). The likely reason is that the cut-offs fell back on thin baselines (25 Nov's 14:00-only session), but
+                    I haven't checked that.
+     paying up      4 days · 38 · +7.3 · 2/4 (30 Nov 7 · −3.2) · bursts 5 days · −0.6 · 2/5 → no
+   N10 robustness re-run with day 8: h10 +0.33 (4/8) · h20 +2.10 (7/8) · h30 +1.87 (6/8) · AM +2.77 (5/7) · PM +1.38 (6/7) ·
+     leave-one-day-out +1.91 … +2.37. Still passes, but today was flat.
+   Pre-registered 25 Nov, OUT OF SAMPLE, now 2 days (25 + 30 Nov), 20 min, + = the rule made money:
+     H4 fade biggest orders     in-sample +2.39 (5/5) → OOS −5.78 (84 orders, 0/2 days) ✗✗
+     H5 PM sold calls follow    in-sample +2.39 (6/6) → OOS −1.41 (3,841, 1/2: 30 Nov +) ✗
+     H6 AM bought puts fade     in-sample +2.79 (4/5) → OOS −1.44 (1,850, 1/2: 30 Nov +) ✗
+     AM bought calls follow     in-sample +0.45 (2/5) → OOS −2.27 (2,783, 0/2) ✗✗
+     None holds out of sample. H4 is the clearest failure.
+   Random-entry cost baseline (1DTE 1-ITM, ask in / bid out 30 min later), 8 days · 1,060 entries: −0.58 pts/contract
+     (median −1.05), win 44 %, spread 0.35. 30 Nov −1.06. That's the bar the call log has to beat.
+   N5 SPY sweep proxy: 5 days · −1.40 pooled · 0/5 → FAIL confirmed. The SPY tape still has no exchange field, so a true
+     multi-exchange sweep test is impossible.
+   ES / SPY net delta $ (5-min) vs SPX: same-bar corr ES +0.21 · SPY +0.44 (30 Nov: ES −0.26, SPY +0.56); next bar ES −0.01 ·
+     SPY −0.22. Same-bar only; if anything SPY flow mean-reverts next bar.
+d) SPX BB disconnect z: the archive is extended to 30 Nov (bb_archive.json, now 17–25 + 30 Nov RTH, 8 sessions, 81 episodes)
+   z<−2 (width cheap): e15 +4.5 (6/8 days +) · e30 +1.9 (5/8) · **e60 +3.5 (8/8 days +)**
+   z>+2 (width rich):  e15 −1.6 (3/8) · e30 +0.1 (4/8) · e60 −3.2 (2/8 +, i.e. reverts 6/8)
+   30 Nov: 13 episodes, e60 −side +2.0 (held), +side +0.7 (didn't). The 60-min reversion on the cheap side has now held 8/8
+   sessions. The same caveat stands: the width is a discrete 5-pt-step ratio, so part of it is mechanical. Descriptive only;
+   it needs 15 sessions and a tradable version (the straddle itself, not the width).
+e) TERRAIN
+   (i) No VolSignals/Dan screenshots reach this scheduled run (they're chat attachments), so the shape score is skipped again.
+   (ii) H3 max/min lines (app defaults, now 8 days incl. 30 Nov):
+        Gamma: no new resolved touch on 30 Nov, so it's still 8 (A MIN 4: 50 % vs null 38 %; B MAX 4: 75 % vs 68 %) → too few
+        Delta Change: 0 resolved touches (8 days) → the lines never get touched
+        Charm B MIN: 15 touches · 47 % reversal vs null 53 % · 2/5 days (30 Nov: 6 touches, 83 % vs 75 %) → no edge
+   TG (the same 400-config Gamma grid as §25, re-run with 30 Nov). 30 Nov is the first day with chain snapshots all day, so
+       there are now 20–23 checkpoints per config on 5–7 days (18 before). H1' within-day rho, field at spot vs next-60-min range:
+       min −0.27, median +0.03, max +0.53. The best is opening · 0DTE+book.35 · Vol-else-OI .25 · Aggregate at −0.27. §25's best
+       (signed all · 0DTE+book1 · Aggregate, −0.38) weakened to −0.25. Max-null 5th percentile −0.53 → **NO**, and the best
+       setting doesn't stay the best from run to run.
+       Current default (naive · 0DTE+book.35 · Vol-else-OI .25 · Aggregate): rho +0.03, toward-zero 56 % (n 9), red at spot 85 %.
+       H2' toward the nearest zero: per-config n is still 1–10, and the max-null 95th pct is 100 % → no information.
+       By sign source (median rho): naive +0.06 · opening −0.08 · signed all +0.20 · single-leg +0.17. Aggregate −0.07 vs
+       Per-strike +0.21. "Opening + Aggregate" is the only family that leans the predicted way, and it's inside noise.
+f) NEW IDEAS (pre-registered 16:51 ET in prereg.txt before running; n13.py, n14.py, n15.py)
+   N13 clusters of new-position flags (3 same-direction in 10 min, 20-min re-entry lock): 44 clusters · +1.75 pooled · 6/8 days +,
+     vs single flags +2.10 on the same days → **FAIL** (clustering doesn't add; per day −4.6 … +10.1, noisier).
+   N14 SPX vs SPY 0DTE flow divergence → follow SPY: 49 events · −1.35 pts · edge −1.22 · right 41 % · 2/4 days (SPY tape only
+     exists for 23/24/25/30 Nov with usable overlap) → **FAIL**. The mirror (follow SPX flow) is +1.2, but on 2/4 days, so no lead.
+   N15 0DTE max-OI pin, 14:00 → 15:30: only 4 days usable (20/24 Nov have no 14:00 snapshot; 23/25 Nov have no SPX at 15:30).
+     Pin 1/4 · mean shrink −2.5 pts; mirror strike 1/4 · −11.2 → **FAIL** (no pin; 30 Nov K 7300 with 15.8k OI, SPX stayed ~50 above).
+Verdict: nothing has 15 days, so nothing to APPROVE. Standing after day 8: unusual **new positions** (7/8 days +, 8/8 with
+drop mid ON; 30 Nov was flat), S1 middle (7/8), S6 fewer (7/8), SPX BB cheap-width 60-min reversion (8/8, descriptive),
+lean A (13 days, 91st pct, slipping). Failed or negative: DT initiation / S5 (1/8), extremes fade, H4–H6 out of sample, N13–N15,
+SPY sweep proxy, M1. Forward-only: F1 −49.7 (day 1), F2 right (day 1).
