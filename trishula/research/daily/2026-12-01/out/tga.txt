@@ -1,0 +1,49 @@
+configs 400 · checkpoints per config median 26.0 · days 8.0
+rho distribution (within-day): min -0.30 p5 -0.24 median -0.10 p95 0.26 max 0.34
+toward share: min 14% median 58% max 100%
+
+best 8 by most negative rho (H1 prediction rho<0):
+                                                                 rho  toward     n   nh  days  red
+signed all|0+1DTE+book.35|Volume (today's flow)|1.0|Aggregate  -0.30     NaN  26.0  0.0   6.0  0.0
+signed all|0+1DTE+book.35|Volume (today's flow)|0.05|Aggregate -0.30     NaN  26.0  0.0   6.0  0.0
+signed all|0+1DTE+book.35|Volume (today's flow)|0.25|Aggregate -0.30     NaN  26.0  0.0   6.0  0.0
+signed all|0DTE+book1|Volume (today's flow)|1.0|Aggregate      -0.29     NaN  26.0  0.0   6.0  0.0
+signed all|0DTE+book.35|Volume (today's flow)|0.05|Aggregate   -0.29     NaN  26.0  0.0   6.0  0.0
+signed all|0DTE+book1|Volume (today's flow)|0.25|Aggregate     -0.29     NaN  26.0  0.0   6.0  0.0
+signed all|0DTE+book1|Volume (today's flow)|0.05|Aggregate     -0.29     NaN  26.0  0.0   6.0  0.0
+signed all|0DTE+book.35|Volume (today's flow)|0.25|Aggregate   -0.29     NaN  26.0  0.0   6.0  0.0
+
+best 8 by toward share (H2 prediction >50%):
+                                                              rho  toward     n    nh  days   red
+signed all|0+1DTE|OI + Volume|0.05|Aggregate                -0.14    1.00  29.0   1.0   8.0  0.00
+signed all|0+1DTE|OI (opening book)|1.0|Aggregate            0.24    1.00  29.0   1.0   8.0  0.00
+single-leg|0DTE|OI + Volume|1.0|Per-strike                   0.24    0.82  29.0  17.0   8.0  0.24
+single-leg|0DTE|OI + Volume|0.25|Per-strike                  0.25    0.81  29.0  16.0   8.0  0.24
+opening|0+1DTE+book.35|Volume (today's flow)|0.25|Aggregate  0.05    0.80  26.0   5.0   6.0  0.12
+opening|0DTE+book.35|Volume (today's flow)|1.0|Aggregate     0.05    0.80  26.0   5.0   6.0  0.15
+opening|0DTE+book1|Volume (today's flow)|0.05|Aggregate      0.05    0.80  26.0   5.0   6.0  0.15
+opening|0+1DTE+book.35|Volume (today's flow)|0.05|Aggregate  0.05    0.80  26.0   5.0   6.0  0.12
+
+max-null (200 within-day shuffles): best-config rho 5th pct -0.44 (observed best -0.30) · best toward 95th pct 100% (observed best 100%)
+  naive|0DTE+book.35|Vol else OI (legacy)|0.25|Aggregate {'rho': -0.12, 'toward': 0.6, 'n': 26.0, 'nh': 15.0, 'days': 6.0, 'red': 0.69}
+  naive|0DTE|OI (opening book)|1.0|Aggregate {'rho': -0.22, 'toward': 0.42, 'n': 29.0, 'nh': 12.0, 'days': 8.0, 'red': 0.45}
+
+by sign source (median over configs):
+             rho  toward   red
+naive      -0.10    0.56  0.45
+opening    -0.13    0.64  0.27
+signed all  0.19    0.62  0.50
+single-leg  0.04    0.64  0.27
+
+by expiry set:
+                 rho  toward   red
+0+1DTE         -0.02    0.62  0.28
+0+1DTE+book.35 -0.10    0.57  0.46
+0DTE           -0.02    0.64  0.26
+0DTE+book.35   -0.11    0.57  0.46
+0DTE+book1     -0.11    0.58  0.46
+
+by field mode:
+             rho  toward   red
+Aggregate  -0.14    0.54  0.51
+Per-strike  0.06    0.62  0.31

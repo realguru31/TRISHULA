@@ -1,0 +1,32 @@
+PRE-REGISTRATION — daily run 1 Dec 2026, written ~17:16 ET BEFORE any of N16–N19 was run.
+Data: day zips 12, 16, 18, 20, 23 (14:00), 24, 25 (14:00), 30 Nov (15:30), 1 Dec (close); lean files 5 Nov – 1 Dec (14 days).
+App code scored = origin/main v0.44.1. Nothing in the app is changed by this run.
+
+Forward-only items scored today (rules fixed earlier, no refit):
+  F1 = lean rule E with X 0.10, cooldown 15 (from 26 Nov).  F2 = M2 opening 5-min money sign -> SPX 09:35->10:35 (from 26 Nov).
+  H4/H5/H6 + AM bought calls (pre-registered 25 Nov): OUT OF SAMPLE day 3 = 1 Dec.
+
+N16 — robustness / data correction, NOT an edge idea. 1 Dec's tape for the 1 Dec expiry contains 30 Nov's whole session
+  (src "replay", 234k contracts, recorder started 01:38 ET) and the first chain OI at 01:40 is the stale pre-30 Nov OI.
+  Re-score unusual "new positions" (v0.44.1 UN._prep/UN.detect, cut-offs from previous sessions only) with
+  (a) prints before (day − 1 calendar day) 16:15 ET dropped from the cumulative volume, and
+  (b) OI = the last chain snapshot at/before 09:30 ET (else the first).
+  Report all 9 days both ways. Expectation: identical or nearly so on 12 – 30 Nov; 1 Dec gets a normal flag count.
+  No PASS/FAIL; it only decides which 1 Dec number enters the cumulative table (the as-coded one is reported too).
+
+N17 — SPX BB disconnect, tradable version. Episodes exactly as bb.py (|z|>2 of width/straddle ratio, 30-min rolling,
+  30-min cooldown per sign), days with a zip whose chain_snapshots cover the episode (+60 min).
+  Trade on z < −2 (width cheap): BUY the 0DTE straddle at the strike nearest spot (5-pt grid) at the ASK of the first chain
+  snapshot at/after the episode minute; SELL at the BID of the first snapshot at/after +60 min (no exit after 15:55;
+  episodes whose exit would fall later are skipped). P&L in SPX points per straddle.
+  Control = the same trade at every 5th RTH minute of the same day (10:00 – 14:55) with the same costing.
+  Edge = episode P&L − same-day control mean. PASS if pooled edge > 0 AND >= 2/3 of days with an episode have edge > 0.
+  Mirror (z > +2 → SELL the straddle at the bid, buy back at the ask 60 min later) reported with the same rules.
+
+N18 — DT confluence: S1/middle signal that has an S6 signal (any tier) of the SAME direction within ±5 min.
+  Score = SPX 20 min later × direction minus the same-day random 20-min mean (as dtsum edge20).
+  PASS if the confluence edge20 > S1/middle-alone edge20 on the same days AND >= 2/3 of days with a confluence are +.
+
+N19 — late 0DTE flow → close. From the lean files (single-leg, 0DTE, g == 0 rows): net = Σ(sb − sr) over 14:30–14:59 ET.
+  Direction = sign(net). Move = SPX 15:50 close − SPX 15:00 close (lean-file SPX 1-min; days without SPX at 15:50 skipped).
+  PASS if hit rate >= 65 % AND mean (move × direction) > +2 pts. Else FAIL. Mirror reported (fade) but only as a lead.
