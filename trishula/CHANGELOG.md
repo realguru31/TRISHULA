@@ -3,6 +3,20 @@
 Semantic versioning: MAJOR.MINOR.PATCH. The running version is shown in the app's
 status bar, every tab footer, and the Recorder diagnostics panel.
 
+## v0.44.1 — 2026-12-01 · memory: container cap watched, SPY options off, 15:50 copy
+
+- The app died 25 Nov ~14:35 and 30 Nov ~15:35 (no close copy either day; 27 Nov not recorded). 30 Nov at 15:30:
+  rss 1,517 MB, peak 1,899, 153 memory thins. Streamlit Community Cloud caps an app at ~690 MB–2.7 GB and kills on the
+  CONTAINER's total (server + browser sessions + cache), which our process size (rss) under-reads.
+- Memory guard now also reads the container's own use and cap (Linux cgroup) and thins at 75 % / folds at 85 % of the
+  real cap (old fixed 1,400 / 1,800 MB rss limits kept). Status line shows "container x.xx / y.yy GB (n %)";
+  status.json keeps container use/cap/peak and a 5-min memory log (mem_log) — the next crash leaves evidence.
+- SPY options no longer recorded (user: focus on SPX + ES order flow). 30 Nov: 1.36 M SPY prints (86 MB tape) and the
+  SPY unusual pass peaked at ~510 MB. OrderFlow market choice: SPX / ES / SPX + ES. (X_SPY in core/recorder.py.)
+- Unusual flags: the pass copies only the rows it keeps (SPX peak 429 → 349 MB on 30 Nov data; same flags).
+- 15:50 safety copy of the day data.
+- TASTIER stays: measured at ~25–31 MB per render on 30 Nov data — not where the memory goes.
+
 ## v0.44.0 — 2026-11-25 · unusual options: no repaint (flags vs previous sessions) + track record · pockets off
 
 - OrderFlow unusual flags no longer rank the day so far (top N repainted: early flags vanished as bigger orders came,

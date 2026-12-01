@@ -45,6 +45,11 @@ BOOK_BAND = 0.07         # strikes within ±7 % of spot
 BOOK_STEP = 25.0         # every 25-pt strike (the size sits there; keeps it to ~1–2k symbols)
 BOOK_TYPES = ("regular", "quarterly", "end-of-month", "monthly")  # v0.19.3: extra (non 0/1DTE) expiries replay only the last 2 h
 MEMLOG_SEC = 300        # v0.19.3: one memory line in the platform log every 5 min
+def _rnd(x):
+    return round(x) if isinstance(x, (int, float)) and x == x else None
+
+
+X_SPY = False           # v0.44.1: SPY options not recorded (user: focus on SPX + ES order flow; memory)
 SWEEP_EACH, SWEEP_SEC = 14, 300   # v0.18.0 L20h: 1-min candle sweep, 0DTE+1DTE, ±14 strikes (~±70 pts), every 5 min
 BACKFILL_EACH = 45         # L16d: 1-min option-candle backfill, strikes each side of spot (0DTE, C+P → ≤ 182 contracts)
 REPLAY_QUIET_SEC = 6      # replay considered complete after this long without replayed prints
@@ -639,7 +644,14 @@ class Recorder:
             try:
                 ui = self.ui_state
                 caches = {k: len(v) for k, v in ui.items() if isinstance(v, dict)}
-                print(f"[mem] {now_et():%H:%M:%S} rss {_mem.rss_mb():,.0f} MB · prints {self.n_prints:,} · c1m {len(self.c1m):,} · "
+                cg_, cap_ = _mem.container_mb()
+                row = dict(t=f"{now_et():%H:%M}", rss=round(_mem.rss_mb()), cg=round(cg_) if cg_ == cg_ else None,
+                           cap=round(cap_) if cap_ == cap_ else None, prints=self.n_prints, chain=len(self.chain_rows),
+                           xprints={k: sum(len(c) for c in v) + len(self._xbuf.get(k, [])) for k, v in
+                                    getattr(self, "_xchunks", {}).items()}, caches=caches)
+                self.mem_hist = (getattr(self, "mem_hist", []) + [row])[-80:]     # v0.44.1: kept in status.json
+                print(f"[mem] {now_et():%H:%M:%S} rss {_mem.rss_mb():,.0f} MB · container {cg_:,.0f} / {cap_:,.0f} MB · "
+                      f"prints {self.n_prints:,} · c1m {len(self.c1m):,} · "
                       f"c5 {len(self.c5):,} · chain rows {len(self.chain_rows):,} · legs {len(self.legs)} · "
                       f"subscribed {sorted(self._subscribed)} · caches {caches}", flush=True)
             except Exception as e:                            # noqa: BLE001
@@ -787,8 +799,10 @@ class Recorder:
         if not _ok(spot):
             return
         legs, info = {}, {}
-        spy = await get_option_chain(sess, "SPY")
-        se = min((d for d in spy if d >= today), default=None)
+        se = None
+        if X_SPY:                                         # v0.44.1: SPY options off by default (memory: ~1.4M prints/day)
+            spy = await get_option_chain(sess, "SPY")
+            se = min((d for d in spy if d >= today), default=None)
         if se:
             ref = spot / 10.0
             for o in spy[se]:
@@ -1085,7 +1099,13 @@ class Recorder:
         r = mem.rss_mb()
         self.rss_mb = r
         self.rss_peak = max(getattr(self, "rss_peak", 0.0), r if r == r else 0.0)
-        if r == r and r > mem.HARD_MB and self.exps:     # v0.18.0: also fold old prints of later expiries
+        cg, cap = mem.container_mb()                     # v0.44.1: the container's own use / cap (what gets killed)
+        self.cg_mb, self.cg_cap = cg, cap
+        self.cg_peak = max(getattr(self, "cg_peak", 0.0), cg if cg == cg else 0.0)
+        pr = cg / cap if cg == cg and cap == cap and cap > 0 else 0.0
+        hard = (r == r and r > mem.HARD_MB) or pr > mem.HARD_PCT
+        soft = (r == r and r > mem.SOFT_MB) or pr > mem.SOFT_PCT
+        if hard and self.exps:                           # v0.18.0: also fold old prints of later expiries
             with self.lock:
                 df = self._all_prints()
                 f, saved = mem.fold_prints(df, str(self.exps[0]), int(time.time() * 1000) - 2 * 3600_000)
@@ -1097,15 +1117,15 @@ class Recorder:
                     self._pexp = {}
                     self._fl["prints"] = min(self._fl.get("prints", 0), len(f))
             mem.trim(0)
-            self._err(RuntimeError(f"memory {r:.0f} MB > {mem.HARD_MB} MB: folded {saved:,} old later-expiry prints "
-                                   f"→ {mem.rss_mb():.0f} MB"), "mem-guard")
-        if r == r and r > mem.SOFT_MB:
+            self._err(RuntimeError(f"memory {r:.0f} MB (container {cg:.0f} / {cap:.0f} MB): folded {saved:,} old "
+                                   f"later-expiry prints → {mem.rss_mb():.0f} MB"), "mem-guard")
+        if soft:
             with self.lock:
                 n = mem.thin_snapshots(self.chain_rows)
             mem.trim(0)
             self.mem_events = getattr(self, "mem_events", 0) + 1
-            self._err(RuntimeError(f"memory {r:.0f} MB > {mem.SOFT_MB} MB: thinned {n:,} old snapshot rows "
-                                   f"→ {mem.rss_mb():.0f} MB"), "mem-guard")
+            self._err(RuntimeError(f"memory {r:.0f} MB (container {cg:.0f} / {cap:.0f} MB): thinned {n:,} old snapshot "
+                                   f"rows → {mem.rss_mb():.0f} MB"), "mem-guard")
 
     async def _flush_loop(self):
         while True:
@@ -1305,7 +1325,10 @@ class Recorder:
                 "errors": len(self.errors),
                 "oi_0dte_legs": self._oi_cov(),
                 "rss_mb": round(getattr(self, "rss_mb", 0.0) or 0.0), "rss_peak_mb": round(getattr(self, "rss_peak", 0.0)),
-                "mem_thins": getattr(self, "mem_events", 0)}
+                "mem_thins": getattr(self, "mem_events", 0),
+                "container_mb": _rnd(getattr(self, "cg_mb", None)), "container_cap_mb": _rnd(getattr(self, "cg_cap", None)),
+                "container_peak_mb": round(getattr(self, "cg_peak", 0.0)),
+                "mem_log": getattr(self, "mem_hist", [])}
 
     def prints_df(self, exp: str | None = None) -> pd.DataFrame:
         """Prints (all or one expiry). One cached slice per expiry per print count, shared by

@@ -383,7 +383,7 @@ def render(rec):
     span = c4.segmented_control("footprint span", ["last 3h", "full day"], default="last 3h", key="of_span",
                                 label_visibility="collapsed", help="footprint only: 15-min bars; the full day squeezes the "
                                                                   "numbers") or "last 3h"
-    mkt = c3.segmented_control("market", ["SPX", "ES", "SPY", "3 stacked"], default="SPX", key="of_mkt",
+    mkt = c3.segmented_control("market", ["SPX", "ES", "SPX + ES"], default="SPX", key="of_mkt",   # v0.44.1: SPY off
                                label_visibility="collapsed") or "SPX"
     exps = rec.status().get("expiries") or []
     if not exps:
@@ -429,7 +429,7 @@ def render(rec):
                            "sold at the bid 30 min later (zero's method). Saved to the state branch after 16:00.")
         except Exception as e:                           # noqa: BLE001
             st.caption(f"fade / follow: {type(e).__name__}: {e}")
-    for m in (["SPX", "ES", "SPY"] if mkt == "3 stacked" else [mkt]):
+    for m in (["SPX", "ES"] if mkt in ("SPX + ES", "3 stacked") else [mkt]):
         if m == "SPX":
             a, b = _frame(rec, str(exps[0]), legs, drop_mid)
             row, lbl = OF.ROW, str(exps[0])

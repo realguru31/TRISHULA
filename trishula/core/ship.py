@@ -31,6 +31,7 @@ AUTO_FROM, AUTO_TO = dt.time(16, 5), dt.time(16, 14)
 # (survives a container restart, so a failed send can be diagnosed).
 SLOTS = [(dt.time(12, 0), dt.time(12, 14), "1200"), (dt.time(14, 0), dt.time(14, 14), "1400"),
          (dt.time(15, 30), dt.time(15, 44), "1530"),    # v0.41.2: a late kill (23 Nov) still leaves most of the day
+         (dt.time(15, 50), dt.time(15, 59), "1550"),    # v0.44.1: 25 / 30 Nov died after 14:33 / 15:31
          (AUTO_FROM, AUTO_TO, "close"),
          (dt.time(16, 11), AUTO_TO, "close#2")]    # re-send: the final copy is always from the CURRENT recorder
                                                    # (an older version's shipper still running may send at 16:05)

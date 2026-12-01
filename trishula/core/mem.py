@@ -41,6 +41,34 @@ def tune() -> bool:
     return _tuned[0]
 
 
+def _read_int(path):
+    try:
+        with open(path) as f:
+            v = f.read().strip()
+        return None if v in ("max", "") else int(v)
+    except Exception:                       # noqa: BLE001
+        return None
+
+
+def container_mb() -> tuple[float, float]:
+    """v0.44.1: the CONTAINER's memory use and cap (Linux cgroup) — what the platform's kill switch measures (Streamlit
+    server + every browser session + file cache + us). rss_mb() only sees this Python process. (nan, nan) if unknown."""
+    cur = _read_int("/sys/fs/cgroup/memory.current") or _read_int("/sys/fs/cgroup/memory/memory.usage_in_bytes")
+    cap = _read_int("/sys/fs/cgroup/memory.max") or _read_int("/sys/fs/cgroup/memory/memory.limit_in_bytes")
+    if cap is not None and cap > 1 << 50:   # v1 "no limit" = huge number
+        cap = None
+    return (cur / 2**20 if cur else float("nan"), cap / 2**20 if cap else float("nan"))
+
+
+SOFT_PCT, HARD_PCT = 0.75, 0.85         # v0.44.1: share of the container cap (Community Cloud: up to ~2.7 GB)
+
+
+def pressure() -> float:
+    """Container use / cap (0–1); nan when the cap is unknown."""
+    cur, cap = container_mb()
+    return cur / cap if cur == cur and cap == cap and cap > 0 else float("nan")
+
+
 def rss_mb() -> float:
     try:
         with open("/proc/self/statm") as f:

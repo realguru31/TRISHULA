@@ -158,6 +158,9 @@ def status_bar():
             f"{sd.get('candle_legs', 0)} legs candle-filled"}.get(sd.get("state"), "")
     r = MEM.rss_mb()
     mtxt = f" · mem {r:,.0f} MB (peak {max(s.get('rss_peak_mb', 0), r):,.0f})" + (f" ⚠ thinned ×{s['mem_thins']}" if s.get("mem_thins") else "")
+    cg_, cap_ = MEM.container_mb()                       # v0.44.1: the container's use vs its cap (what gets killed)
+    if cg_ == cg_ and cap_ == cap_:
+        mtxt += f" · container {cg_ / 1024:.2f} / {cap_ / 1024:.2f} GB ({cg_ / cap_:.0%})"
     st.caption(f"{dot} {LABEL} · recorder: {s['state']} · {seed} · prints {s['prints']:,} · "
                f"chain rows {s['chain_rows']:,} · last event "
                f"{'—' if age is None else f'{age:.0f}s ago'} · last flush {flush}{err} · "

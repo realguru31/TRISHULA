@@ -143,21 +143,23 @@ def _prep(f: pd.DataFrame, day, legs: str, p: dict, new_on: bool, cross_cut=None
     previous sessions' size cut-off of the same half-hour (never against today's own distribution)."""
     t0 = _t0(day)
     t1 = t0 + int(6.5 * 3600 * 1000)
-    f = f.copy()
-    f["bull"] = np.sign(f["aggr"].values) * np.sign(f["cp"].values)
-    f["new"] = False
-    f["new_bull"] = 0.0
+    bull = np.sign(f["aggr"].values) * np.sign(f["cp"].values)
+    newf = np.zeros(len(f), bool)
+    newb = np.zeros(len(f))
     if new_on:                                           # whole session (incl. overnight), all prints — causal
         oi = f["oi"].values
-        cum = f.groupby("sym", observed=True)["size"].cumsum().values
+        sz = f["size"].values
+        cum = pd.Series(sz).groupby(f["sym"].values).cumsum().values
         lim = p["new_ratio"] * oi
-        f["new"] = (oi >= p["new_min_oi"]) & (cum >= lim) & (cum - f["size"].values < lim)
-        f["new_bull"] = np.sign((f["bull"] * f["size"]).groupby(f["sym"], observed=True).cumsum().values)
-    rth = (f["ts_ms"].values >= t0) & (f["ts_ms"].values < t1) & ~f["eth"].values
-    f = f[rth]
+        newf = (oi >= p["new_min_oi"]) & (cum >= lim) & (cum - sz < lim)
+        newb = np.sign(pd.Series(bull * sz).groupby(f["sym"].values).cumsum().values)
+    keep = (f["ts_ms"].values >= t0) & (f["ts_ms"].values < t1) & ~f["eth"].values & (f["aggr"].values != 0)
     if legs == "single-leg":
-        f = f[f["sl"].values]
-    f = f[f["aggr"].values != 0]
+        keep &= f["sl"].values
+    f = f[keep].copy()                                   # v0.44.1: copy only the rows kept (was the whole tape)
+    f["bull"] = bull[keep]
+    f["new"] = newf[keep]
+    f["new_bull"] = newb[keep]
     if p.get("drop_cross") and len(f) and cross_cut is not None:
         px_, b_, a_ = f["px"].values, f["bid"].values, f["ask"].values
         at_mid = np.abs(px_ - (a_ + b_) / 2) <= np.maximum((a_ - b_) * 0.1, 0.0001)
@@ -398,7 +400,7 @@ def save_day(rec, day: str) -> list:
     from . import state as ST
     done = []
     exp = str(rec.exps[0]) if getattr(rec, "exps", None) else day
-    for mkt in ("SPX", "ES", "SPY"):
+    for mkt in ("SPX", "ES"):                            # v0.44.1: SPY options not recorded
         try:
             f = frame(rec, mkt, exp)
             if not len(f):
