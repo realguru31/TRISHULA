@@ -33,6 +33,15 @@ status bar, every tab footer, and the Recorder diagnostics panel.
   at the window start, plus the pure time-decay schedule (grey, √ of time left to the expiry). Straddle under the grey
   line = vol sold / cheaper than time alone; VIX and VIX1D are annualised rates, so they only fall when expected vol falls.
 - VIX and VIX1D come from the tastytrade feed (1-minute candles), not Yahoo. The disconnect z-score histogram is removed.
+## v0.45.0 — 2026-12-02 · VS3D ▸ Volland (exp.) — Volland-style 0DTE dealer exposure (experimental)
+
+- From the Volland user guide (Jun 2024): 0DTE prints classified dealer-bought / dealer-sold (customer at the ask =
+  dealer sold), accumulated per contract (+ optional opening book: pre-today sign × OI), greeks at each contract's IV.
+- Dealer exposure by strike: Charm ($ delta per hour passing, + = bearish), Vanna (per +1 vol), Gamma (per 1 %), DAG;
+  calls / puts / both; aggregate charm curve vs hypothetical spot, "line in the sand" = where aggregate charm flips sign.
+- Paradigm (customers near the money, delta-weighted): BofA (long C+P) · Sidial (short C+P) · GEX (long P, short C) ·
+  Anti-GEX (short P, long C), with Volland's trading note; net dealer premium; dealer o'clock (13:30–15:00) and
+  out-of-bounds (> 1.5 × opening straddle) flags. Untested — scored daily by the research run before any reliance.
 
 ## v0.44.1 — 2026-12-01 · memory: container cap watched, SPY options off, 15:50 copy
 

@@ -32,7 +32,7 @@ from core.timeutil import ET
 BG = "#0e1117"
 TEAL, RED = "#26a69a", "#ef5350"
 SUBTABS = ["VS3D (combined)", "Book (by strike)", "Terrain (gradient)", "Interval (bubbles)",
-           "Market Read", "GEX³ (3-lens)", "DT", "Lean", "OrderFlow"]
+           "Market Read", "GEX³ (3-lens)", "DT", "Lean", "OrderFlow", "Volland (exp.)"]
 
 
 # ── controls ─────────────────────────────────────────────────────────────
@@ -765,6 +765,13 @@ def render(rec, ctl, ts_ms=None):
                 OFT.render(rec)
             except Exception as e:                           # noqa: BLE001
                 st.error(f"OrderFlow error: {type(e).__name__}: {e}")
+    if tabs[9].open:                                     # v0.45.0 experimental
+        with tabs[9]:
+            from tabs import volland as VLT
+            try:
+                VLT.render(rec, ctl, ts_ms)
+            except Exception as e:                           # noqa: BLE001
+                st.error(f"Volland error: {type(e).__name__}: {e}")
 
 
 def _dt_classic(rec, exps, ts_ms):
