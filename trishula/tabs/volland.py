@@ -100,7 +100,8 @@ def alerts_panel(rec, exp, ts_ms, single_leg):
         show = al.assign(time=al["m"].map(lambda v: f"{int(v) // 60}:{int(v) % 60:02d}"),
                          signal=al["dir"].map(lambda d: ICON[int(d)]))
         st.dataframe(show[["time", "signal", "kind", "px", "target", "stop", "pts15", "pts30", "pts60", "result", "why"]]
-                     .iloc[::-1].round(1), hide_index=True, width="stretch", height=240)
+                     .iloc[::-1].round(1).astype(object).where(lambda x: x.notna(), ""),
+                     hide_index=True, width="stretch", height=240)
         f = go.Figure(go.Scatter(x=spx.index, y=spx["c"], mode="lines", line=dict(color="#bbb", width=1), name="SPX",
                                  hovertemplate="%{y:,.1f}<extra></extra>"))
         for d, col, sym in ((1, "#2ecc71", "triangle-up"), (-1, "#e74c3c", "triangle-down")):
@@ -195,7 +196,8 @@ def render(rec, ctl, ts_ms=None):
                          hovertemplate="%{x:.0f}<br>%{y:$,.0f}<extra></extra>"))
     f.add_vline(x=S, line=dict(color="white", dash="dash"), annotation_text=f"spot {S:,.1f}")
     for x in near[:3]:
-        f.add_vline(x=x, line=dict(color="#f1c40f", dash="dot"), annotation_text=f"LIS {x:,.0f}")
+        f.add_vline(x=x, line=dict(color="#f1c40f", dash="dot"), annotation_text=f"LIS {x:,.0f}",
+                    annotation_position="bottom right")
     f.update_layout(template="plotly_dark", paper_bgcolor=BG, plot_bgcolor=BG, height=380,
                     margin=dict(l=40, r=20, t=30, b=30), title=f"0DTE {exp} · dealer {gk} by strike · {unit}")
     st.plotly_chart(f, width="stretch", key="vl_bars")
