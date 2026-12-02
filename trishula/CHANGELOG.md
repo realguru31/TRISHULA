@@ -34,6 +34,10 @@ status bar, every tab footer, and the Recorder diagnostics panel.
   on a full day); steps saved to /tmp/trishula_data/volland. Same rows as the full recompute (checked on 1 Dec).
 - OrderFlow unusual flags: the full-day pass (~350 MB peak on SPX) now runs at most once a minute per market (was on
   every refresh that saw new prints), and hands its buffers back to the OS after each pass.
+- Print store in compact number types (core/recorder._slim: prices / spot / greeks float32, size / seq int32, cp / bucket
+  int8; ts_ms and idx stay int64). 1 Dec full day: 282 → 151 MB for the store, and the same ~45 % off every copy made
+  from it (0DTE slice, rebuilds). Checked on 1 Dec reloaded as after a restart: order-flow minutes, unusual flags, dealer
+  table, NinjaTrader JSON build, status all run. The full tape is still flushed to disk every 5 min (unchanged).
 - NinjaTrader JSON feed OFF by default (memory); "NinjaTrader feed" switch at the top of the app turns it on for the
   whole app until the next reboot.
 

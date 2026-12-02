@@ -69,6 +69,35 @@ def _ok(v: float) -> bool:
     return v == v and v > 0
 
 
+P_F32 = ("strike", "px", "bid", "ask", "aggr", "spot", "iv", "delta", "gamma", "greeks_age_s")
+P_I32 = ("seq", "size")
+P_I8 = ("cp", "quote_src", "bucket")
+
+
+def _slim(df: pd.DataFrame) -> pd.DataFrame:
+    """v0.46.0 (memory, user 2 Dec): prints in compact number types — ~45 % less than float64/int64 for the store and
+    every copy of it. float32 keeps 7 digits (prices / spot / IV error ~1e-7; strikes exact); ts_ms and idx stay int64.
+    The flushed parquet parts on disk are written from this frame too."""
+    if df is None or not len(df):
+        return df
+    for c in P_F32:
+        if c in df and df[c].dtype != "float32":
+            df[c] = pd.to_numeric(df[c], errors="coerce").astype("float32")
+    for c in P_I32:
+        if c in df and str(df[c].dtype) not in ("int32", "Int32"):
+            try:
+                df[c] = df[c].astype("int32")
+            except (TypeError, ValueError):
+                pass
+    for c in P_I8:
+        if c in df and str(df[c].dtype) != "int8":
+            try:
+                df[c] = df[c].astype("int8")
+            except (TypeError, ValueError):
+                pass
+    return df
+
+
 def _concat_cat(chunks, cats) -> pd.DataFrame:
     """concat that keeps text columns categorical (plain concat turns mixed categories into
     object/str = several × the memory)."""
@@ -1193,7 +1222,7 @@ class Recorder:
             meta = self.repo.get_json(f"sessions/{exp}/meta.json") or {}
             with self.lock:
                 if len(p):
-                    p = p.drop_duplicates(subset=["sym", "idx", "ev_type"])
+                    p = _slim(p.drop_duplicates(subset=["sym", "idx", "ev_type"]))
                     self._pchunks, self._pbuf = [p], []
                     self._pgen = getattr(self, "_pgen", 0) + 1        # v0.21.2: store replaced → minute cache rebuilds
                     self._seen = {hash((a, int(b), str(c))) for a, b, c in
@@ -1218,7 +1247,7 @@ class Recorder:
         """Move buffered dict rows into a compact DataFrame chunk (call under lock)."""
         if not self._pbuf:
             return
-        df = pd.DataFrame(self._pbuf)
+        df = _slim(pd.DataFrame(self._pbuf))
         for c in ("sym", "exp", "aggr_side", "exch", "cond", "spot_src", "ev_type", "src"):
             if c in df:
                 df[c] = df[c].astype("category")
