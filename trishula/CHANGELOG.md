@@ -3,6 +3,11 @@
 Semantic versioning: MAJOR.MINOR.PATCH. The running version is shown in the app's
 status bar, every tab footer, and the Recorder diagnostics panel.
 
+## SPX BB v0.51.1 — 2026-12-02 · VIX pane header readable
+
+- Bigger header (14 px), one line per index in its colour (VIX now orange); change since open and vs yesterday both in %, theme green (#7ee2a8) when vol is down, theme red (#ff8a9a) when up (blue / magenta stay for call / put) — same colour = consistent, mixed = turning.
+- Width line on the main chart bright white (was magenta — magenta / blue stay for put / call, negative / positive).
+
 ## SPX BB v0.51.0 — 2026-12-02 · grey time decay on the main chart · VIX pane = z since the open
 
 - User 2 Dec: the grey √ time-left decay moves onto the width vs straddle chart (straddle $ axis, from the straddle's

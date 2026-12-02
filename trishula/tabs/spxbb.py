@@ -35,7 +35,7 @@ def _vix_fig(rec, t0, x_end, h=230):
     (tastytrade Summary) under the title."""
     f = _fig("VIX1D / VIX · change since the open in standard moves (z)", h=h)
     n, sub = 0, []
-    for name, col in (("VIX1D", "#26c6da"), ("VIX", "#ef5350")):
+    for name, col in (("VIX1D", "#26c6da"), ("VIX", "#ffa726")):     # VIX orange: red is kept for "vol up"
         df = rec.vix_df(name) if hasattr(rec, "vix_df") else None
         if df is None or not len(df):
             continue
@@ -50,18 +50,22 @@ def _vix_fig(rec, t0, x_end, h=230):
                       customdata=np.c_[x, ch], hovertemplate=name + " %{customdata[0]:.2f} (%{customdata[1]:+.2f} since open)"
                       " · z %{y:+.1f}<extra></extra>")
         last = float(x.iloc[-1])
-        t_ = f"{name} {last:.2f} ({ch.iloc[-1]:+.2f} since open"
+        up, dn = "#ff8a9a", "#7ee2a8"                               # theme (buffer cells): vol up red, vol down green
+        o_pct = ch.iloc[-1] / float(x.iloc[0])
+        t_ = (f"<span style='color:{col}'><b>{name} {last:.2f}</b></span>   "
+              f"<span style='color:{up if o_pct > 0 else dn}'><b>{o_pct:+.1%}</b></span> since open")
         pc = (getattr(rec, "vix_prev", {}) or {}).get(name)
         if pc and pc > 0:
-            t_ += f", {last / pc - 1:+.0%} vs yday {pc:.2f}"
-        sub.append(t_ + ")")
+            y_pct = last / pc - 1
+            t_ += f"   <span style='color:{up if y_pct > 0 else dn}'><b>{y_pct:+.1%}</b></span> vs yday"
+        sub.append(t_)
         n += 1
     if not n:
         return None
-    f.update_layout(title=dict(text="VIX1D / VIX · change since the open in standard moves (z)<br><sup>" + "<br>".join(sub)
-                               + "</sup>", font=dict(size=13)),
-                    showlegend=True, legend=dict(orientation="h", y=-0.14, x=0, font=dict(size=10)),
-                    margin=dict(l=8, r=8, t=66, b=34))
+    f.update_layout(title=dict(text="<b>VIX1D / VIX</b> · z since open (±2 = real move)<br>"
+                               + "<br>".join(sub), font=dict(size=14), y=0.96, yanchor="top"),
+                    showlegend=True, legend=dict(orientation="h", y=-0.12, x=0, font=dict(size=12)),
+                    margin=dict(l=8, r=8, t=92, b=34), font=dict(size=12))
     f.add_hline(y=0, line=dict(color="#555", width=1))
     for y in (-2, 2):
         f.add_hline(y=y, line=dict(color="#666", width=1, dash="dot"))
@@ -109,7 +113,7 @@ def _disconnect_fig(t, wv, sd, win=30):
 
 
 CHART_H = 470          # v0.46.0: compact — whole page fits at 80 % browser zoom
-DECAY_H = 260          # v0.50.0: decay pane in the middle column
+DECAY_H = 300          # v0.51.1: room for the bigger header
 REFRESH = {"5 s": 5, "10 s": 10, "30 s": 30, "60 s": 60, "⏸ pause": None}   # v0.40.0: screen only
 
 
@@ -693,7 +697,7 @@ def _live(trk: BB.Tracker):
     with left:
         f = _fig("0.05-bid width (pts, right) vs ATM straddle ($, left) — same start · grey = √ time decay", h=CHART_H)
         wv = d["ce"] - d["pe"]
-        f.add_scatter(x=t, y=wv, mode="lines", line=dict(color="#ab47bc", width=2, shape="hv"), name="width",
+        f.add_scatter(x=t, y=wv, mode="lines", line=dict(color="#ffffff", width=2.6, shape="hv"), name="width",
                       hovertemplate="width %{y:.0f} pts<extra></extra>")
         # v0.43.0: ATM straddle overlay on its own $ axis, scaled so both lines start at the same height
         try:
