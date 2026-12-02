@@ -3,6 +3,13 @@
 Semantic versioning: MAJOR.MINOR.PATCH. The running version is shown in the app's
 status bar, every tab footer, and the Recorder diagnostics panel.
 
+## SPX BB v0.51.0 — 2026-12-02 · grey time decay on the main chart · VIX pane = z since the open
+
+- User 2 Dec: the grey √ time-left decay moves onto the width vs straddle chart (straddle $ axis, from the straddle's
+  start value) — today the edges (magenta) track it while the straddle falls well under it.
+- Middle pane: VIX1D and VIX only, as the change since the open in standard moves: z = change ÷ (std of its 1-min changes
+  so far × √minutes so far); dotted ±2. Each index's value, change since the open and vs yesterday's close under the title.
+
 ## SPX BB v0.50.0 — 2026-12-02 · decay pane moves to the middle column + width line + VIX/VIX1D vs yesterday
 
 - User 2 Dec: the decay pane sits in the empty middle column under the strike tables (left column = the width chart only).

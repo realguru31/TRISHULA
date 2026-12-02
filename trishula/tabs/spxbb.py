@@ -28,46 +28,43 @@ def _fig(title, h=360):
 
 
 
-def _decay_fig(rec, sd, t0, t_end, x_end, wd=None, h=230):
-    """v0.49.0 (user 2 Dec, mock A): straddle, VIX1D and VIX as % of their value at the window start, with the pure
-    time-decay schedule (√ of time left to the expiry): straddle under the grey line = vol sold / cheaper than time
-    alone; VIX / VIX1D are annualised rates — they only fall if expected vol falls."""
-    f = _fig("decay · % of start vs pure time decay (grey)", h=h)
-    tot = (t_end - t0).total_seconds()
-    if tot <= 0:
-        return None
-    grid = pd.date_range(t0, min(x_end, t_end), freq="1min")
-    if len(grid) >= 2:
-        f.add_scatter(x=grid, y=100 * np.sqrt(np.clip((t_end - grid).total_seconds() / tot, 0, None)), mode="lines",
-                      line=dict(color="#9e9e9e", width=1.5, dash="dash"), name="time",
-                      hovertemplate="time decay %{y:.0f}%<extra></extra>")
-    n, yd = 0, []
-    for name, df, col, ycol in (("width", wd, "#ab47bc", "w"),           # v0.50.0: the 0.05-bid width (magenta)
-                                ("straddle", sd, "#f5c542", "strad"),
-                                ("VIX1D", rec.vix_df("VIX1D") if hasattr(rec, "vix_df") else None, "#26c6da", "close"),
-                                ("VIX", rec.vix_df("VIX") if hasattr(rec, "vix_df") else None, "#ef5350", "close")):
+def _vix_fig(rec, t0, x_end, h=230):
+    """v0.51.0 (user 2 Dec): VIX1D and VIX only — the change since the window start in "standard moves":
+    z = (value − value at start) ÷ (std of its 1-min changes so far × √minutes so far), i.e. how big today's move is
+    against its own minute-to-minute noise (|z| > 2 = a real move, not noise). Values and change vs yesterday's close
+    (tastytrade Summary) under the title."""
+    f = _fig("VIX1D / VIX · change since the open in standard moves (z)", h=h)
+    n, sub = 0, []
+    for name, col in (("VIX1D", "#26c6da"), ("VIX", "#ef5350")):
+        df = rec.vix_df(name) if hasattr(rec, "vix_df") else None
         if df is None or not len(df):
             continue
-        d = df[(df["t"] >= t0) & (df["t"] <= x_end)]
-        if len(d) < 2 or not float(d[ycol].iloc[0]) > 0:
+        d = df[(df["t"] >= t0) & (df["t"] <= x_end)].reset_index(drop=True)
+        if len(d) < 2:
             continue
-        v0 = float(d[ycol].iloc[0])
-        lab = name
-        pc = (getattr(rec, "vix_prev", {}) or {}).get(name)       # v0.50.0: change vs yesterday's close in the title
+        x = d["close"].astype(float)
+        ch = x - float(x.iloc[0])
+        sd1 = x.diff().expanding(min_periods=10).std()
+        z = ch / (sd1 * np.sqrt(np.arange(len(x)))).replace(0, np.nan)
+        f.add_scatter(x=d["t"], y=z, mode="lines", line=dict(color=col, width=2), name=name,
+                      customdata=np.c_[x, ch], hovertemplate=name + " %{customdata[0]:.2f} (%{customdata[1]:+.2f} since open)"
+                      " · z %{y:+.1f}<extra></extra>")
+        last = float(x.iloc[-1])
+        t_ = f"{name} {last:.2f} ({ch.iloc[-1]:+.2f} since open"
+        pc = (getattr(rec, "vix_prev", {}) or {}).get(name)
         if pc and pc > 0:
-            yd.append(f"{name} {float(d[ycol].iloc[-1]):.2f} {float(d[ycol].iloc[-1]) / pc - 1:+.0%}")
-        f.add_scatter(x=d["t"], y=100 * d[ycol] / v0, mode="lines", line=dict(color=col, width=2), name=lab,
-                      customdata=d[ycol], hovertemplate=name + " %{customdata:.2f} · %{y:.0f}%<extra></extra>")
+            t_ += f", {last / pc - 1:+.0%} vs yday {pc:.2f}"
+        sub.append(t_ + ")")
         n += 1
     if not n:
         return None
-    if yd:
-        f.update_layout(title=dict(text="decay · % of start vs time (grey)<br><sup>vs yesterday's close: " + " · ".join(yd)
-                                   + "</sup>", font=dict(size=13)))
-    f.add_hline(y=100, line=dict(color="#555", width=1))
-    f.update_layout(showlegend=True, legend=dict(orientation="h", y=-0.14, x=0, font=dict(size=10), entrywidth=58),
-                    margin=dict(l=8, r=8, t=52, b=34),
-                    yaxis=dict(ticksuffix="%"))
+    f.update_layout(title=dict(text="VIX1D / VIX · change since the open in standard moves (z)<br><sup>" + "<br>".join(sub)
+                               + "</sup>", font=dict(size=13)),
+                    showlegend=True, legend=dict(orientation="h", y=-0.14, x=0, font=dict(size=10)),
+                    margin=dict(l=8, r=8, t=66, b=34))
+    f.add_hline(y=0, line=dict(color="#555", width=1))
+    for y in (-2, 2):
+        f.add_hline(y=y, line=dict(color="#666", width=1, dash="dot"))
     return f
 
 
@@ -694,7 +691,7 @@ def _live(trk: BB.Tracker):
     t = d["t"]
     # ── left: 0.05-bid width ────────────────────────────────────────────────────────
     with left:
-        f = _fig("0.05-bid width (pts, right) vs ATM straddle ($, left) — same start", h=CHART_H)
+        f = _fig("0.05-bid width (pts, right) vs ATM straddle ($, left) — same start · grey = √ time decay", h=CHART_H)
         wv = d["ce"] - d["pe"]
         f.add_scatter(x=t, y=wv, mode="lines", line=dict(color="#ab47bc", width=2, shape="hv"), name="width",
                       hovertemplate="width %{y:.0f} pts<extra></extra>")
@@ -717,6 +714,17 @@ def _live(trk: BB.Tracker):
                 f.add_scatter(x=sd["t"], y=sd["strad"], mode="lines", yaxis="y2", name="ATM straddle",
                               line=dict(color="#f5c542", width=2), customdata=sd["k"],
                               hovertemplate="straddle $%{y:.2f} (%{customdata:.0f})<extra></extra>")
+                try:                                         # v0.51.0: pure time decay (√ time left) of the straddle
+                    t_end = pd.Timestamp(EX.end(exp))
+                    g_ = pd.date_range(sd["t"].iloc[0], min(t.iloc[-1], t_end), freq="1min")
+                    tot = (t_end - sd["t"].iloc[0]).total_seconds()
+                    if len(g_) >= 2 and tot > 0:
+                        tv = s0 * np.sqrt(np.clip((t_end - g_).total_seconds() / tot, 0, None))
+                        f.add_scatter(x=g_, y=tv, mode="lines", yaxis="y2", name="time decay",
+                                      line=dict(color="#9e9e9e", width=1.5, dash="dash"),
+                                      hovertemplate="time decay $%{y:.2f} (√ time left)<extra></extra>")
+                except Exception:                            # noqa: BLE001
+                    pass
                 f.update_layout(margin=dict(l=52, r=8, t=36, b=8), yaxis=dict(range=[lo_, hi_]),
                                 yaxis2=dict(overlaying="y", side="left", range=[lo_ * sc_, hi_ * sc_], showgrid=False,
                                             tickprefix="$", tickfont=dict(color="#f5c542")))
@@ -725,15 +733,13 @@ def _live(trk: BB.Tracker):
     # v0.50.0 (user 2 Dec): decay pane moves to the middle column under the tables, + the width line (magenta)
     with mid:
         try:
-            t_end = pd.Timestamp(EX.end(exp))
-            fz = _decay_fig(rec, sd if len(sd) else None, t.iloc[0], t_end, t.iloc[-1],
-                            wd=pd.DataFrame({"t": t, "w": wv}).dropna(), h=DECAY_H)
+            fz = _vix_fig(rec, t.iloc[0], t.iloc[-1], h=DECAY_H)
         except Exception:                            # noqa: BLE001
             fz = None
         if fz is not None:
             st.plotly_chart(fz, width="stretch", key="bb_z")
         else:
-            st.caption("decay pane: waiting for straddle / VIX1D / VIX readings")
+            st.caption("VIX1D / VIX pane: waiting for readings")
     # ── right: furthest 0.05-bid strikes, bands spot → edge ────────────────────────
     with right:
         f = _fig("Furthest 0.05-bid strikes — call (blue) vs put (magenta)", h=CHART_H)
