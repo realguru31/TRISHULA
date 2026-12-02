@@ -8,7 +8,11 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+import json
+import os
+
 from core import volland as VL
+from core import volland_alerts as VA
 from core import vs3d_data as D
 
 BG = "#0e1117"
@@ -20,6 +24,100 @@ GRK = {"Charm": ("charm", "$ delta per hour passing (+ = dealers sell as time pa
 
 def _m(x):
     return f"${x / 1e6:+,.1f}M" if abs(x) < 1e9 else f"${x / 1e9:+,.2f}B"
+
+
+TRACK = os.path.join(os.path.dirname(VA.__file__), "data", "volland_alerts_track.json")
+ICON = {1: "🟢 BUY", -1: "🔴 SELL", 0: "⚪"}
+_cache: dict = {}
+
+
+def _spx(rec, day):
+    from core import lean as LN
+    c = LN.spx_minutes(rec)
+    if not len(c):
+        return pd.DataFrame(columns=["c", "h", "l"])
+    t = pd.to_datetime(c["m"], unit="ms", utc=True).dt.tz_convert("America/New_York")
+    c = c[t.dt.strftime("%Y-%m-%d") == day]
+    t = t[c.index]
+    c = c.assign(mm=(t.dt.hour * 60 + t.dt.minute).values)
+    return c.groupby("mm").agg(c=("c", "last"), h=("h", "max"), l=("l", "min"))
+
+
+def _track() -> pd.DataFrame:
+    try:
+        r = pd.DataFrame(json.load(open(TRACK))["rows"])
+    except Exception:                                    # noqa: BLE001
+        return pd.DataFrame()
+    g = r.groupby("kind").agg(alerts=("n", "sum"), days=("day", "nunique"), graded=("n30", "sum"), pts=("pts30", "sum"),
+                              wins=("win30", "sum"), target=("target", "sum"), stop=("stop", "sum"))
+    g["avg pts @30 min"] = (g["pts"] / g["graded"].where(g["graded"] > 0)).round(1)
+    g["right @30 min"] = (g["wins"] / g["graded"].where(g["graded"] > 0)).map(lambda x: f"{x:.0%}" if x == x else "—")
+    g["target / stop first"] = g["target"].astype(str) + " / " + g["stop"].astype(str)
+    return g[["alerts", "days", "avg pts @30 min", "right @30 min", "target / stop first"]]
+
+
+def alerts_panel(rec, exp, ts_ms, single_leg):
+    """Volland-method alerts for today, each decided at its own 5-min step (core/volland_alerts.py)."""
+    now = D.naive_et(ts_ms) if ts_ms else pd.Timestamp.now(tz="America/New_York").tz_localize(None)
+    day = str(pd.Timestamp(now).date())
+    upto = pd.Timestamp(now).hour * 60 + pd.Timestamp(now).minute
+    if upto < VA.START:
+        st.info("Volland alerts start at 10:30 ET (the paradigm usually forms by then).")
+        return
+    spx = _spx(rec, day)
+    if not len(spx):
+        st.info("waiting for SPX minute bars")
+        return
+    key = (day, exp, single_leg)
+    have = _cache.get(key)
+    last_step = VA.START + ((min(upto, 955) - VA.START) // VA.STEP) * VA.STEP
+    if have is None or have[0] < last_step:
+        p = rec.prints_df(exp)
+        p = p[["ts_ms", "sym", "aggr", "size", "px", "spread_leg"]].copy() if len(p) else p
+        if ts_ms is not None and len(p):
+            p = p[p["ts_ms"] <= ts_ms]
+        h = rec.chain_df()
+        h = h[h["exp"].astype(str) == exp][["ts_ms", "exp", "sym", "strike", "cp", "iv", "oi", "spot"]]
+        stt = VA.states(p, h, exp, day, spx, last_step, single_leg=single_leg)
+        _cache.clear()
+        _cache[key] = have = (last_step, stt)
+    stt = have[1]
+    o = o_str = None
+    try:
+        o = D.true_open(rec, pd.Timestamp(now).date())
+        o_str = D.open_straddle(rec, [exp], pd.Timestamp(now).date())
+    except Exception:                                    # noqa: BLE001
+        pass
+    al = VA.grade(VA.alerts(stt, spx, o, o_str), spx)
+    if not len(al):
+        st.caption("no Volland-method alert yet today")
+    else:
+        r = al.iloc[-1]
+        txt = (f"**{ICON[int(r.dir)]} · {r.kind}** at {int(r.m) // 60}:{int(r.m) % 60:02d} · SPX {r.px:,.1f}"
+               + (f" · target {r.target:,.0f}" if r.target == r.target else "")
+               + (f" · stop {r.stop:,.0f}" if r.stop == r.stop else "") + f"  \n{r.why}")
+        (st.success if r.dir > 0 else st.error if r.dir < 0 else st.info)(txt)
+        show = al.assign(time=al["m"].map(lambda v: f"{int(v) // 60}:{int(v) % 60:02d}"),
+                         signal=al["dir"].map(lambda d: ICON[int(d)]))
+        st.dataframe(show[["time", "signal", "kind", "px", "target", "stop", "pts15", "pts30", "pts60", "result", "why"]]
+                     .iloc[::-1].round(1), hide_index=True, width="stretch", height=240)
+        f = go.Figure(go.Scatter(x=spx.index, y=spx["c"], mode="lines", line=dict(color="#bbb", width=1), name="SPX",
+                                 hovertemplate="%{y:,.1f}<extra></extra>"))
+        for d, col, sym in ((1, "#2ecc71", "triangle-up"), (-1, "#e74c3c", "triangle-down")):
+            a = al[al["dir"] == d]
+            f.add_trace(go.Scatter(x=a["m"], y=a["px"], mode="markers", marker=dict(color=col, size=11, symbol=sym),
+                                   text=a["kind"], name="buy" if d > 0 else "sell", hovertemplate="%{text}<extra></extra>"))
+        ticks = list(range(570, 961, 30))
+        f.update_layout(template="plotly_dark", paper_bgcolor=BG, plot_bgcolor=BG, height=260, showlegend=False,
+                        margin=dict(l=40, r=20, t=10, b=30),
+                        xaxis=dict(tickvals=ticks, ticktext=[f"{t // 60}:{t % 60:02d}" for t in ticks]))
+        st.plotly_chart(f, width="stretch", key="vl_alerts_px")
+    tr = _track()
+    if len(tr):
+        st.caption("Track record of each alert type, replayed on the saved days with the rules fixed before scoring "
+                   "(SPX points 30 min after the alert in its direction; target/stop = which was touched first within 60 min). "
+                   "Updated by the daily research run. Read the record before acting on an alert type.")
+        st.dataframe(tr, width="stretch")
 
 
 def render(rec, ctl, ts_ms=None):
@@ -55,6 +153,9 @@ def render(rec, ctl, ts_ms=None):
         op = dict(zip(t["sym"].astype(str), t["seed_dsign"])) if len(t) and "seed_dsign" in t else None
     end = pd.Timestamp(f"{exp} 16:00")
     T = max((end - pd.Timestamp(now)).total_seconds(), 300) / (365.25 * 86400)
+    st.markdown("##### Alerts · Volland method")
+    alerts_panel(rec, exp, ts_ms, tape == "single-leg")
+    st.markdown("##### Dealer exposure now")
     bk = VL.dealer_book(p, ch, single_leg=(tape == "single-leg"), opening=op)
     ex = VL.exposure(bk, S, T, kind)
     cur = VL.aggregate_curve(bk, S, T, half, kind=kind)

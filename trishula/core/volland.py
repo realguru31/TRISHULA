@@ -46,8 +46,8 @@ def _bs(S, K, T, iv, cp):
     delta = np.where(cp > 0, norm.cdf(d1), norm.cdf(d1) - 1.0)
     gamma = pdf / (S * sq)
     vanna = -pdf * d2 / iv                               # d delta / d sigma (per 1.00 vol)
-    charm_tau = -pdf * (-d2 / (2 * T))                   # d delta / d tau  (r = q = 0, same for calls and puts)
-    return delta, gamma, vanna, -charm_tau               # charm per unit of time PASSING (Volland's sign)
+    charm = pdf * d2 / (2 * T)                           # d delta / d t, time PASSING (r = q = 0; same for calls and puts)
+    return delta, gamma, vanna, charm                    # checked by finite difference: OTM call delta decays → charm < 0
 
 
 def dealer_book(prints: pd.DataFrame, chain: pd.DataFrame, single_leg: bool = False, opening: dict | None = None) -> pd.DataFrame:

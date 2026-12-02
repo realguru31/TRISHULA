@@ -42,6 +42,14 @@ status bar, every tab footer, and the Recorder diagnostics panel.
 - Paradigm (customers near the money, delta-weighted): BofA (long C+P) · Sidial (short C+P) · GEX (long P, short C) ·
   Anti-GEX (short P, long C), with Volland's trading note; net dealer premium; dealer o'clock (13:30–15:00) and
   out-of-bounds (> 1.5 × opening straddle) flags. Untested — scored daily by the research run before any reliance.
+- Screen alerts, Volland method (core/volland_alerts.py), each decided at its own 5-min step from 10:30 with only the data
+  known then (never repaint): BIAS (GEX buy / Anti-GEX sell, target + stop), RANGE / FADE (BofA, buy the lower line, sell
+  the upper), ASIDE (Sidial), BREAK (closed through a stable line in the sand), OUT OF BOUNDS, DEALER O'CLOCK. Latest alert
+  as a banner, today's alerts table + SPX with buy/sell markers, and each alert type's track record.
+- Track record replayed on the 10 saved days (rules fixed before scoring, BREAK stability rule added after the first look):
+  BIAS 13 alerts −14.2 pts @30 min · BREAK 7 −9.4 · DEALER O'CLOCK 9 +0.4 · FADE 4 +12.8 (4/4) · OUT OF BOUNDS 2 −10.1.
+  The record sits next to the alerts; read it before acting.
+- Fix: charm sign (finite-difference check: OTM call delta decays as time passes → charm < 0).
 
 ## v0.44.1 — 2026-12-01 · memory: container cap watched, SPY options off, 15:50 copy
 
