@@ -3,6 +3,11 @@
 Semantic versioning: MAJOR.MINOR.PATCH. The running version is shown in the app's
 status bar, every tab footer, and the Recorder diagnostics panel.
 
+## SPX BB v0.51.2 — 2026-12-02 · VIX header colours by sign
+
+- Changes coloured by their own sign: + green, − red (was vol up red / vol down green, and a pale pink red).
+- VIX family pane: VIX1D (cyan), VIX9D (yellow), VIX (orange), VVIX (dotted grey) and skew = VIX − VOLI (dashed lilac; VOLI = Nations VolDex, ATM-only 30-day vol, so the spread is what the wings cost over ATM) — all live on tastytrade (checked 2 Dec). Header one line each; skew in points.
+
 ## SPX BB v0.51.1 — 2026-12-02 · VIX pane header readable
 
 - Bigger header (14 px), one line per index in its colour (VIX now orange); change since open and vs yesterday both in %, theme green (#7ee2a8) when vol is down, theme red (#ff8a9a) when up (blue / magenta stay for call / put) — same colour = consistent, mixed = turning.

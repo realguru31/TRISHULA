@@ -26,7 +26,7 @@ from .version import VERSION
 BB_ROLL = dt.time(21, 0)
 RECONNECT_HOURS = 6
 SUB_BATCH = 500
-VIXS = ["VIX", "VIX1D"]                               # v0.49.0
+VIXS = ["VIX", "VIX1D", "VIX9D", "VVIX", "VOLI"]     # v0.49.0 (+ VIX9D, VVIX, VOLI v0.51.2)
 
 
 def _f(x) -> float:

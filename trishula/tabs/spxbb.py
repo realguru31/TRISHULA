@@ -28,44 +28,70 @@ def _fig(title, h=360):
 
 
 
+def _zline(x: pd.Series) -> pd.Series:
+    """change since the first value ÷ (std of 1-min changes so far × √minutes so far)."""
+    ch = x - float(x.iloc[0])
+    sd1 = x.diff().expanding(min_periods=10).std()
+    return ch / (sd1 * np.sqrt(np.arange(len(x)))).replace(0, np.nan)
+
+
 def _vix_fig(rec, t0, x_end, h=230):
-    """v0.51.0 (user 2 Dec): VIX1D and VIX only — the change since the window start in "standard moves":
-    z = (value − value at start) ÷ (std of its 1-min changes so far × √minutes so far), i.e. how big today's move is
-    against its own minute-to-minute noise (|z| > 2 = a real move, not noise). Values and change vs yesterday's close
-    (tastytrade Summary) under the title."""
-    f = _fig("VIX1D / VIX · change since the open in standard moves (z)", h=h)
-    n, sub = 0, []
-    for name, col in (("VIX1D", "#26c6da"), ("VIX", "#ffa726")):     # VIX orange: red is kept for "vol up"
+    """v0.51.2 (user 2 Dec): VIX1D / VIX9D / VIX, VVIX and skew (VIX − VOLI: what the wings cost over ATM vol) as the
+    change since the window start in "standard moves": z = change ÷ (std of its 1-min changes so far × √minutes so far)
+    — |z| > 2 = a real move, not noise. Header: value, % since the open and % vs yesterday's close (tastytrade Summary),
+    each coloured by its own sign; same colour on a line = consistent, mixed = turning."""
+    f = _fig("VIX family", h=h)
+    up, dn = "#2ecc71", "#ff4d4d"                                   # v0.51.2: + green, − red (the number's own sign)
+    prev = getattr(rec, "vix_prev", {}) or {}
+    ser = {}
+    for name in ("VIX1D", "VIX9D", "VIX", "VVIX", "VOLI"):
         df = rec.vix_df(name) if hasattr(rec, "vix_df") else None
-        if df is None or not len(df):
+        if df is not None and len(df):
+            d = df[(df["t"] >= t0) & (df["t"] <= x_end)]
+            if len(d) >= 2:
+                ser[name] = pd.Series(d["close"].astype(float).values, index=pd.to_datetime(d["t"].values))
+    if "VIX" in ser and "VOLI" in ser:                              # skew premium, on a common minute grid
+        j = pd.concat([ser["VIX"], ser["VOLI"]], axis=1, keys=["a", "b"]).sort_index().ffill().dropna()
+        if len(j) >= 2:
+            ser["skew"] = j["a"] - j["b"]
+            if prev.get("VIX") and prev.get("VOLI"):
+                prev = dict(prev, skew=prev["VIX"] - prev["VOLI"])
+    sty = {"VIX1D": ("#26c6da", None, 2), "VIX9D": ("#ffee58", None, 2), "VIX": ("#ffa726", None, 2),
+           "VVIX": ("#cfd8dc", "dot", 1.6), "skew": ("#ce93d8", "dash", 1.6)}
+    lab = {"skew": "skew (VIX−VOLI)"}
+    sub = []
+    for name, (col, dash, wd) in sty.items():
+        x = ser.get(name)
+        if x is None or len(x) < 2:
             continue
-        d = df[(df["t"] >= t0) & (df["t"] <= x_end)].reset_index(drop=True)
-        if len(d) < 2:
-            continue
-        x = d["close"].astype(float)
-        ch = x - float(x.iloc[0])
-        sd1 = x.diff().expanding(min_periods=10).std()
-        z = ch / (sd1 * np.sqrt(np.arange(len(x)))).replace(0, np.nan)
-        f.add_scatter(x=d["t"], y=z, mode="lines", line=dict(color=col, width=2), name=name,
-                      customdata=np.c_[x, ch], hovertemplate=name + " %{customdata[0]:.2f} (%{customdata[1]:+.2f} since open)"
+        z = _zline(x)
+        ch = float(x.iloc[-1] - x.iloc[0])
+        f.add_scatter(x=x.index, y=z, mode="lines", line=dict(color=col, width=wd, dash=dash), name=lab.get(name, name),
+                      customdata=np.c_[x.values, (x - x.iloc[0]).values],
+                      hovertemplate=lab.get(name, name) + " %{customdata[0]:.2f} (%{customdata[1]:+.2f} since open)"
                       " · z %{y:+.1f}<extra></extra>")
         last = float(x.iloc[-1])
-        up, dn = "#ff8a9a", "#7ee2a8"                               # theme (buffer cells): vol up red, vol down green
-        o_pct = ch.iloc[-1] / float(x.iloc[0])
-        t_ = (f"<span style='color:{col}'><b>{name} {last:.2f}</b></span>   "
-              f"<span style='color:{up if o_pct > 0 else dn}'><b>{o_pct:+.1%}</b></span> since open")
-        pc = (getattr(rec, "vix_prev", {}) or {}).get(name)
-        if pc and pc > 0:
-            y_pct = last / pc - 1
-            t_ += f"   <span style='color:{up if y_pct > 0 else dn}'><b>{y_pct:+.1%}</b></span> vs yday"
+        if name == "skew":                                           # a spread: points, not %
+            t_ = (f"<span style='color:{col}'><b>skew {last:.2f} pts</b></span>   "
+                  f"<span style='color:{up if ch > 0 else dn}'><b>{ch:+.2f}</b></span> since open")
+            pc = prev.get("skew")
+            if pc is not None:
+                t_ += f"   <span style='color:{up if last > pc else dn}'><b>{last - pc:+.2f}</b></span> vs yday"
+        else:
+            o = ch / float(x.iloc[0])
+            t_ = (f"<span style='color:{col}'><b>{name} {last:.2f}</b></span>   "
+                  f"<span style='color:{up if o > 0 else dn}'><b>{o:+.1%}</b></span> since open")
+            pc = prev.get(name)
+            if pc and pc > 0:
+                y_ = last / pc - 1
+                t_ += f"   <span style='color:{up if y_ > 0 else dn}'><b>{y_:+.1%}</b></span> vs yday"
         sub.append(t_)
-        n += 1
-    if not n:
+    if not sub:
         return None
-    f.update_layout(title=dict(text="<b>VIX1D / VIX</b> · z since open (±2 = real move)<br>"
-                               + "<br>".join(sub), font=dict(size=14), y=0.96, yanchor="top"),
-                    showlegend=True, legend=dict(orientation="h", y=-0.12, x=0, font=dict(size=12)),
-                    margin=dict(l=8, r=8, t=92, b=34), font=dict(size=12))
+    f.update_layout(title=dict(text="<b>VIX family</b> · z since open (±2 = real move)<br>" + "<br>".join(sub),
+                               font=dict(size=13), y=0.97, yanchor="top"),
+                    showlegend=True, legend=dict(orientation="h", y=-0.1, x=0, font=dict(size=11)),
+                    margin=dict(l=8, r=8, t=30 + 19 * (len(sub) + 1), b=48), font=dict(size=12))
     f.add_hline(y=0, line=dict(color="#555", width=1))
     for y in (-2, 2):
         f.add_hline(y=y, line=dict(color="#666", width=1, dash="dot"))
@@ -113,7 +139,7 @@ def _disconnect_fig(t, wv, sd, win=30):
 
 
 CHART_H = 470          # v0.46.0: compact — whole page fits at 80 % browser zoom
-DECAY_H = 300          # v0.51.1: room for the bigger header
+DECAY_H = 400          # v0.51.2: five index lines in the header
 REFRESH = {"5 s": 5, "10 s": 10, "30 s": 30, "60 s": 60, "⏸ pause": None}   # v0.40.0: screen only
 
 
