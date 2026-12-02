@@ -9,6 +9,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from core import bb as BB
+from core import expiry as EX
 from core.timeutil import now_et
 
 BLUE, MAG = "#2f8bff", "#e040fb"
@@ -25,6 +26,40 @@ def _fig(title, h=360):
     f.update_xaxes(gridcolor="rgba(255,255,255,0.04)")
     return f
 
+
+
+def _decay_fig(rec, sd, t0, t_end, x_end):
+    """v0.49.0 (user 2 Dec, mock A): straddle, VIX1D and VIX as % of their value at the window start, with the pure
+    time-decay schedule (√ of time left to the expiry): straddle under the grey line = vol sold / cheaper than time
+    alone; VIX / VIX1D are annualised rates — they only fall if expected vol falls."""
+    f = _fig("decay · % of start: straddle / VIX1D / VIX vs pure time decay (grey, √ time left)", h=230)
+    tot = (t_end - t0).total_seconds()
+    if tot <= 0:
+        return None
+    grid = pd.date_range(t0, min(x_end, t_end), freq="1min")
+    if len(grid) >= 2:
+        f.add_scatter(x=grid, y=100 * np.sqrt(np.clip((t_end - grid).total_seconds() / tot, 0, None)), mode="lines",
+                      line=dict(color="#9e9e9e", width=1.5, dash="dash"), name="time decay",
+                      hovertemplate="time decay %{y:.0f}%<extra></extra>")
+    n = 0
+    for name, df, col, ycol in (("straddle", sd, "#f5c542", "strad"),
+                                ("VIX1D", rec.vix_df("VIX1D") if hasattr(rec, "vix_df") else None, "#26c6da", "close"),
+                                ("VIX", rec.vix_df("VIX") if hasattr(rec, "vix_df") else None, "#ef5350", "close")):
+        if df is None or not len(df):
+            continue
+        d = df[(df["t"] >= t0) & (df["t"] <= x_end)]
+        if len(d) < 2 or not float(d[ycol].iloc[0]) > 0:
+            continue
+        v0 = float(d[ycol].iloc[0])
+        f.add_scatter(x=d["t"], y=100 * d[ycol] / v0, mode="lines", line=dict(color=col, width=2), name=name,
+                      customdata=d[ycol], hovertemplate=name + " %{customdata:.2f} · %{y:.0f}%<extra></extra>")
+        n += 1
+    if not n:
+        return None
+    f.add_hline(y=100, line=dict(color="#555", width=1))
+    f.update_layout(showlegend=True, legend=dict(orientation="h", y=1.12, x=0.55, font=dict(size=10)),
+                    yaxis=dict(ticksuffix="%"))
+    return f
 
 
 def _disconnect_fig(t, wv, sd, win=30):
@@ -676,14 +711,15 @@ def _live(trk: BB.Tracker):
                                             tickprefix="$", tickfont=dict(color="#f5c542")))
         st.plotly_chart(f, width="stretch", key="bb_w")
         fw = f
-        try:
-            fz, _ = _disconnect_fig(t, wv, sd if len(sd) else None)
+        try:                                         # v0.49.0: decay pane replaces the disconnect z-score bars
+            t_end = pd.Timestamp(EX.end(exp))
+            fz = _decay_fig(rec, sd if len(sd) else None, t.iloc[0], t_end, t.iloc[-1])
         except Exception:                            # noqa: BLE001
             fz = None
         if fz is not None:
             st.plotly_chart(fz, width="stretch", key="bb_z")
         else:
-            st.caption("disconnect z-score: needs ~15 min of straddle + width readings")
+            st.caption("decay pane: waiting for straddle / VIX1D / VIX readings")
     # ── right: furthest 0.05-bid strikes, bands spot → edge ────────────────────────
     with right:
         f = _fig("Furthest 0.05-bid strikes — call (blue) vs put (magenta)", h=CHART_H)

@@ -3,6 +3,13 @@
 Semantic versioning: MAJOR.MINOR.PATCH. The running version is shown in the app's
 status bar, every tab footer, and the Recorder diagnostics panel.
 
+## SPX BB v0.49.0 — 2026-12-02 · decay pane (straddle / VIX1D / VIX vs pure time decay) replaces the z-score bars
+
+- User 2 Dec (mock A): under the width vs straddle chart, a pane with the ATM straddle, VIX1D and VIX as % of their value
+  at the window start, plus the pure time-decay schedule (grey, √ of time left to the expiry). Straddle under the grey
+  line = vol sold / cheaper than time alone; VIX and VIX1D are annualised rates, so they only fall when expected vol falls.
+- VIX and VIX1D come from the tastytrade feed (1-minute candles), not Yahoo. The disconnect z-score histogram is removed.
+
 ## v0.44.1 — 2026-12-01 · memory: container cap watched, SPY options off, 15:50 copy
 
 - The app died 25 Nov ~14:35 and 30 Nov ~15:35 (no close copy either day; 27 Nov not recorded). 30 Nov at 15:30:

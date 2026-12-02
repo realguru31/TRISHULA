@@ -26,6 +26,7 @@ from .version import VERSION
 BB_ROLL = dt.time(21, 0)
 RECONNECT_HOURS = 6
 SUB_BATCH = 500
+VIXS = ["VIX", "VIX1D"]                               # v0.49.0
 
 
 def _f(x) -> float:
@@ -59,6 +60,7 @@ class BBFeed:
         self.candles: dict[int, tuple] = {}
         # v0.44.0: 1-minute TRADE candles for your sold strikes (MAE) — tracker asks via want_candle()
         self.ocandles: dict[str, dict[int, tuple]] = {}
+        self.vixc: dict[str, dict[int, float]] = {}      # v0.49.0: VIX / VIX1D 1-min closes (tastytrade candles)
         self._want: dict[str, int] = {}            # streamer symbol → from (epoch ms)
         self._subbed: set = set()
 
@@ -145,6 +147,10 @@ class BBFeed:
                 await s.subscribe_candle(["SPX"], "1m", start_time=now_et() - dt.timedelta(days=4))
             except Exception as e:                          # noqa: BLE001
                 self._err(e, "candle-subscribe")
+            try:                                            # v0.49.0: VIX + VIX1D for the decay pane
+                await s.subscribe_candle(VIXS, "1m", start_time=now_et() - dt.timedelta(days=1))
+            except Exception as e:                          # noqa: BLE001
+                self._err(e, "vix-candle-subscribe")
             self.state = (f"live · {' / '.join(f'{d:%a %d %b}' for d in exps)} · {len(syms):,} strikes")
             tasks = [asyncio.create_task(c) for c in (
                 self._l_quote(s, Quote), self._l_trade(s, Trade), self._l_summary(s, Summary),
@@ -208,6 +214,15 @@ class BBFeed:
             if not c.time or c.close is None:
                 continue
             base = str(c.event_symbol).partition("{")[0]
+            if base in VIXS:
+                cl = _f(c.close)
+                if _ok(cl):
+                    d_ = self.vixc.setdefault(base, {})
+                    d_[int(c.time)] = cl
+                    if len(d_) > 3000:
+                        for k in sorted(d_)[:len(d_) - 3000]:
+                            d_.pop(k, None)
+                continue
             if base != "SPX":
                 if base in self._want:
                     hi = _f(c.high)
@@ -253,6 +268,14 @@ class BBFeed:
         if _ok(syn):
             return syn, "synth"
         return (px, "spx_stale") if _ok(px) else (self.spx_prev_close, "prev_close")
+
+    def vix_df(self, sym: str) -> pd.DataFrame:
+        """v0.49.0: 1-min closes of VIX / VIX1D → t (ET, naive), close."""
+        d_ = dict(self.vixc.get(sym) or {})
+        if not d_:
+            return pd.DataFrame(columns=["t", "close"])
+        t = pd.to_datetime(pd.Series(list(d_)), unit="ms", utc=True).dt.tz_convert("America/New_York").dt.tz_localize(None)
+        return pd.DataFrame({"t": t.values, "close": list(d_.values())}).sort_values("t").reset_index(drop=True)
 
     def candles_df(self) -> pd.DataFrame:
         with self.lock:
