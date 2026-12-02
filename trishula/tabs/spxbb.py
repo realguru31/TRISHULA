@@ -28,21 +28,22 @@ def _fig(title, h=360):
 
 
 
-def _decay_fig(rec, sd, t0, t_end, x_end):
+def _decay_fig(rec, sd, t0, t_end, x_end, wd=None, h=230):
     """v0.49.0 (user 2 Dec, mock A): straddle, VIX1D and VIX as % of their value at the window start, with the pure
     time-decay schedule (√ of time left to the expiry): straddle under the grey line = vol sold / cheaper than time
     alone; VIX / VIX1D are annualised rates — they only fall if expected vol falls."""
-    f = _fig("decay · % of start: straddle / VIX1D / VIX vs pure time decay (grey, √ time left)", h=230)
+    f = _fig("decay · % of start vs pure time decay (grey)", h=h)
     tot = (t_end - t0).total_seconds()
     if tot <= 0:
         return None
     grid = pd.date_range(t0, min(x_end, t_end), freq="1min")
     if len(grid) >= 2:
         f.add_scatter(x=grid, y=100 * np.sqrt(np.clip((t_end - grid).total_seconds() / tot, 0, None)), mode="lines",
-                      line=dict(color="#9e9e9e", width=1.5, dash="dash"), name="time decay",
+                      line=dict(color="#9e9e9e", width=1.5, dash="dash"), name="time",
                       hovertemplate="time decay %{y:.0f}%<extra></extra>")
-    n = 0
-    for name, df, col, ycol in (("straddle", sd, "#f5c542", "strad"),
+    n, yd = 0, []
+    for name, df, col, ycol in (("width", wd, "#ab47bc", "w"),           # v0.50.0: the 0.05-bid width (magenta)
+                                ("straddle", sd, "#f5c542", "strad"),
                                 ("VIX1D", rec.vix_df("VIX1D") if hasattr(rec, "vix_df") else None, "#26c6da", "close"),
                                 ("VIX", rec.vix_df("VIX") if hasattr(rec, "vix_df") else None, "#ef5350", "close")):
         if df is None or not len(df):
@@ -51,13 +52,21 @@ def _decay_fig(rec, sd, t0, t_end, x_end):
         if len(d) < 2 or not float(d[ycol].iloc[0]) > 0:
             continue
         v0 = float(d[ycol].iloc[0])
-        f.add_scatter(x=d["t"], y=100 * d[ycol] / v0, mode="lines", line=dict(color=col, width=2), name=name,
+        lab = name
+        pc = (getattr(rec, "vix_prev", {}) or {}).get(name)       # v0.50.0: change vs yesterday's close in the title
+        if pc and pc > 0:
+            yd.append(f"{name} {float(d[ycol].iloc[-1]):.2f} {float(d[ycol].iloc[-1]) / pc - 1:+.0%}")
+        f.add_scatter(x=d["t"], y=100 * d[ycol] / v0, mode="lines", line=dict(color=col, width=2), name=lab,
                       customdata=d[ycol], hovertemplate=name + " %{customdata:.2f} · %{y:.0f}%<extra></extra>")
         n += 1
     if not n:
         return None
+    if yd:
+        f.update_layout(title=dict(text="decay · % of start vs time (grey)<br><sup>vs yesterday's close: " + " · ".join(yd)
+                                   + "</sup>", font=dict(size=13)))
     f.add_hline(y=100, line=dict(color="#555", width=1))
-    f.update_layout(showlegend=True, legend=dict(orientation="h", y=1.12, x=0.55, font=dict(size=10)),
+    f.update_layout(showlegend=True, legend=dict(orientation="h", y=-0.14, x=0, font=dict(size=10), entrywidth=58),
+                    margin=dict(l=8, r=8, t=52, b=34),
                     yaxis=dict(ticksuffix="%"))
     return f
 
@@ -103,6 +112,7 @@ def _disconnect_fig(t, wv, sd, win=30):
 
 
 CHART_H = 470          # v0.46.0: compact — whole page fits at 80 % browser zoom
+DECAY_H = 260          # v0.50.0: decay pane in the middle column
 REFRESH = {"5 s": 5, "10 s": 10, "30 s": 30, "60 s": 60, "⏸ pause": None}   # v0.40.0: screen only
 
 
@@ -640,7 +650,8 @@ def _live(trk: BB.Tracker):
     if cache and cache[0] == sig:
         with left:
             st.plotly_chart(cache[1], width="stretch", key="bb_w")
-            if len(cache) > 3 and cache[3] is not None:
+        if len(cache) > 3 and cache[3] is not None:
+            with mid:
                 st.plotly_chart(cache[3], width="stretch", key="bb_z")
         with right:
             st.plotly_chart(cache[2], width="stretch", key="bb_e")
@@ -711,9 +722,12 @@ def _live(trk: BB.Tracker):
                                             tickprefix="$", tickfont=dict(color="#f5c542")))
         st.plotly_chart(f, width="stretch", key="bb_w")
         fw = f
-        try:                                         # v0.49.0: decay pane replaces the disconnect z-score bars
+    # v0.50.0 (user 2 Dec): decay pane moves to the middle column under the tables, + the width line (magenta)
+    with mid:
+        try:
             t_end = pd.Timestamp(EX.end(exp))
-            fz = _decay_fig(rec, sd if len(sd) else None, t.iloc[0], t_end, t.iloc[-1])
+            fz = _decay_fig(rec, sd if len(sd) else None, t.iloc[0], t_end, t.iloc[-1],
+                            wd=pd.DataFrame({"t": t, "w": wv}).dropna(), h=DECAY_H)
         except Exception:                            # noqa: BLE001
             fz = None
         if fz is not None:

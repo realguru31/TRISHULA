@@ -60,6 +60,7 @@ class BBFeed:
         self.candles: dict[int, tuple] = {}
         # v0.44.0: 1-minute TRADE candles for your sold strikes (MAE) — tracker asks via want_candle()
         self.ocandles: dict[str, dict[int, tuple]] = {}
+        self.vix_prev: dict[str, float] = {}             # v0.50.0: previous-day close (Summary)
         self.vixc: dict[str, dict[int, float]] = {}      # v0.49.0: VIX / VIX1D 1-min closes (tastytrade candles)
         self._want: dict[str, int] = {}            # streamer symbol → from (epoch ms)
         self._subbed: set = set()
@@ -139,7 +140,7 @@ class BBFeed:
         async with DXLinkStreamer(sess) as s:
             self.state = "subscribing"
             await s.subscribe(Trade, ["SPX"])
-            await s.subscribe(Summary, ["SPX"])
+            await s.subscribe(Summary, ["SPX"] + VIXS)        # v0.50.0: + VIX / VIX1D previous close
             syms = list(meta)
             for i in range(0, len(syms), SUB_BATCH):
                 await s.subscribe(Quote, syms[i:i + SUB_BATCH])
@@ -208,6 +209,8 @@ class BBFeed:
         async for e in s.listen(Summary):
             if e.event_symbol == "SPX":
                 self.spx_prev_close = _f(e.prev_day_close_price)
+            elif e.event_symbol in VIXS and _ok(_f(e.prev_day_close_price)):
+                self.vix_prev[e.event_symbol] = _f(e.prev_day_close_price)
 
     async def _l_candle(self, s, Candle):
         async for c in s.listen(Candle):

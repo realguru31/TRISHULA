@@ -3,6 +3,13 @@
 Semantic versioning: MAJOR.MINOR.PATCH. The running version is shown in the app's
 status bar, every tab footer, and the Recorder diagnostics panel.
 
+## SPX BB v0.50.0 — 2026-12-02 · decay pane moves to the middle column + width line + VIX/VIX1D vs yesterday
+
+- User 2 Dec: the decay pane sits in the empty middle column under the strike tables (left column = the width chart only).
+- The 0.05-bid width (magenta) joins the pane as % of its start, so the edges' decay compares with the grey time line.
+- The pane is % of the 09:30 value; VIX1D / VIX change vs yesterday's close (tastytrade Summary) is printed under the title
+  — most of VIX1D's daily drop happens overnight / at the open, before the pane's start.
+
 ## SPX BB v0.49.0 — 2026-12-02 · decay pane (straddle / VIX1D / VIX vs pure time decay) replaces the z-score bars
 
 - User 2 Dec (mock A): under the width vs straddle chart, a pane with the ATM straddle, VIX1D and VIX as % of their value
