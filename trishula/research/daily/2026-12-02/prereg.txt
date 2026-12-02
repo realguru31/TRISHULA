@@ -1,0 +1,28 @@
+PRE-REGISTRATION — daily run 2 Dec 2026, written 16:55 ET BEFORE any of N20–N22 was run.
+Data: day zips 12, 16, 18, 20, 23 (14:00), 24, 25 (14:00), 30 Nov (15:30), 1 Dec, 2 Dec (close); lean files 5 Nov – 2 Dec (16 files).
+App code scored = origin/main v0.46.0 (2 Dec was RECORDED by v0.44.1). Nothing in the app is changed by this run.
+
+Forward-only items scored today (rules fixed earlier, no refit):
+  F1 = lean rule E with X 0.10, cooldown 15 (from 26 Nov).  F2 = M2 opening 5-min money sign -> SPX 09:35->10:35 (from 26 Nov).
+  H4/H5/H6 + AM bought calls (pre-registered 25 Nov): OUT OF SAMPLE day 4 = 2 Dec.
+  H7–H11 (Volland / SkewBot, pre-registered 2 Dec): first scored day is 3 Dec → nothing scored today.
+
+N20 — user's idea (2 Dec 14:26): ATM straddle decaying faster than √time → sell the ATM straddle, buy the wings (short iron fly).
+  Days: zip days whose chain_snapshots cover 09:30–15:55 for the 0DTE expiry.
+  Open straddle O = call+put mid at the strike nearest the 09:30 SPX open (5-pt grid), first snapshot >= 09:30.
+  Checkpoints every 5 min 10:30–14:30. At each: K = strike nearest SPX; straddle mid S_t at K; ratio q = S_t / O;
+  time line r = sqrt((16:00 − t)/(16:00 − 09:30)). SIGNAL = q < r − 0.10 (first such checkpoint of the day, one trade/day).
+  Trade: SELL call+put at K at the BID, BUY call K+W and put K−W at the ASK, W = O rounded to the nearest 5 (min 10);
+  hold to 16:00, settle at intrinsic on the last SPX 1-min close <= 16:00. P&L in SPX points per fly (+ = good for the seller).
+  Control = the same fly (same costing) entered at EVERY checkpoint 10:30–14:30 of the same day; edge = signal − control mean.
+  PASS if pooled edge > 0 AND >= 2/3 of signal days have edge > 0. Also reported: control mean per day (is the short fly
+  itself positive?) and the mirror (q > r + 0.10).
+
+N21 — opening 30-min money → late morning. From the lean files (single-leg, 0DTE, g == 0, as money.py frame()):
+  net = Σ(sb − sr) over 09:30–09:59. Direction = sign(net). Move = SPX close 12:00 − SPX close 10:00 (1-min lean SPX).
+  PASS if hit rate >= 65 % AND mean (move × direction) > +2 pts over all days with both prints. Fade reported only as a lead.
+
+N22 — gap fill by noon. gap = SPX 09:30 open − previous session close (money.py PC table; Yahoo ^GSPC).
+  Days with |gap| >= 10 pts. Position at the 10:00 close AGAINST the gap (−sign(gap)), exit at the 12:00 close.
+  PASS if hit rate >= 60 % AND mean > +2 pts. Also reported: share of qualifying days where SPX touched the previous close
+  between 09:30 and 12:00 (descriptive).

@@ -747,3 +747,119 @@ tracked the √-time line (~55 %) → the edges priced off time, the ATM straddl
 but up since the open; skew (VIX − VOLI) +0.3 pts since the open while VIX fell — wing buying, not urgent (VVIX −3.9 %).
 NEW IDEA (user, 2 Dec 14:26 — research before any build): straddle decaying faster than the edges / √-time → sell the ATM
 straddle, buy the wings (short fly). Testable on the saved days (straddle + width history in bb_archive).
+
+## §29 · 2 Dec — daily research run #7 (scheduled; scoring only, nothing in the app changed)
+**Data: full close copy** (release data-2026-12-02, trishula_day_20261202_close.zip, 49.5 MB, shipped 16:11 ET; ships 12:00 /
+14:00 / 15:30 / 15:50 / close / close#2 all ok). Recorded by v0.44.1 (v0.45/0.46 went live after the close). 1.72 M prints,
+uptime 754 min, 40 errors, mem_thins 198, rss 1,561 MB (peak 2,251), **container peak 2,600 MB of 3,072 (85 %) at 13:11** with
+1.10 M prints → survived, but at the same ~85 % line as 1 Dec. state/unusual/ has 2026-12-02_SPX/_ES (written after the close).
+**Data problem (same as 1 Dec, smaller):** the recorder started ~03:34 ET; the 2 Dec 0DTE tape again contains 1 Dec's session
+(src "replay", 18.9 k prints / 47.5 k contracts, vs 234 k on 1 Dec) and the first chain OI (03:37) is stale (median 184 vs 439
+from 09:25). As coded, "new positions" fired 24 flags today (1 Dec: 2); the session-corrected count (N16) is 32.
+state/calls/ still doesn't exist → option-priced call log unscorable (7th run). No SPY tape (off since v0.44.1).
+Market (spx1m): open 7390.68 (gap −14.7 vs 7405.35), high 7427.4, low 7381.8, close 7402.5. Narrow day (range 45.6;
+opening straddle 28.5, the smallest on record here).
+Scripts / prereg / outputs: research/daily/2026-12-02/ (prereg.txt written 16:55 ET before N20–N22 ran). App code = v0.46.0.
+Days: lean 15 (5 Nov – 2 Dec; 6 Nov has no RTH minutes), zips 10.
+
+a) LEAN (single-leg 0DTE, **15 days**, null = 200 time-shifted-flow runs)
+   rule  total   days up  trades  all-prints  null p50/p95  pctile   2 Dec
+   A    +305.4    6/15      25      −57.4    −141 / +326     93 %    −19.8 (1 trade)
+   B    −322.7    7/15     164      +11.3    −197 / +322     37 %    −50.8
+   D     −32.3    7/15     107      −16.2    −388 / +55      90 %    −27.3
+   E    −384.2    6/15     129     −193.0    −120 / +357     16 %    −24.4
+   All four lost today. A is still carried by 5 Nov (+204) and 25 Nov (+169); without them it is −68. Not a default candidate.
+   E neighbourhood (15-day totals), X × cooldown 5/7/10/12/15:
+     X .10: +68 −56 +138 −140 +253 · .125: −90 −70 +40 −40 +16 · .15: −269 −448 −384 −326 −196 · .175: ≤ −460 · .20: ≤ −306
+   Default E (X .15 / cool 10) is in the valley; the X .10 row alternates sign across cooldowns → spike, not a plateau.
+   **F1 (E at X .10 / cool 15), forward day 3: −45.1** (6 trades). Forward total −173.1, **0/3 → F1 fails**; stop tracking.
+   Rolling-window lean (win 10–30): 0–19 trades in 15 days, all ≤ 0.
+   M1 money-state flips: 213 flips · edge vs drift +0.32 / +0.06 / +0.15 at 10/20/30 · 7/15 days + → NO EDGE (15 days).
+   **F2 (M2), forward day 3: right** (money −1 with a −14.7 gap; SPX 09:35→10:35 −4.5). Forward 2/3; 15-day total 13/15 (87 %),
+     +451 pts summed (money-sign × 09:35→10:35 move), but the 5-min/60-min cell was picked from a 12-cell grid on the first 12 days.
+   N4 morning lean → afternoon: 12/15 (80 %), descriptive. N6 first-hour break + lean: +5.3 over 14 (unchanged, 2 Dec no break).
+   N11 ORB30: no break today; 14 trades · 50 % · edge vs drift −4.3 → nothing.
+b) DT tab (10 zip days, recomputed offline; edge20 = fw20 − same-day random)
+   DT v2 follow 29 sig · edge20 +5.5 · 7/9 days + (2 Dec 1 sig, +2.8) · **follow & GEX>0 14 sig · +8.4 · 4/4 days**
+   DT v2 initiation 138 · −2.4 · **1/10 days +** (2 Dec −0.9, 14 sig) → consistently negative
+   S1 middle/more 238 · +3.1 · edge30 +4.4 · **8/10** (2 Dec −1.6, 24 sig — 2nd negative day) · S1 fewer +1.5 (6/10)
+   S4 middle 30 · +5.6 · 8/9 · **S6 fewer 93 · +3.2 · edge30 +6.2 · 9/10** (2 Dec +6.1) · S6 middle +2.6 (7/10) · S6 more +2.7 (7/10)
+   S7 more 71 · +3.8 · 7/9 · S3 ≤ 0 · S5 = initiation (1/10).
+   N18 (confluence S1+S6) re-run with day 10: 76 · +1.0 · 6/10 vs S1 alone +3.1 → still fails.
+c) ORDERFLOW
+   Extremes: no event fired on 2 Dec; walk-forward verdict SIT OUT both ways. Cumulative WF: sess off 19 trades −158.7,
+     sess on 17 −45.4 (unchanged) → no value.
+   Unusual flags, v0.44 code (cut-offs from PREVIOUS sessions only), SPX 20 min, edge vs same-day same-direction orders:
+     new positions AS CODED: 10 days · 449 · +1.95 · 9/10 (drop mid ON 354 · **+2.41 · 10/10**) — 2 Dec 24 flags · +1.97 (dm ON 19 · +3.25)
+     **N16 corrected** (session-only volume, 09:30 OI): 10 days · 515 · +1.84 · 8/10 (drop mid ON 411 · **+2.35 · 9/10**);
+       2 Dec corrected: 32 flags · +4.43 (drop mid ON 30 · +4.57, hit 60 %).
+     N10 robustness (as coded, dm off): h20 +2.10 (9/10) · h30 +1.86 (7/10) · AM +2.73 (7/9) · PM +1.34 (6/9) · leave-one-out
+       +1.91 … +2.35 → still passes. N13 clusters 48 · +1.98 · 7/9 vs singles +2.10 → still no gain.
+     big orders 7 days · 487 · +0.13 pooled · 3/7 (2 Dec 173 flags · −1.9) → no. paying up 6 days · 59 · +4.75 · 3/6 (2 Dec 15 · +0.6).
+       bursts 7 days · −0.36 · 4/7 → no.
+   Pre-registered 25 Nov, OUT OF SAMPLE now 4 days (25, 30 Nov, 1, 2 Dec), 20 min, + = the rule made money:
+     H4 fade biggest orders     in +2.39 (5/5) → OOS −2.52 (310, 2/4; 2 Dec +) ✗
+     H5 PM sold calls follow    in +2.39 (6/6) → OOS −0.16 (9,737, 3/4; 2 Dec +) ✗ (flat)
+     H6 AM bought puts fade     in +2.79 (4/5) → OOS −0.09 (5,659, 3/4; 2 Dec +) ✗ (30 min: +0.85, 3/4 — lead only)
+     AM bought calls follow     in +0.45 (2/5) → OOS −2.04 (7,527, 0/4) ✗✗
+   Random-entry cost baseline (1DTE 1-ITM, ask in / bid out 30 min): 10 days · 1,358 · **−0.51 pts/contract** (median −0.90),
+     win 44 %, spread 0.32. 2 Dec −0.63.
+   ES 5-min net delta $ vs SPX: same-bar +0.16 cumulative (2 Dec −0.16); next bar +0.02 (2 Dec −0.14; 1 Dec's +0.35 didn't repeat).
+d) SPX BB disconnect z (archive rebuilt from trishula-state history: 17 Nov – 2 Dec, 10 sessions, 99 episodes)
+   z<−2 (width cheap): e15 +3.2 (6/10) · e30 +1.5 (6/10) · e60 +1.6 (8/10; 2 Dec −1.5, 6 episodes) → second negative day in a row
+   z>+2 (width rich):  e15 −0.7 (5/10) · e30 +0.7 (6/10) · e60 −2.0 (3/10 +)
+   N17 straddle trade re-run: buy on z<−2 n 11 · edge −1.85 · 2/5 days; sell on z>+2 n 18 · −0.97 · 2/6 → still FAILS.
+   2 Dec: straddle 28.5 at the open, the edges priced off time, the ATM straddle off IV (see §28) → N20 below.
+e) TERRAIN
+   (i) No VolSignals/Dan screenshots reach this scheduled run (chat attachments) → shape score skipped; sign-source tally unchanged
+       (24 Nov naive, 25 Nov signed/opening, 2 Dec opening book Total / single-leg 0DTE — the last from the session, §28 context).
+   (ii) H3 max/min lines (app defaults, 10 days):
+        Gamma: no new resolved touch on 2 Dec → A MIN 4 · 50 % vs null 38 %; B MAX 5 · 80 % vs 74 % → too few
+        Delta Change: 0 resolved touches in 10 days → the lines are never reached
+        **Charm B MIN 21 touches · 33 % reversal vs null 53 % · 2/7 days** (2 Dec 4 touches, 0 %) → the min line is, if anything,
+        a level price goes THROUGH; consistently below null now (CI −45 % … 0 %). Not an edge as a reversal level.
+   TG (400-config Gamma grid): 400-config Gamma grid, now 32–35 checkpoints/config on 7–9 days: H1' rho min −0.34 · median −0.08 ·
+       max +0.25. Best: signed all · 0+1DTE+book.35 · Volume (today's flow) · Aggregate at −0.34 — the same family as 1 Dec (first
+       run where the best didn't change), but that config is never red at spot and has no zero boundary nearby, and the max-null
+       5th pct is −0.48 → **NO**. Current default (naive · 0DTE+book.35 · Vol-else-OI .25 · Aggregate): rho −0.18 (was −0.12) ·
+       toward-zero 57 % (n 21) · red 62 %. H2' toward-zero: max-null 95th pct 100 % → no information. By family: Aggregate −0.18 vs
+       Per-strike −0.02; naive −0.12, opening −0.11, single-leg −0.04, signed all +0.13. "Aggregate predicts a wider next hour
+       where γ is red" keeps leaning the right way for the 3rd run, still inside noise.
+f) VOLLAND (v0.45.0 alerts, replayed exactly as tabs/volland.alerts_panel: VA.states → VA.alerts → VA.grade, 0DTE, full tape)
+   Reproduction: my replay matches the seed track on every day except 24 Nov (the seed used a fuller 24 Nov copy; the released
+   24 Nov close copy has chain snapshots only from 14:13) and 2 Dec (the seed used the 12:00 copy). Seed rows kept for 12 Nov – 1 Dec.
+   **2 Dec full day:** paradigm Sidial 49 of 66 steps · BIAS long 10:50 +12.0 @30 · BREAK long 13:20 −8.0 (stop) · DEALER O'CLOCK
+   sell 13:30 +1.8. Track (10 days) per kind: BIAS 12 alerts · 8 graded · −15.2 pts @30 · 25 % right · BREAK 8 · −9.2 · 7 stops /
+   0 targets · DEALER O'CLOCK 10 · +0.5 · 50 % · FADE 4 · +12.8 · 4/4 · OUT OF BOUNDS 2 · −10.1.
+   Updated core/data/volland_alerts_track.json written on this research branch (main's copy has 2 Dec from the midday copy:
+   BIAS 2 · +5.2; the full day is BIAS 1 · +12.0, BREAK 1 · −8.0, DEALER O'CLOCK 1 · +1.8) → refreshing main's copy needs APPROVE.
+   H7/H8/H9 (fade BIAS / fade BREAK / FADE; pre-registration is in research/skewbot/prereg.txt — there is no
+   research/volland/prereg.txt): first scored day is 3 Dec → nothing scored today. (2 Dec, in-sample: H7 would have lost 12.0,
+   H8 won 8.0, no FADE.)
+   S2 paradigm at 10:30 → rest of day: only 5 days have a 10:30 step (23 Nov mixed, 25 Nov mixed, 30 Nov Sidial, 1 Dec Anti-GEX
+   → SPX +34 (wrong), 2 Dec Sidial range 39.6). Too few to say anything; keep counting.
+g) SKEWBOT-style surface (research only; quote 25Δ tilt vs ATM, walk-forward half-hour averages from ≥3 previous days with quote
+   chains → 5 scored days 24 Nov – 2 Dec)
+   BULL (both under) 63 checkpoints · +4.8 @30 vs day drift +4.0 · 2/3 days · BEAR 64 · −13.8 @30 · 36 % right · RANGE 6 ·
+   range60 +4.7 vs same day · WHIPPY 1. 2 Dec: BULL 10 · −4.3, BEAR 5 · +2.3 (both wrong). → no edge (BULL ≈ drift, BEAR wrong-way).
+   Flex rules re-run with the 2 Dec close copy (days 4+ scored): F1 26 · −3.5 @30 · 23 % right · F2 20 · −5.5 @30, −17.1 @60 · 35 %
+   (negative on all 5 days with an F2) · A2 5 · +8.5. 2 Dec: F1 5 · −7.8, F2 2 · −3.7, A2 1 · −8.7. H10/H11 start 3 Dec.
+h) NEW IDEAS (pre-registered 16:55 ET in prereg.txt before running; n20.py, n21n22.py)
+   **N20 (user's 2 Dec idea) short ATM iron fly when the straddle decays faster than √time** (q < r − 0.10, wings ± opening
+   straddle, sell at bid / buy wings at ask, settle at the 16:00 close): only **2 days** have chain snapshots from 09:30 AND an SPX
+   close (1, 2 Dec; earlier zips start their chains at 13:15 / 14:13 / 15:37, 30 Nov ends 15:30). Signal 1 Dec 10:30 −8.5 (control
+   +12.1), 2 Dec 11:50 +12.2 (control +4.4) → edge −6.4, 1/2 → **no verdict (n = 2)**. Note: "fast" was true at 81 % of all
+   checkpoints — straddles decay faster than √time on most days, so the trigger as written is close to "always". The short fly
+   itself (every checkpoint) made +12.1 and +4.4 on the two days. Keep collecting; it's free to re-run each day.
+   **N21 opening 30-min money → 10:00–12:00 (follow): FAIL** — 15 days · hit 47 % · −7.3 pts (fade +7.3 is a lead only; the 5-min
+     M2 window works, the 30-min one does not).
+   **N22 fade the gap 10:00→12:00 (|gap| ≥ 10): FAIL** — 13 days · hit 15 % · −22.0 pts; SPX touched the previous close by noon on
+     only 31 % of gap days. The mirror (follow the gap from 10:00 to 12:00, +22.0, 11/13) is a lead only — pre-register before use.
+Verdict: lean has 15 days but nothing there is worth a default (A carried by 2 days; E default in the valley; F1 failed).
+Standing (10 zip days): unusual new positions (drop mid ON 10/10 as coded, 9/10 corrected), S6 fewer (9/10), S1 middle (8/10,
+two misses in three days), DT follow & GEX>0 (4/4, 14 signals), S4 middle (8/9), SPX BB cheap side 60 min (8/10, not tradable).
+Failed: F1 (0/3 forward), DT initiation / S5 (1/10), extremes WF, H4–H6 + AM calls OOS, N13, N17–N19, N21, N22, Charm min lines
+as reversals, SkewBot tilt. Forward: F2 2/3.
+Requests that need APPROVE (repeated): (1) new-positions cumulative volume = current session only + 09:30 OI (2 Dec again had
+1 Dec's tape in it); (2) memory margin (85 % of the cap again, 13:11); (3) refresh main's core/data/volland_alerts_track.json with
+the full-day 2 Dec rows from this branch.

@@ -1,0 +1,24 @@
+2026-11-12 skip: no opening straddle
+2026-11-16 skip: no opening straddle
+2026-11-18 skip: no opening straddle
+2026-11-20 skip: chain snapshots end before 14:30
+2026-11-23 skip: SPX does not cover 09:30-15:59
+2026-11-24 skip: no opening straddle
+2026-11-25 skip: SPX does not cover 09:30-15:59
+2026-11-30 skip: SPX does not cover 09:30-15:59
+2026-12-01 O 46.75 W 45 settle 7404.74 checkpoints 49
+2026-12-02 O 28.5 W 30 settle 7401.46 checkpoints 49
+
+fast (q < r - 0.10): signal days 2
+       day   m    q    r   pnl   edge
+2026-12-01 630 0.74 0.92 -8.54 -20.61
+2026-12-02 710 0.69 0.80 12.21   7.81
+  pooled pnl +1.84 edge -6.40 days edge>0 1/2
+
+slow (q > r + 0.10): signal days 1
+       day   m    q    r  pnl  edge
+2026-12-02 630 1.08 0.92 8.44  4.04
+  pooled pnl +8.44 edge +4.04 days edge>0 1/1
+
+control (short fly at every checkpoint) per day: {'2026-12-01': 12.07, '2026-12-02': 4.4}  mean 8.24
+share of checkpoints fast/slow: 0.81 0.03
