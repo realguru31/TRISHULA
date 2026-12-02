@@ -238,6 +238,7 @@ class Feed:
         self.rec, self.key = rec, key
         self.last_ok = None; self.last_err = None; self.n_marks = 0
         self._stop = False
+        self.enabled = False            # v0.46.0 (user 2 Dec): OFF by default (memory) — toggle at the top of the app
         self.thread = threading.Thread(target=self._run, name="trishula-feed", daemon=True)
 
     def start(self):
@@ -251,6 +252,9 @@ class Feed:
     def _run(self):
         while not self._stop:
             t0 = time.time()
+            if not self.enabled:
+                time.sleep(5.0)
+                continue
             try:
                 n = now_et()
                 from .session import market_state

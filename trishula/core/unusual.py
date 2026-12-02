@@ -31,6 +31,8 @@ import os
 import json
 import time
 
+import time as _time
+
 import numpy as np
 import pandas as pd
 
@@ -38,6 +40,7 @@ MULT = {"SPX": 100.0, "ES": 50.0, "SPY": 100.0}
 DEF = dict(big_rare=10000, pay_rare=1000, burst_k=3.0, burst_win=30, burst_rare=1000,
            new_ratio=1.0, new_min_oi=100, drop_cross=True)
 FLAGS = ["big", "burst", "pay", "new"]
+RECALC_S = 60                                            # v0.46.0: unusual pass at most once a minute
 NB, TOPK, NDAYS, FWD, MIN_DAYS = 13, 400, 10, 20, 3
 SEED_DIR = os.path.join(os.path.dirname(__file__), "data", "unusual")
 
@@ -115,13 +118,23 @@ def result(rec, mkt: str, exp: str, day, legs: str, on: list, p: dict, x_exp: st
     c = getattr(rec, "_unu_res", {}) or {}
     if mkt in c and c[mkt][0] == key:
         return c[mkt][1]
+    # v0.46.0 (memory): the full-day pass (peak ~350 MB on SPX) ran on every refresh that saw new prints (every 5 s);
+    # now at most once a minute per market — same settings, only the print count moved → keep the last result
+    if mkt in c and len(c[mkt]) > 2 and c[mkt][0][:4] == key[:4] and c[mkt][0][5:] == key[5:] \
+            and _time.time() - c[mkt][2] < RECALC_S:
+        return c[mkt][1]
     f = frame(rec, mkt, exp)
     g, bu = detect(f, mkt, day, legs, on, p, exp=x_exp, cut=cut)
     del f
+    try:
+        from . import mem as _mem
+        _mem.trim(0)                                     # hand the pass's buffers back to the OS
+    except Exception:                                    # noqa: BLE001
+        pass
     if len(g):
         g = g[g[[k for k in FLAGS if k in g]].any(axis=1)].copy()
     c = dict(c)
-    c[mkt] = (key, (g, bu))
+    c[mkt] = (key, (g, bu), _time.time())
     try:
         rec._unu_res = c
     except Exception:                                    # noqa: BLE001

@@ -167,7 +167,15 @@ def status_bar():
                f"{now_et():%a %H:%M:%S} ET" + mtxt)
 
 
-st.markdown(f"### 🔱 TRISHULA <span style='font-size:0.7em;color:#8b949e'>v{VERSION}</span>", unsafe_allow_html=True)
+_h1, _h2 = st.columns([6, 1.2], vertical_alignment="center")
+_h1.markdown(f"### 🔱 TRISHULA <span style='font-size:0.7em;color:#8b949e'>v{VERSION}</span>", unsafe_allow_html=True)
+if feed is not None:                             # v0.46.0: NinjaTrader JSON feed off by default (memory), switch here
+    def _nt():
+        feed.enabled = bool(st.session_state.get("nt_feed"))
+    st.session_state["nt_feed"] = feed.enabled   # one switch for the whole app: every browser shows the feed's state
+    _h2.toggle("NinjaTrader feed", key="nt_feed", on_change=_nt,
+               help="Writes the NinjaTrader signals JSON every minute. Off by default to save memory; "
+                    "applies to the whole app (all browsers) until the next reboot.")
 status_bar()
 ctl = control_bar(rec)          # common: expiry (0DTE/1DTE/Weekly/Monthly/Other) + strike window
 pl = player_bar(rec)            # universal: refresh interval + replay player (all tabs)
@@ -277,8 +285,9 @@ def diagnostics():
     with st.expander(f"Recorder diagnostics · {LABEL}"):
         st.json(rec.status())
         if feed is not None:
-            st.caption(f"NinjaTrader feed: last write {feed.last_ok:%H:%M:%S} ET · {feed.n_marks} marks"
-                       if feed.last_ok else "NinjaTrader feed: not written yet")
+            st.caption(("NinjaTrader feed OFF (switch at the top) · " if not feed.enabled else "")
+                       + (f"NinjaTrader feed: last write {feed.last_ok:%H:%M:%S} ET · {feed.n_marks} marks"
+                          if feed.last_ok else "NinjaTrader feed: not written yet"))
             if feed.last_err:
                 st.code(f"feed error: {feed.last_err}")
         else:

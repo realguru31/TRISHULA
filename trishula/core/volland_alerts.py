@@ -40,7 +40,7 @@ def _t0_ms(day: str) -> int:
 
 
 def states(prints: pd.DataFrame, chain_hist: pd.DataFrame, exp: str, day: str, spx: pd.DataFrame, upto_m: int,
-           single_leg: bool = False) -> pd.DataFrame:
+           single_leg: bool = False, from_m: int = START) -> pd.DataFrame:
     """One row per STEP minute (10:30 → upto_m, minutes since midnight ET) from data known at that minute.
     spx: DataFrame indexed by minute-of-day with columns c, h, l."""
     t0 = _t0_ms(day)
@@ -51,7 +51,7 @@ def states(prints: pd.DataFrame, chain_hist: pd.DataFrame, exp: str, day: str, s
     pts = prints.sort_values("ts_ms")
     pts_ms = pts["ts_ms"].values
     rows = []
-    for m in range(START, min(upto_m, 15 * 60 + 55) + 1, STEP):
+    for m in range(max(START, from_m), min(upto_m, 15 * 60 + 55) + 1, STEP):   # v0.46.0: only the steps not computed yet
         ms = t0 + (m - 570) * 60_000
         i = np.searchsorted(snaps, ms, side="right") - 1
         if i < 0 or ms - snaps[i] > 10 * 60_000 or m not in spx.index:

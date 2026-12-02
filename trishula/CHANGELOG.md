@@ -19,6 +19,23 @@ status bar, every tab footer, and the Recorder diagnostics panel.
   start value) — today the edges (magenta) track it while the straddle falls well under it.
 - Middle pane: VIX1D and VIX only, as the change since the open in standard moves: z = change ÷ (std of its 1-min changes
   so far × √minutes so far); dotted ±2. Each index's value, change since the open and vs yesterday's close under the title.
+## v0.46.0 — 2026-12-02 · VS3D ▸ SkewBot (exp.) · memory: NinjaTrader feed off by default, lighter OrderFlow / Volland
+
+- SkewBot (exp.) sub-tab (user APPROVE 2 Dec, mock): SkewBot-method 0DTE vol-surface signals (core/skewbot.py) — tilt
+  (25-delta wing vs ATM) vs its half-hour average (background green = longs / red = shorts), flex (wing curvature) from
+  quotes and from trade-implied vols, ATM IV; alerts F1 (trade flex state), F2 ENTRY (quote-flex spike while F1 is on),
+  A1 ATM vol dump → buy, A2 ATM vol rising → follow. Each decided at its own 5-min step (never repaint), banner + table
+  + SPX markers + track record. Replay on the saved days (rules fixed before scoring): F2 ENTRY 25 alerts −5.7 pts @30
+  min (32 % right), F1 26 −0.9, A2 4 +10.7, tilt shorts −4.7 / longs −0.4 per checkpoint. Baselines in
+  core/data/skewbot_base.json (10 saved days), refreshed by the daily research run.
+- Memory (user 2 Dec): SkewBot keeps per-minute sums only (~0.5 MB; first pass after a restart peaks ~50 MB, in 100 k
+  print chunks) and saves them to the container disk (/tmp/trishula_data/skewbot) so a restart reads them back.
+- Volland alerts: only the new 5-min steps are computed (was every step from 10:30 again every 5 min — 49 s and +166 MB
+  on a full day); steps saved to /tmp/trishula_data/volland. Same rows as the full recompute (checked on 1 Dec).
+- OrderFlow unusual flags: the full-day pass (~350 MB peak on SPX) now runs at most once a minute per market (was on
+  every refresh that saw new prints), and hands its buffers back to the OS after each pass.
+- NinjaTrader JSON feed OFF by default (memory); "NinjaTrader feed" switch at the top of the app turns it on for the
+  whole app until the next reboot.
 
 ## SPX BB v0.50.0 — 2026-12-02 · decay pane moves to the middle column + width line + VIX/VIX1D vs yesterday
 

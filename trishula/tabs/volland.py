@@ -56,6 +56,34 @@ def _track() -> pd.DataFrame:
     return g[["alerts", "days", "avg pts @30 min", "right @30 min", "target / stop first"]]
 
 
+DISK = "/tmp/trishula_data/volland"
+
+
+def _disk_path(key):
+    day, exp, sl = key
+    return os.path.join(DISK, f"{day}_{exp}_{'sl' if sl else 'all'}.parquet")
+
+
+def _disk_load(key):
+    try:
+        d = pd.read_parquet(_disk_path(key))
+        return (int(d["m"].max()), d) if len(d) else None
+    except Exception:                                    # noqa: BLE001
+        return None
+
+
+def _disk_save(key, have):
+    try:
+        os.makedirs(DISK, exist_ok=True)
+        if len(have[1]):
+            have[1].to_parquet(_disk_path(key))
+        for f in os.listdir(DISK):                       # keep today only
+            if not f.startswith(key[0]):
+                os.remove(os.path.join(DISK, f))
+    except Exception:                                    # noqa: BLE001
+        pass
+
+
 def alerts_panel(rec, exp, ts_ms, single_leg):
     """Volland-method alerts for today, each decided at its own 5-min step (core/volland_alerts.py)."""
     now = D.naive_et(ts_ms) if ts_ms else pd.Timestamp.now(tz="America/New_York").tz_localize(None)
@@ -71,17 +99,32 @@ def alerts_panel(rec, exp, ts_ms, single_leg):
     key = (day, exp, single_leg)
     have = _cache.get(key)
     last_step = VA.START + ((min(upto, 955) - VA.START) // VA.STEP) * VA.STEP
+    # v0.46.0 (memory/CPU): each step uses only data known at that step, so computed steps never change — compute only
+    # the new steps (was all steps from 10:30 again every 5 min: 49 s, +166 MB on a full day) and keep them on disk so a
+    # restart reads them back. A replay frame (ts_ms) computes its own steps and is not saved.
+    if have is None and ts_ms is None:
+        have = _disk_load(key)
     if have is None or have[0] < last_step:
+        done = have[1] if have is not None else pd.DataFrame()
+        if ts_ms is not None and len(done):
+            done = done[done["m"] <= last_step]
         p = rec.prints_df(exp)
-        p = p[["ts_ms", "sym", "aggr", "size", "px", "spread_leg"]].copy() if len(p) else p
+        p = p[["ts_ms", "sym", "aggr", "size", "px", "spread_leg"]] if len(p) else p
         if ts_ms is not None and len(p):
             p = p[p["ts_ms"] <= ts_ms]
         h = rec.chain_df()
         h = h[h["exp"].astype(str) == exp][["ts_ms", "exp", "sym", "strike", "cp", "iv", "oi", "spot"]]
-        stt = VA.states(p, h, exp, day, spx, last_step, single_leg=single_leg)
+        frm = int(done["m"].max()) + VA.STEP if len(done) else VA.START
+        new = VA.states(p, h, exp, day, spx, last_step, single_leg=single_leg, from_m=frm)
+        del p, h
+        stt = pd.concat([done, new], ignore_index=True) if len(done) else new
         _cache.clear()
         _cache[key] = have = (last_step, stt)
+        if ts_ms is None:
+            _disk_save(key, have)
     stt = have[1]
+    if ts_ms is not None and len(stt):
+        stt = stt[stt["m"] <= last_step]
     o = o_str = None
     try:
         o = D.true_open(rec, pd.Timestamp(now).date())
