@@ -1,0 +1,37 @@
+Pre-registered 2 Dec 13:40 ET before scoring (research only, no app change).
+S1 skewbot tilt playbook. 0DTE chain snapshots each minute. ATM IV = mean IV of call+put at strike nearest spot.
+   Fixed-delta IV by linear interpolation in |delta| on OTM side: call side C25/C10 (K>S calls), put side P25/P10 (K<S puts).
+   call_tilt = (IV_C25 − ATM)/ATM ; put_tilt_plot = −(IV_P25 − ATM)/ATM (plotted negative like skewbot).
+   Average = mean over PREVIOUS days (≥3) of the same half-hour bucket. States every 5 min 10:00–15:00:
+     BULL call<avg & put_plot<avg → long · BEAR call>avg & put_plot>avg → short (score SPX 30/60 min in that direction)
+     RANGE call>avg & put_plot<avg ("outside") · WHIPPY call<avg & put_plot>avg ("inside") → compare next-60-min SPX range
+   Null: same-day all checkpoints (drift-adjusted direction; range vs all checkpoints).
+S2 Volland paradigm at 10:30 (core/volland.paradigm, tape only, width 30) → GEX = long to close, Anti-GEX = short;
+   BofA vs Sidial → rest-of-day range (BofA smaller). Report per day; no verdict below 15 days.
+
+Volland-method alerts replayed 2 Dec (10 saved days, core/volland_alerts.py): BIAS (follow GEX/Anti-GEX) 13 alerts −14.2 pts @30
+(15–22 % right); BREAK (raw) 51 −2.6, 28 stops vs 9 targets; BREAK (stable-line rule, added after seeing the raw result) 7 −9.4;
+DEALER O'CLOCK 9 +0.4; FADE (BofA) 4 +12.8 (4/4); OUT OF BOUNDS 2 −10.1.
+Pre-registered now (2 Dec 14:05 ET), scored ONLY on days from 3 Dec, not shown as app alerts until ≥15 days:
+H7 fade the BIAS alert (opposite direction, same time) · H8 fade the BREAK alert · H9 BofA FADE as specified (keep counting).
+
+Pre-registered 2 Dec 14:00 ET (user APPROVE), before computing anything — SkewBot flex / ATM-vol rules (research only):
+Trade-implied IV (txn): invert Black-Scholes (r=q=0) from each 0DTE print's px, spot at the print, T = time to 16:00
+  (min 5 min); keep px ≥ 0.10, single-leg only, valid, |delta from own IV| 0.03–0.60, IV 0.03–3.
+Quote IV: chain snapshot iv/delta (5-min cadence). Fixed-delta on OTM side by |delta|: ATM (0.40–0.60), 25Δ (0.18–0.32),
+  10Δ (0.05–0.15). Txn version = size-weighted IV in those buckets over the trailing 15 min.
+flex_side = ((IV10 + ATM)/2 − IV25)/ATM  (curvature of the wing; + = wing bends up). Computed for calls and puts, txn and quote.
+Baselines = mean / 90th pct over PREVIOUS days (≥3), same half-hour bucket. Checkpoints every 5 min 10:00–15:30.
+F1 txn put flex > baseline mean AND txn call flex ≤ mean → LONG ; txn call flex > mean AND put ≤ mean → SHORT.
+F2 entry = quote flex spike: quote flex (either side) at the previous snapshot > its 90th pct and > both neighbours
+   (a peak, known one snapshot later) while F1 is LONG or SHORT → enter F1's direction. 20-min cooldown.
+A1 ATM vol dump: quote ATM IV ≥ 15 % below its max of the last 30 min, after that max was ≥ 10 % above the 30-min min → LONG.
+A2 ATM vol rising: quote ATM IV ≥ 10 % above its 30-min min and still rising (last snapshot up) → follow SPX's last-15-min
+   direction. 20-min cooldown each.
+Score: SPX points 15/30/60 min later in direction, % right; null = same checkpoints, random direction (mean 0) and
+   "always the day's drift". Only days 4+ are scored (first 3 = baseline). No verdict below 15 days.
+
+Result 2 Dec 14:15 ET (days 4–10 scored; first 3 = baseline): F1 26 alerts −0.9 pts @30 (42 % right) · F2 (quote-flex peak
+entry) 25 alerts −5.8 @30, −15.0 @60 (32 % right, negative on all 6 days) · A1 0 alerts · A2 4 alerts +10.7 (2/4).
+Null: mean |30-min move| 12.4, drift −0.7. Pre-registered now, scored ONLY on days from 3 Dec:
+H10 fade F2 (opposite direction, same time) · H11 F1 as specified (keep counting) · A1/A2 keep counting.

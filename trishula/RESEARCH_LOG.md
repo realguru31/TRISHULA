@@ -716,3 +716,34 @@ side (8/9 after a −14.9 day; not tradable as a straddle), lean A (carried by 2
 fade/follow WF, H4–H6 + AM calls OOS, F1, M1, N13–N15, N17–N19. Forward: F1 0/2, F2 1/2.
 Requests that need APPROVE: (1) new-positions cumulative volume = current session only + 09:30 OI (fixes today's 2-flag day);
 (2) an earlier/stronger memory margin (container hit 87 % of cap at 14:55).
+
+## §28 · 2 Dec — session work: Volland + SkewBot methods replayed, memory, today's out-of-sample day
+**Shipped today** (all after APPROVE): TRISHULA v0.45.0 (VS3D ▸ Volland (exp.): dealer charm/vanna/gamma by strike from the
+classified 0DTE tape, paradigm BofA / Sidial / GEX / Anti-GEX, line in the sand, causal screen alerts with track record) and
+v0.46.0 (VS3D ▸ SkewBot (exp.); NinjaTrader feed off by default; Volland steps incremental; unusual pass ≤ once a minute;
+print store in float32/int32/int8 = 282 → 151 MB on a full day) — pushed 16:18 ET after the close copy. SPX BB v0.49.0 →
+v0.51.2 pushed in RTH (user OK): decay pane → grey √(time left) on the main chart, width line white, VIX-family pane
+(VIX1D / VIX9D / VIX / VVIX / skew = VIX − VOLI) as z since the open + % since open / vs yesterday.
+tastytrade streams live (Colab 2 Dec 14:46): VIX, VIX1D, VIX9D, VIX3M, VIX6M, VIX1Y, VVIX, RVX, VXD, VOLI (Nations VolDex,
+ATM-only 30-day). SKEW trade only (no candles). VXN not available.
+
+**Volland method replay (10 saved days 12 Nov – 2 Dec midday, our tape, rules in core/volland_alerts.py; BREAK's stability
+rule was added after the first replay → in-sample):** BIAS 13 · −14.2 pts @30 · BREAK 7 · −9.4 (6 stops) · FADE 4 · +12.8
+(4/4) · DEALER O'CLOCK +0.4 · OUT OF BOUNDS −10.1. Pre-registered for forward scoring: H7 fade BIAS · H8 fade BREAK · H9 FADE.
+**SkewBot method replay** (trade-implied IV per print, quoted wings per snapshot; rules pre-registered 2 Dec 14:00 in
+research/volland/prereg.txt; first 3 days = baseline, 6 scored): F2 ENTRY (quote-flex spike while trade flex says long/short)
+25 · −5.8 @30 · −15.0 @60 · 32 % right · negative on all 6 days · F1 26 · −0.9 · A2 4 · +10.7 · A1 0 · tilt longs −0.4 (58 %),
+shorts −4.7 (43 %) per 5-min checkpoint. Pre-registered (forward from 3 Dec): H10 fade F2 · H11 F1 as specified.
+(Correction: an earlier chat message gave tilt as longs +0.4 / shorts +0.6 — wrong; the numbers here are the right ones.)
+
+**2 Dec full day (close copy 16:11 ET; NOT counted for H7–H11 — the baselines/replay already used 2 Dec to 12:00):**
+SPX open 7399.6 · high 7427.4 · low 7381.8 · close 7402.5. Recorder up all day (uptime 754 min, 1.72 M prints, 198 thins,
+40 errors, container peak 2,600 MB = 85 % at 13:11, rss peak 2,251). Last full day on the old (float64) store.
+Volland: paradigm Sidial 49 of 66 steps (stand aside) · BIAS long 10:50 +12.0 @30 (H7 fade would lose) · BREAK long 13:20
+stopped, −8.0 @30 (H8 fade would win) · DEALER O'CLOCK sell +1.8. SkewBot: F2 ENTRY short 11:25 −8.7 @30 (H10 fade would win)
+· F1 6 alerts, 5 shorts, avg −7.7 @30 · A2 1 · −8.7 · tilt longs 9 checkpoints −2.7, shorts 30 · +1.4 (57 %).
+SPX BB: straddle fell to ~27 % of its 09:30 value by 14:20 vs the √-time line at ~50 % (IV crushed); the 0.05-bid width
+tracked the √-time line (~55 %) → the edges priced off time, the ATM straddle off IV. VIX1D −16 % vs yesterday (overnight)
+but up since the open; skew (VIX − VOLI) +0.3 pts since the open while VIX fell — wing buying, not urgent (VVIX −3.9 %).
+NEW IDEA (user, 2 Dec 14:26 — research before any build): straddle decaying faster than the edges / √-time → sell the ATM
+straddle, buy the wings (short fly). Testable on the saved days (straddle + width history in bb_archive).
