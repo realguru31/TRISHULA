@@ -1,0 +1,15 @@
+2026-11-16 skip: no opening straddle
+2026-11-18 skip: no opening straddle
+2026-11-20 skip: chain snapshots end before 14:30
+2026-11-23 skip: SPX does not cover 09:30-15:59
+2026-11-24 skip: no opening straddle
+2026-11-25 skip: SPX does not cover 09:30-15:59
+2026-11-30 skip: SPX does not cover 09:30-15:59
+2026-12-01 O 46.75 W 45 settle 7404.74 checkpoints 49
+2026-12-02 O 28.5 W 30 settle 7401.46 checkpoints 49
+2026-12-03 O 49.2 W 50 settle 7405.86 checkpoints 49
+       day   m   pnl  W     O  counted
+2026-12-01 630 -8.54 45 46.75    False
+2026-12-02 630  8.44 30 28.50    False
+2026-12-03 630 -4.56 50 49.20    False
+N23 forward days 0 · mean +nan · days>0 0/0 (verdict after >= 10)

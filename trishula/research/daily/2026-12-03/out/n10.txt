@@ -1,0 +1,8 @@
+N10 new positions — event-level edge (pts), days positive
+ h10: n 405 pooled +0.34 day-avg -0.31 days+ 5/10
+ h20: n 403 pooled +2.20 day-avg +0.95 days+ 8/10
+ h30: n 390 pooled +1.86 day-avg -0.25 days+ 6/10
+ h20 AM <12:00: n 224 pooled +2.90 days+ 7/9
+ h20 PM >=12:00: n 179 pooled +1.33 days+ 5/8
+ leave-one-day-out pooled edge at 20: {'2026-11-16': np.float64(2.02), '2026-11-18': np.float64(2.4), '2026-11-20': np.float64(2.19), '2026-11-23': np.float64(2.07), '2026-11-24': np.float64(2.02), '2026-11-25': np.float64(2.1), '2026-11-30': np.float64(2.5), '2026-12-01': np.float64(2.2), '2026-12-02': np.float64(2.22), '2026-12-03': np.float64(2.27)}
+ per day h20: {'2026-11-16': {'count': 57, 'mean': 3.29}, '2026-11-18': {'count': 58, 'mean': 1.0}, '2026-11-20': {'count': 41, 'mean': 2.34}, '2026-11-23': {'count': 65, 'mean': 2.87}, '2026-11-24': {'count': 84, 'mean': 2.89}, '2026-11-25': {'count': 25, 'mean': 3.76}, '2026-11-30': {'count': 45, 'mean': -0.16}, '2026-12-01': {'count': 2, 'mean': 2.63}, '2026-12-02': {'count': 24, 'mean': 1.97}, '2026-12-03': {'count': 2, 'mean': -11.08}}

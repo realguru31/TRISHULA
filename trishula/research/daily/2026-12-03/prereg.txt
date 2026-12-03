@@ -1,0 +1,29 @@
+PRE-REGISTRATION — daily run 3 Dec 2026, written 17:03 ET BEFORE any of N23–N25 was run.
+Data: day zips 16, 18, 20, 23 (14:00), 24, 25 (14:00), 30 Nov (15:30), 1, 2, 3 Dec (close); lean files 5 Nov – 3 Dec (17 files,
+16 with RTH minutes). The 12 Nov zip used by earlier runs is no longer a release asset → zip-based tallies now run on 10 days.
+App code scored = origin/main v0.46.0 (3 Dec was RECORDED by v0.46.0). Nothing in the app is changed by this run.
+
+Forward-only items scored today (rules fixed earlier, no refit):
+  F2 = M2 opening 5-min money sign -> SPX 09:35->10:35 (from 26 Nov; F1 retired 2 Dec at 0/3).
+  H4/H5/H6 + AM bought calls (pre-registered 25 Nov): OUT OF SAMPLE day 5 = 3 Dec.
+  H7 fade BIAS, H8 fade BREAK, H9 FADE (Volland, prereg 2 Dec): FIRST scored day = 3 Dec.
+  H10 fade SkewBot F2, H11 F1 as specified (prereg 2 Dec): FIRST scored day = 3 Dec.
+
+N23 — short ATM iron fly at a FIXED time (the N20 control, which was positive on 1, 2 Dec — therefore FORWARD ONLY, first scored
+  day 4 Dec; 3 Dec is already seen and is NOT counted). Same construction and costing as N20 (prereg 2 Dec): O = opening
+  straddle mid at the strike nearest the 09:30 open; at 10:30 K = strike nearest SPX; SELL call+put K at the bid, BUY call K+W
+  and put K−W at the ask, W = O rounded to 5 (min 10); settle at intrinsic on the last SPX 1-min close <= 16:00. P&L in SPX
+  points per fly. PASS (after >= 10 forward days) if mean > 0 AND >= 60 % of days > 0. Reported each day; no verdict before 10.
+
+N24 — opening 5-min money → the whole day. Same money sign as M2 (Σ(sb − sr) single-leg 0DTE g == 0 over 09:30–09:34, lean
+  file frame()). Position = sign at the 09:35 close, exit at the 15:50 close (last 1-min close <= 15:50; days without a 15:50
+  print use their last RTH close and are flagged). All 16 lean days with RTH minutes. PASS if hit >= 65 % AND mean > +5 pts.
+  Control: always long (the drift) on the same days; also reported: 10:35 → 15:50 alone (does M2 carry on after its hour?).
+
+N25 — money divergence at a new session extreme (fade). For each lean day, 10:30–15:20: a NEW HIGH minute = SPX 1-min close
+  > max of all earlier closes since 09:30 by >= 1.0 pt. cumulative money CM(t) = Σ(sb − sr) from 09:30 (single-leg 0DTE).
+  Signal SHORT if CM(t) < CM(t_prev_high) where t_prev_high = minute of the previous session high (the one being exceeded).
+  Mirror for NEW LOW with CM(t) > CM(t_prev_low) → LONG. At most one signal per side per 30 min. Score = SPX close 30 min later
+  minus entry close, × direction. Edge = score − mean(30-min move × same direction) over all RTH minutes of that day
+  (10:30–15:20). PASS if pooled edge > +2 pts AND >= 60 % of days with a signal have mean edge > 0. Also reported: the
+  same new-extreme minutes WITHOUT divergence (follow), as the comparison.
