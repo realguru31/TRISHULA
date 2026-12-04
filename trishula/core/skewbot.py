@@ -222,7 +222,8 @@ def grade(al: pd.DataFrame, spx: pd.Series) -> pd.DataFrame:
 def tilt_state(r, bs: dict) -> int:
     """+1 both tilts under their average (longs) · −1 both over (shorts) · 0 otherwise."""
     ca, pa = _bv(bs, "ct", r["b"]), _bv(bs, "pt", r["b"])
-    if not (ca == ca and r.get("ct") == r.get("ct") and r.get("pt") == r.get("pt")):
+    ct, pt = r.get("ct", np.nan), r.get("pt", np.nan)       # v0.47.1: no quote snapshot yet (e.g. just after a reboot)
+    if ct is None or pt is None or not (ca == ca and pa == pa and ct == ct and pt == pt):
         return 0
-    cu, pu = r["ct"] > ca, r["pt"] > pa
+    cu, pu = ct > ca, pt > pa
     return 1 if (not cu and not pu) else -1 if (cu and pu) else 0

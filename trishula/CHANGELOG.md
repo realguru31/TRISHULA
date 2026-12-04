@@ -3,6 +3,10 @@
 Semantic versioning: MAJOR.MINOR.PATCH. The running version is shown in the app's
 status bar, every tab footer, and the Recorder diagnostics panel.
 
+## v0.47.1 — 2026-12-04 · SkewBot tab: no crash before the first quote snapshot
+
+- After a reboot no state row had quote fields yet, so the tilt check hit a missing "ct" column ("SkewBot error: 'ct'"). Now it shows no tilt state until a snapshot arrives.
+
 ## v0.47.0 — 2026-12-04 · new-positions fix · earlier memory guard · Volland track record refreshed (APPROVE 4 Dec)
 
 - OrderFlow "new positions" (research N16): cumulative volume counts only THIS session (from the previous day's 16:15 ET)
