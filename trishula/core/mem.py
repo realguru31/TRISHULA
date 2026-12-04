@@ -60,7 +60,7 @@ def container_mb() -> tuple[float, float]:
     return (cur / 2**20 if cur else float("nan"), cap / 2**20 if cap else float("nan"))
 
 
-SOFT_PCT, HARD_PCT = 0.75, 0.85         # v0.44.1: share of the container cap (Community Cloud: up to ~2.7 GB)
+SOFT_PCT, HARD_PCT = 0.65, 0.78         # v0.47.0 (APPROVE 4 Dec): was 0.75 / 0.85 — peaks hit 85–87 % on 1–3 Dec; the fold itself copies the tape, so it needs ~20 % headroom
 
 
 def pressure() -> float:

@@ -63,7 +63,15 @@ def _spx_frame(rec, exp: str) -> pd.DataFrame:
         still = ~np.isfinite(S)
         if still.any():
             S[still] = rec.spot_now()[0]
-    oi = getattr(rec, "oi", {}) or {}
+    oi = dict(getattr(rec, "oi", {}) or {})
+    try:                                                 # v0.47.0 (N16, APPROVE 4 Dec): OI as of the last chain
+        c = rec.chain_df()                               # snapshot at or before 09:30 of the expiry day (the
+        c = c[(c["exp"].astype(str).values == exp)]      # overnight OI is stale until ~09:00)
+        c = c[c["oi"].notna() & (c["ts_ms"].values <= _t0(pd.Timestamp(exp)))]
+        if len(c):
+            oi.update(c.sort_values("ts_ms").groupby(c["sym"].astype(str).values)["oi"].last().to_dict())
+    except Exception:                                    # noqa: BLE001 — fall back to the live OI
+        pass
     sym = d["sym"]
     return pd.DataFrame({"ts_ms": ts, "sym": sym.values,
                          "strike": d["strike"].values.astype(float), "cp": d["cp"].values.astype(float),
@@ -161,10 +169,14 @@ def _prep(f: pd.DataFrame, day, legs: str, p: dict, new_on: bool, cross_cut=None
     newb = np.zeros(len(f))
     if new_on:                                           # whole session (incl. overnight), all prints — causal
         oi = f["oi"].values
-        sz = f["size"].values
+        # v0.47.0 (N16, APPROVE 4 Dec): count only THIS session's volume (from the previous day's 16:15 ET). A 1DTE
+        # contract becomes 0DTE overnight and keeps yesterday's prints, which are already inside its prior-close OI →
+        # counted twice, most contracts "crossed" yesterday and the flag went silent (2 flags on 1 and 3 Dec).
+        sess = f["ts_ms"].values >= t0 - int(17.25 * 3600 * 1000)
+        sz = np.where(sess, f["size"].values, 0.0)
         cum = pd.Series(sz).groupby(f["sym"].values).cumsum().values
         lim = p["new_ratio"] * oi
-        newf = (oi >= p["new_min_oi"]) & (cum >= lim) & (cum - sz < lim)
+        newf = sess & (oi >= p["new_min_oi"]) & (cum >= lim) & (cum - sz < lim)
         newb = np.sign(pd.Series(bull * sz).groupby(f["sym"].values).cumsum().values)
     keep = (f["ts_ms"].values >= t0) & (f["ts_ms"].values < t1) & ~f["eth"].values & (f["aggr"].values != 0)
     if legs == "single-leg":

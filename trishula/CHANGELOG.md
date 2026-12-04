@@ -3,6 +3,16 @@
 Semantic versioning: MAJOR.MINOR.PATCH. The running version is shown in the app's
 status bar, every tab footer, and the Recorder diagnostics panel.
 
+## v0.47.0 — 2026-12-04 · new-positions fix · earlier memory guard · Volland track record refreshed (APPROVE 4 Dec)
+
+- OrderFlow "new positions" (research N16): cumulative volume counts only THIS session (from the previous day's 16:15 ET)
+  and OI is taken from the last chain snapshot at or before 09:30. When the recorder runs overnight a 1DTE contract becomes
+  0DTE with yesterday's prints still on it — already inside its prior-close OI — so they were counted twice and the flag
+  went nearly silent (2 flags on 1 and 3 Dec). 3 Dec now gives 12 (11 with drop-mid), the research's corrected count.
+- Memory guard earlier: thin old snapshots at 65 % of the container cap (was 75 %), fold old later-expiry prints at 78 %
+  (was 85 %). Peaks reached 85–87 % on 1–3 Dec; the fold itself copies the tape, so it needs room.
+- Volland (exp.) track record: 2 Dec full day (was the midday copy) and 3 Dec added (from the daily research run).
+
 ## SPX BB v0.51.2 — 2026-12-02 · VIX header colours by sign
 
 - Changes coloured by their own sign: + green, − red (was vol up red / vol down green, and a pale pink red).
