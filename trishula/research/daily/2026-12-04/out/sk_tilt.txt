@@ -1,0 +1,8 @@
+scored days 5 ['2026-11-25', '2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03']
+null (same days, all checkpoints): drift f30 +4.92 f60 +9.83  range60 27.1
+BULL: n 85 pts30 +6.58 pts60 +11.56 right30 75% days+ 3/4
+BEAR: n 62 pts30 -14.84 pts60 -31.22 right30 34% days+ 2/3
+RANGE: n 7 range60 21.3 vs same-day all 20.7 (diff +0.6) days wider 2/4
+WHIPPY: n 3 range60 29.6 vs same-day all 22.6 (diff +7.0) days wider 1/2
+
+today 4 Dec states: {}

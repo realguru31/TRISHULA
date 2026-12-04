@@ -1,0 +1,11 @@
+
+A MAX: n 1  line rev 100%  null 100%  diff +0%  CI [+0%, +0%]  days + 0/1
+              n  line  null
+day                        
+2026-12-01  1.0   1.0   1.0
+
+B MAX: n 5  line rev 80%  null 74%  diff +6%  CI [+0%, +7%]  days + 1/2
+              n  line  null
+day                        
+2026-11-25  4.0  0.75  0.68
+2026-12-01  1.0  1.00  1.00

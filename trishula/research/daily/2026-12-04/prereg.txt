@@ -1,0 +1,32 @@
+PRE-REGISTRATION — daily run 4 Dec 2026, written 16:53 ET BEFORE any of N26–N28 was run (n26n28.py written after this file).
+Data: lean files 5 Nov – 4 Dec (17 days with RTH minutes; 4 Dec lean is live 09:30–15:32, the restarted recorder's replay after).
+Day zips 18, 20, 23 (14:00), 24, 25 (14:00), 30 Nov (15:30), 1, 2, 3 Dec (close), 4 Dec (close, THIN: recorder restarted 15:58
+after the v0.47.1 deploy, replay ~12 % of prints, chain snapshots only from 15:58). 16 Nov zip is no longer a release asset.
+App code scored = origin/main v0.47.1. Nothing in the app is changed by this run.
+
+Forward-only items scored today (rules fixed earlier, no refit): F2 (M2) day 5; H4/H5/H6 + AM calls OOS day 6; H7/H8/H9 day 2;
+H10/H11 day 2; N23 (short 10:30 iron fly) forward day 1 — needs the 10:30 chain, which the 4 Dec zip does not have → NOT
+scorable today (reported as missing, not as a loss); F3 (N24) forward.
+
+N26 — 1DTE money in the first hour -> rest of day. Lean file rows g == 1 (next expiry), single-leg, net = Σ(sb − sr) over
+  09:30–10:29. Position = sign(net) at the 10:30 close (last 1-min close <= 10:30), exit at the 15:50 close (last close <= 15:50).
+  All lean days with g == 1 rows in the first hour. PASS if hit >= 65 % AND mean > +5 SPX pts. Controls reported: always long
+  over the same window; the 0DTE money over the same hour (same rule).
+
+N27 — gap confirmed at 10:30 -> follow to 15:50. Gap = 09:30 open − previous Yahoo close (money.py table). Only days with
+  |gap| >= 0.4 % of the previous close. Confirmed if the 10:30 close is further in the gap direction than the 09:30 open
+  (gap down: close10:30 < open; gap up: close10:30 > open). Confirmed -> follow the gap direction from the 10:30 close to the
+  15:50 close; unconfirmed -> fade the gap direction (the open has been reclaimed). PASS if hit >= 65 % AND mean > +5 over all
+  qualifying days (both branches together; branches also reported).
+
+N28 — extreme money minutes, follow 15 min. Threshold T = 99th percentile of |sb − sr| (single-leg 0DTE, per 1-min, RTH
+  09:30–15:44) over ALL PREVIOUS lean days only (walk-forward; first scored day = the 4th lean day). Signal at minute t when
+  |net_t| > T: direction = sign(net_t), entry = SPX close of minute t, exit = close of t+15. At most one signal per 15 min
+  (the first). Edge = move × dir − (mean 15-min move of the same day over all RTH minutes) × dir. PASS if pooled edge > +1.5
+  pts AND >= 60 % of days with a signal have mean edge > 0. Also reported: fade (= −edge) and the same at the 95th pct.
+
+ADDENDUM (written 17:10 ET, AFTER N26–N28 were run — so this is FORWARD ONLY, nothing before 7 Dec counts):
+N29 — FADE extreme money minutes (the mirror of N28, whose fade side came out +2.73 pooled, 8/10 days in-sample). Exactly
+  N28's construction (99th pct of |sb − sr| single-leg 0DTE over all previous lean days, 09:30–15:44, one signal per 15 min),
+  direction = −sign(net_t), exit 15 min later, same edge definition. First scored day 7 Dec. PASS after >= 10 forward days
+  if pooled edge > +1.5 AND >= 60 % of days with a signal have mean edge > 0.
