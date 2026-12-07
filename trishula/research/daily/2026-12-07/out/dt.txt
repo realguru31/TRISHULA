@@ -1,0 +1,10 @@
+2026-11-20 rth min 390 squares 35 follow 4 init 14 gex>0 share 0.0
+2026-11-23 rth min 348 squares 41 follow 5 init 13 gex>0 share 0.91
+2026-11-24 rth min 390 squares 16 follow 2 init 13 gex>0 share 0.0
+2026-11-25 rth min 304 squares 28 follow 4 init 5 gex>0 share 0.0
+2026-11-30 rth min 362 squares 13 follow 0 init 15 gex>0 share 1.0
+2026-12-01 rth min 390 squares 31 follow 4 init 15 gex>0 share 1.0
+2026-12-02 rth min 390 squares 29 follow 1 init 14 gex>0 share 1.0
+2026-12-03 rth min 390 squares 32 follow 6 init 9 gex>0 share 1.0
+2026-12-04 rth min 390 squares 23 follow 4 init 13 gex>0 share 0.0
+2026-12-07 rth min 390 squares 15 follow 1 init 17 gex>0 share 0.0

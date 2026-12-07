@@ -1,0 +1,48 @@
+2026-11-20 97821
+2026-11-23 268585
+2026-11-24 212975
+2026-11-25 525051
+2026-11-30 538877
+2026-12-01 555573
+2026-12-02 489061
+2026-12-03 561376
+2026-12-04 42545
+2026-12-07 37364
+
+(sign -1 = the pre-registered FADE; + = rule made money)
+H4 fade biggest (1/10,000 tod)     f10: IN n   159 edge -0.96 days+ 1/2 | OOS n   656 edge -0.27 days+ 4/7 | ALL n   815 edge -0.43 days+ 5/9 hit 52%
+H4 fade biggest (1/10,000 tod)     f20: IN n   159 edge -0.75 days+ 1/2 | OOS n   651 edge -0.55 days+ 4/7 | ALL n   810 edge -0.59 days+ 5/9 hit 51%
+H4 fade biggest (1/10,000 tod)     f30: IN n   159 edge -0.00 days+ 1/2 | OOS n   642 edge -0.57 days+ 4/7 | ALL n   801 edge -0.45 days+ 5/9 hit 51%
+H5 PM sold calls >=20 paid FOLLOW  f10: IN n  2469 edge +2.57 days+ 2/3 | OOS n 14212 edge +0.03 days+ 3/7 | ALL n 16681 edge +0.79 days+ 5/10 hit 48%
+H5 PM sold calls >=20 paid FOLLOW  f20: IN n  1986 edge +3.88 days+ 3/3 | OOS n 13262 edge +0.20 days+ 4/7 | ALL n 15248 edge +1.30 days+ 7/10 hit 46%
+H5 PM sold calls >=20 paid FOLLOW  f30: IN n  1742 edge +6.46 days+ 3/3 | OOS n 12488 edge -0.27 days+ 2/7 | ALL n 14230 edge +1.74 days+ 5/10 hit 44%
+H6 AM bought puts >=20 paid FADE   f10: IN n  1841 edge +0.32 days+ 1/2 | OOS n  7357 edge -0.40 days+ 4/7 | ALL n  9198 edge -0.24 days+ 5/9 hit 59%
+H6 AM bought puts >=20 paid FADE   f20: IN n  1841 edge +2.68 days+ 2/2 | OOS n  7357 edge -0.20 days+ 4/7 | ALL n  9198 edge +0.44 days+ 6/9 hit 61%
+H6 AM bought puts >=20 paid FADE   f30: IN n  1841 edge +1.67 days+ 1/2 | OOS n  7357 edge +0.36 days+ 4/7 | ALL n  9198 edge +0.65 days+ 5/9 hit 65%
+AM bought calls >=20 paid FOLLOW   f10: IN n   315 edge -2.16 days+ 0/2 | OOS n 10067 edge -1.18 days+ 2/7 | ALL n 10382 edge -1.40 days+ 2/9 hit 50%
+AM bought calls >=20 paid FOLLOW   f20: IN n   315 edge -0.04 days+ 1/2 | OOS n 10067 edge -1.67 days+ 1/7 | ALL n 10382 edge -1.31 days+ 2/9 hit 54%
+AM bought calls >=20 paid FOLLOW   f30: IN n   315 edge +2.00 days+ 1/2 | OOS n 10067 edge -2.37 days+ 1/7 | ALL n 10382 edge -1.40 days+ 2/9 hit 54%
+
+N5 SPY sweep proxy (>=3 prints, >=2 prices, >=50 lots, same second):
+       day     n  edge  hit  bull
+2026-11-20   661 -0.32 0.51   339
+2026-11-23  5584 -3.66 0.33  1240
+2026-11-24  5951 -1.09 0.46  2277
+2026-11-25 19844 -1.16 0.49 10306
+2026-11-30 25375 -1.20 0.44 13654
+  pooled edge -1.40, day-avg -1.49, days+ 0/5
+
+RANDOM-ENTRY COST BASELINE (1DTE 1 strike ITM, ask in, bid out 30 min later):
+              n   pnl  spread  move
+day                                
+2026-11-20   71  2.59    0.49  1.11
+2026-11-23  111 -3.92    0.54 -5.07
+2026-11-24  146 -1.88    0.34  0.34
+2026-11-25  122 -1.52    0.45 -2.26
+2026-11-30  148 -1.78    0.24 -1.81
+2026-12-01  150  0.00    0.22  0.90
+2026-12-02  149 -0.73    0.20 -0.30
+2026-12-03  150 -0.18    0.24  0.77
+2026-12-04  130 -0.16    0.28  0.02
+2026-12-07  116  0.67    0.24  2.33
+  ALL n 1293 mean P&L -0.81 SPX pts/contract (median -1.00), win 43%, mean entry spread 0.31

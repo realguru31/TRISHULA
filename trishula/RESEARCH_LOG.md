@@ -1124,3 +1124,103 @@ tests can never reach 15 days (options: stop deleting old data-* releases, or le
 separate archive release); (2) **no deploys between 09:25 and 16:15 ET** (or force a ship before a deploy) — today's two
 afternoon deploys cost the full tape, the chain and the 15:30/15:50 copies; (3) drop or mark the thin state/unusual/2026-12-04
 baselines (SPX/ES) so they don't sit in the next 10 sessions' cut-offs.
+
+## §32 · 7 Dec — daily research run #10 (scheduled; scoring only, nothing in the app changed)
+**Data: THIN close copy again (2nd day running), this time with NO deploy.** Release data-2026-12-07 holds only
+trishula_day_20261207_close.zip (5.6 MB). The intraday copies shipped fine — 12:00 (32.8 MB), 14:00 (47.1), 15:30 (45.4),
+**15:50 (48.0 MB, ok at 15:50:42)** — and were deleted after the close, as designed. Then the recorder **went silent right
+after the 15:50 ship**: the state branch has no commit at all (not even the 1-min SPX BB history) from 15:50:42 to 16:13;
+the close container **started 16:12:23** (status.json: uptime 1.4 min, rss 872 / peak 1,113 MB, container 1,759 / peak 2,008
+of 3,072 MB, mem_thins 1, errors 1, mem_log only from 16:12). No commit on main since v0.47.1 (4 Dec) → not a deploy. The
+old container's memory is not in the copy, so the cause can't be proven; the timing (dies within a minute of the 15:50 zip +
+upload, and on 4 Dec the container also changed at 15:51) points at the 15:50 ship itself — e.g. the zip/upload pushing a
+~2.3–2.6 GB container (3 Dec close: 2,274 / peak 2,649) over the 3,072 MB cap. **Then the restarted container shipped a 5.6 MB
+close and deleted the 48 MB 15:50 copy** — the delete-after-close logic does not check that the close is at least as full as
+the copy it deletes. What the close copy has: replay prints only (209,749 — of which 37,364 SPX 0DTE RTH ≈ 7 % of a full day),
+1-min backfill (182 contracts) and 5-min candles for the day, SPX 1-min, ES prints 09:30–16:00 (26,169, but only 3,722 in the
+first hour vs 5–7 k on full days → partly thin too), **chain snapshots only 16:12–16:13**, book "waiting" (no OI).
+**The lean file is intact**: live 09:30–15:49 (per-hour sums 09–14 h identical in the 15:49 commit and the final file),
+replay 15:50–15:59. Not scorable today (intraday chain needed): Terrain H1/H2/H3/TG, Volland replay (VA.states → 0 steps),
+SkewBot, N17, N23, H10/H11. Print-based numbers for 7 Dec (H4–H6, unusual, extremes, Signals' bid/ask split) are on a thin
+sample and marked "thin". DT v2 runs on backfill candles → usable.
+**Release pruning continues**: 18 Nov is gone today (12 Nov, 16 Nov earlier); 10 releases left (20 Nov – 7 Dec), 2 of them thin.
+Changes caused only by 18 Nov dropping out are marked "(−18 Nov)". state/calls/ still does not exist (10th run).
+Market (Yahoo ^GSPC): open 7259.10 (**gap −38.0** vs 7297.07), high 7265.63, low 7200.67, close 7222.54 (**−74.5, −1.02 %**) —
+second trend-down day; gap never filled. BB history is written live (to 15:47 today) — but its rolling window had already
+dropped the RTH part of the 7 Dec straddle series from the longest sampled copy; bbmerge.py now unions the archive with the
+live file per timestamp (fix for the archive, research only).
+Scripts / prereg / outputs: research/daily/2026-12-07/ (prereg.txt written 17:00 ET before N30–N32 ran). App code = v0.47.1.
+Days: lean 18 (5 Nov – 7 Dec), zips 10 (20 Nov – 7 Dec; 4 + 7 Dec thin).
+
+a) LEAN (single-leg 0DTE, **18 days**, null = 200 time-shifted-flow runs)
+   rule  total   days up  trades  all-prints  null p50/p95  pctile   7 Dec
+   A    +309.0    7/18      31     −146.4    −114 / +322     94 %    −12.7 (3 trades)
+   B    −328.2    8/18     190      +27.1    −239 / +215     38 %    −49.3 (10)
+   D    −181.3    7/18     133     −166.1    −458 / +3       80 %    −69.6 (12)
+   E    −508.3    6/18     160     −241.7    −187 / +260     12 %    −42.9 (11)
+   A: ≥15 days ✓, total > 0 ✓, both halves > 0 ✓ (5–20 Nov +211, 23 Nov – 7 Dec +98), all prints worse ✓, null 94th pctile ✗
+   (95 needed; was 92). Without 5 Nov (+204) and 25 Nov (+169): −64. Still one test short, still two days carry it → **no APPROVE**.
+   E neighbourhood (18-day totals), X × cooldown 5/7/10/12/15:
+     X .10: −62 −197 +19 −174 +102 · .125: −188 −189 −142 −108 −108 · .15: −466 −616 −508 −464 −306 · .175: ≤ −524 · .20: ≤ −391
+   → E sits in the valley; X .10 still flips sign with the cooldown = spike, no plateau. Rolling-window lean: ≤ 25 trades, all ≤ 0.
+   M1 money-state flips: 252 flips · edge vs drift +0.10 / −0.21 / −0.21 at 10/20/30 · 8/18 days + (7 Dec +4.8) → **NO EDGE**.
+   **F2 (M2), forward day 6: RIGHT** (money −1 with a −38.0 gap; 09:35→10:35 −3.1, tiny). Forward **4/6**; 18-day 15/18 (83 %;
+     agree-with-gap 90 % n 10, against-gap 75 % n 8).
+   **F3 (N24, opening money → 15:50), forward day 2: RIGHT** (+36.2). Forward 1/2; 18-day hit 72 %, mean +37.7.
+   N4 morning lean → afternoon: 12/18 (67 %) — 7 Dec wrong (AM +2,364 → PM −14.6), **third wrong day in a row**.
+   N6: +12.9 over 17 (59 %; 7 Dec +0.4). N11 ORB30: edge vs drift −2.9 → nothing.
+b) DT tab (10 zip days (−18 Nov), recomputed offline; edge20 = fw20 − same-day random; 7 Dec Signals on thin prints)
+   DT v2 follow 31 sig · edge20 +3.0 · 7/9 days + (**7 Dec 1 sig · +17.2**, GEX<0) · follow & GEX>0 16 · +3.7 · 3/4 (no GEX>0 day).
+   DT v2 initiation 128 · −1.6 · **3/10 days +** (7 Dec 17 sig · +1.0) → still negative overall (also as S5).
+   S1 middle/more 242 · +2.4 · edge30 +3.0 · 7/10 (7 Dec +1.1) · S1 fewer +1.4 (6/10).
+   **S6 fewer 83 · +2.7 · edge30 +5.4 · 9/10** — **7 Dec negative at 20 min** (4 sig · −3.5; edge30 +1.1; thin prints) → with
+     12 Nov (−), 16 Nov (+), 18 Nov (+) from earlier runs: **11 of 13 days**. S6 more 74 · +2.4 · 7/10 · S6 middle 68 · +2.3 · 6/10.
+   S7 more 71 · +2.4 · 7/9 (7 Dec +1.9). S4 middle 32 · +3.2 · 8/9 (7 Dec 1 sig +17.2). S3 ≈ 0 (7 Dec −).
+c) ORDERFLOW
+   Extremes: 5 events on 7 Dec (all "follow the low", raw −35.7), WF verdict SIT OUT both ways → no trade. WF cumulative
+     unchanged: sess off 19 trades −158.7, sess on 17 −45.4 → no value.
+   Unusual flags, app code v0.47.1 (n16.py), walk-forward cut-offs, SPX 20 min, edge vs same-day same-direction orders
+     (pooled / day-avg / days +), 10 days 20 Nov – 7 Dec:
+     new positions, drop mid OFF (default) 417 · +1.23 / +0.87 · 7/10 · **drop mid ON 335 · +1.89 / +1.52 · 8/10** (7 Dec thin:
+     dm ON 29 · +1.34, hit 66 %; dm OFF 34 · +1.38). big 653 · −0.18 · 4/10 → no. burst −0.04 · 6/10 → no. pay 7 days · +4.1 · 3/7.
+   Pre-registered 25 Nov, OUT OF SAMPLE now 7 days (25, 30 Nov, 1, 2, 3, 4, 7 Dec; 4 + 7 Dec thin), 20 min:
+     H4 fade biggest orders  OOS −0.55 (651, 4/7) ✗ · H5 PM sold calls follow +0.20 (13,262, 4/7; 7 Dec −) · H6 AM bought puts
+     fade −0.20 (7,357, 4/7; 7 Dec −) · AM bought calls follow −1.67 (1/7) ✗✗. None beats the cost hurdle below.
+   Cost baseline (cost2.py, call+put pair, per-day seed): **−0.51 pts/contract (median −0.70)** on the 8 full days; 7 Dec −0.68.
+   Old single-leg estimator: −0.81 (20-seed sd 0.18). Hurdle stays −0.5 … −0.75 per contract.
+   ES 5-min net delta $ vs SPX: same-bar +0.14, next bar +0.04 (7 Dec +0.03 / +0.10) → not predictive.
+d) SPX BB disconnect z (archive 17 Nov – 7 Dec, 13 sessions; 7 Dec 11 episodes, 4 cheap / 7 rich)
+   z<−2 (cheap): e15 +2.7 (8/13) · e30 +1.0 (7/13) · e60 +1.4 (**9/13**; 7 Dec −2.5).
+   z>+2 (rich):  e15 −0.3 (6/13) · e30 +0.2 (7/13) · e60 −1.9 (4/13 +; 7 Dec −3.3).
+   N17 straddle trade: 7 Dec not scorable (no chain) → unchanged, FAILS.
+e) TERRAIN — no VolSignals/Dan screenshots reach this run (sign-source tally unchanged: 24 Nov naive, 25 Nov signed/opening,
+   2 Dec opening book Total / single-leg 0DTE). 7 Dec has no intraday chain → H1/H2/H3/TG not run; cumulative = §30/§31.
+f) VOLLAND — **7 Dec not replayable** (chain from 16:12 → VA.states 0 steps). No rows; track file unchanged and equal to main's
+   copy (checked: no diff) → **nothing to APPROVE**. H7/H8/H9 day 3: not scorable. Paradigm-at-10:30: not scorable.
+g) SKEWBOT-style surface: 7 Dec no chain → no checkpoints; cumulative unchanged (no edge; H10 still the only live lead).
+h) NEW IDEAS (pre-registered 17:00 ET in prereg.txt before running; n30n32.py)
+   **N30 afternoon money (13:00–14:59) → 15:00–15:50: FAIL** — 13 full-length days · hit 54 % · mean −1.21 (always-long +1.02).
+   **N31 morning price/money divergence → money side 11:00–13:00: FAIL** — 9 divergence days · hit **22 %** · mean +2.8 (one day,
+     25 Nov +112, makes the mean positive). Control: on the 8 days price and money AGREE, following price 11–13 h was right 75 %,
+     +14.3 — found in-sample, so registered as **N33, forward only from 8 Dec** (below), not counted.
+   **N32 ES options first-hour delta $ → 10:30–15:50: FAIL** — 9 days (7 Dec skipped: 3,722 ES prints in the hour) · hit 56 % ·
+     mean +1.1. The SPX 0DTE money over the same hour on the same days: 67 %, +39.5 (sign agreement 89 %) — ES adds nothing.
+   **N29 (fade extreme money minutes, forward from 7 Dec) day 1: +3.1** (5 signals; the follow side −3.1). Forward 1/1 day.
+   Re-runs: N28 follow 51 sig · −2.76 · 2/11 → FAIL · N26 hit 33 % → FAIL · N27 12 gap days · 58 % · −6.5 → FAIL (7 Dec +27.7) ·
+     N22 fade the gap 25 % · −16.9 → FAIL · N19 31 % → FAIL · N25 fade divergence 25 · +2.35 · 6/13 → FAIL.
+   ADDENDUM N33 (written 17:20 ET after N31 ran — FORWARD ONLY, first scored day 8 Dec): at 11:00, if sign(P) == sign(M) with
+     N31's exact P and M, follow sign(P) from the 11:00 close to the 13:00 close; no |P| floor. PASS after >= 10 forward days if
+     hit >= 65 % AND mean > +3.
+Verdict: nothing new holds. Lean A 94th pctile (one test short, two days carry it). S6 fewer slipped to 11/13 days (7 Dec −, on
+thin prints) — still the best-holding item but now 2 losing days; it needs 2 more zip days for 15 and the zips are being pruned.
+Unusual new positions dm ON 8/10, BB cheap side 60 min 9/13. Forward: F2 4/6, F3 1/2, N29 1/1, H7 1/1, H10 1/1. Failed today:
+N30, N31, N32. Nothing has reached "≥ 15 days AND forward-tested" → no default change proposed.
+Decisions for the user (each needs APPROVE; (1)–(2) repeat §31 and got more urgent):
+(1) **Never delete an intraday copy unless the close copy is at least as large** (or keep the 15:50 copy always) — today the
+    restarted container's 5.6 MB close replaced the 48 MB 15:50 copy. A one-line size check in the ship/cleanup step.
+(2) **Find why the recorder dies at ~15:50** (2 days running; today without a deploy) — candidates: memory spike in the 15:50
+    zip/upload (mem guard 65/78 % may not cover the zip buffer), or the ship blocking the event loop until a health check kills
+    it. Suggest: log rss/container_mb right before and after each ship to state/, and stream the zip to disk instead of memory.
+(3) **Keep the day zips** — releases are pruned to 10; zip-based tests can never reach 15 days (stop deleting old data-* releases,
+    or copy each close zip into one archive release).
+(4) Drop / mark the thin state/unusual baselines for 4 Dec and 7 Dec (SPX/ES) so they don't sit in the next 10 sessions' cut-offs.

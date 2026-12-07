@@ -1,0 +1,29 @@
+PRE-REGISTRATION — daily run 7 Dec 2026, written 17:00 ET BEFORE any of N30–N32 was run (n30n32.py written after this file).
+Data: lean files 5 Nov – 7 Dec (18 days with RTH minutes; 7 Dec lean is live 09:30–15:49, replay after — verified against the
+15:49 commit: identical per-hour sums 09–14 h). Day zips 20, 23 (14:00), 24, 25 (14:00), 30 Nov (15:30), 1, 2, 3 Dec (close),
+4 Dec and 7 Dec (close, THIN: 7 Dec recorder died after the 15:50 ship and restarted 16:12; chain snapshots only 16:12–16:13).
+18 Nov zip is no longer a release asset. App code scored = origin/main v0.47.1. Nothing in the app is changed by this run.
+
+Forward-only items scored today (rules fixed earlier, no refit): F2 (M2) day 6; F3 (N24) day 2; N29 (fade extreme money
+minutes) day 1; H4/H5/H6 + AM calls OOS day 7; H7/H8/H9 day 3. N23 / H10 / H11 need the intraday chain → NOT scorable today.
+
+N30 — afternoon money → last hour. Lean file, single-leg 0DTE (g == 0), net = Σ(sb − sr) over 13:00–14:59.
+  Position = sign(net) from the 15:00 close (last 1-min close <= 15:00) to the 15:50 close (last close <= 15:50).
+  All lean days with RTH data to >= 15:50 (half days / early-ending files skipped and listed). PASS if hit >= 65 % AND
+  mean > +3 SPX pts. Controls: always long over the same window; the fade (= −mean).
+
+N31 — morning price/money divergence → money side 11:00–13:00. At 11:00: P = close(11:00) − open(09:30 first bar);
+  M = Σ(sb − sr) single-leg 0DTE over 09:30–10:59. Divergence day if sign(P) != sign(M) AND |P| >= 10 pts.
+  Position = sign(M) (i.e. fade the price move) from the 11:00 close to the 13:00 close. Needs >= 5 divergence days,
+  else "too few". PASS if hit >= 65 % AND mean > +3. Control reported: agree days, follow sign(P) over the same window.
+
+N32 — ES options first-hour flow → rest of day. Zip days only (x_es_prints): aggressor-signed delta $ exactly as of.py
+  (valid, RTH, not spread legs, aggr != 0; implied_delta with T to 16:00; nd = sign(aggr)·sign(cp)·delta·size·50·und),
+  summed 09:30–10:29. Position = sign(sum) from the SPX 10:30 close to the 15:50 close (lean file SPX bars). Days where
+  ES prints are < 5,000 in that hour are skipped and listed. PASS if hit >= 65 % AND mean > +5. Control: the same
+  hour's SPX 0DTE single-leg money sign (N26's 0DTE control) on the same days.
+
+ADDENDUM (written 17:20 ET, AFTER N30–N32 were run — FORWARD ONLY, nothing before 8 Dec counts):
+N33 — morning price/money AGREE → follow price 11:00–13:00 (the control side of N31: 8 in-sample days, 75 %, +14.3). At 11:00,
+  P and M exactly as N31. If sign(P) == sign(M) (no |P| floor): position = sign(P) from the 11:00 close to the 13:00 close.
+  First scored day 8 Dec. PASS after >= 10 forward days if hit >= 65 % AND mean > +3.
