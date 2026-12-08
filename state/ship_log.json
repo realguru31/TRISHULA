@@ -1,1 +1,1 @@
-{"log":[{"t":"2026-12-07 16:13:39","day":"2026-12-07","slot":"close","ok":true,"msg":"16:13 ET \u00b7 trishula_day_20261207_close.zip \u00b7 5.6 MB"},{"t":"2026-12-07 16:13:48","day":"2026-12-07","slot":"close#2","ok":true,"msg":"16:13 ET \u00b7 trishula_day_20261207_close.zip \u00b7 5.6 MB"}]}
+{"log":[{"t":"2026-12-08 12:01:07","day":"2026-12-08","slot":"1200","ok":true,"msg":"12:00 ET \u00b7 trishula_day_20261208_1200.zip \u00b7 26.6 MB \u00b7 mem before / after: rss 840 / 856 MB, container 1665 / 1679 of 3072 MB"}]}
