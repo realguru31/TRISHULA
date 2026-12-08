@@ -1,0 +1,35 @@
+PRE-REGISTRATION — daily run 8 Dec 2026, written 16:50 ET BEFORE any of N34–N36 was run (n34n36.py written after this file).
+Data: lean files 5 Nov – 8 Dec (19 days with RTH minutes). Day zips 20, 23 (14:00), 24, 25 (14:00), 30 Nov (15:30), 1, 2, 3 Dec
+(close), 4 + 7 Dec (close, THIN), 8 Dec (close, FULL: recorder up 07:02–16:11 on v0.48.0, no restart). App code = origin/main
+v0.48.0. No SPX BB item is read or scored (user, 8 Dec). Nothing in the app is changed by this run.
+
+Forward-only items scored today (rules fixed earlier, no refit): F2 (M2) day 7; F3 (N24) day 3; N29 day 2; N33 day 1;
+H4/H5/H6 + AM calls OOS day 8; H7/H8/H9 day 4 (3 Dec, 4 + 7 Dec not replayable); H10/H11 day 2 (same).
+
+Common: lean file SPX 1-min bars and single-leg 0DTE money (g == 0, net = sb − sr) exactly as money_frame.frame(); prev close =
+Yahoo ^GSPC daily close of the previous session (same dict as money.py). close(t) = last 1-min close at or before t.
+
+N34 — morning gap fill → follow the fill 11:00–15:50. Gap = open(09:30 first bar) − prev close; only |gap| >= 10.
+  Filled = any 1-min high >= prev close (gap down) / low <= prev close (gap up) between 09:30 and 10:59.
+  If filled: position = −sign(gap) from close(11:00) to close(15:50). Days whose file ends before 15:50 skipped and listed.
+  PASS if hit >= 65 % AND mean > +5 SPX pts AND >= 6 filled days, else FAIL / TOO FEW. Control: unfilled gap days, follow
+  sign(gap) over the same window (reported, not judged).
+
+N35 — first-hour money size → rest-of-day range (a volatility call, not direction). A = Σ|sb − sr| per minute, single-leg 0DTE,
+  09:30–10:29 (gross money). R = max(high) − min(low) 10:30–15:50. Walk-forward: day d uses only previous days (>= 5): call
+  WIDE if A_d > median(A of previous days), else NARROW. Right if (R_d > median(R of previous days)) == WIDE.
+  PASS if hit >= 65 % over all scorable days (6th day on). Control: same with the first-hour SPX range (10:29 H−L) instead
+  of A (the plain "vol clusters" baseline) — N35 must beat it by >= 10 points of hit rate to count as information from money.
+
+N36 — intraday momentum (Gao/Han/Li/Zhou style): sign(close(10:00) − prev close) → position from close(15:30) to the last
+  close <= 15:59. Days whose file ends before 15:59 skipped. PASS if hit >= 65 % AND mean > +2. Control: always long over the
+  same window; also the 15:00 → 15:59 window reported (not judged).
+
+ADDENDUM (written 16:55 ET, AFTER N34–N36 ran; N36 came out 1/14 = the FADE was right 13/14 in-sample, mean +8.3):
+N37 — fade the morning: position = −sign(close(10:00) − prev close) from close(15:30) to the day's close. In-sample (lean
+  days, 14) is NOT counted. Two independent checks, both fixed now:
+  (a) Unseen history: Yahoo ^GSPC 5-min bars (the most Yahoo serves, ~60 sessions), every full session BEFORE 5 Nov 2026
+      (never looked at by this project). close(10:00) = close of the 09:55 bar; close(15:30) = close of the 15:25 bar;
+      day close = close of the 15:55 bar; prev close = previous session's 15:55 bar close. Half days skipped.
+      PASS if >= 20 days AND hit >= 60 % AND mean > +1 pt. Control: always long 15:30→close on the same days.
+  (b) Forward from 9 Dec on the lean file (as N36, sign flipped). PASS after >= 10 forward days if hit >= 60 % AND mean > +1.

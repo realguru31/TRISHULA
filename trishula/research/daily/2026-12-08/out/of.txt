@@ -1,0 +1,66 @@
+EXTREMES all events:
+  fade   sess=False: n  21  right 43%  avg30 -4.40  days+ 3/8
+  fade   sess=True : n  15  right 40%  avg30 -4.61  days+ 2/6
+  follow sess=False: n  67  right 46%  avg30 -0.03  days+ 6/17
+  follow sess=True : n  42  right 48%  avg30 +0.91  days+ 6/14
+  today:
+                  t side   kind      lean  dir   pts  sess_ok
+2026-12-08 10:02:00  low follow -0.021771   -1 -3.01     True
+2026-12-08 10:41:00  low follow -0.015029   -1  2.06     True
+2026-12-08 11:04:00  low follow -0.065725   -1 -2.79     True
+  walk-forward verdict per day:
+            verdict              n          pts       
+sess          False    True  False True   False  True 
+day                                                   
+2026-11-05  SIT OUT  SIT OUT     0     0    0.0    0.0
+2026-11-09   FOLLOW   FOLLOW     6     0 -27.54    0.0
+2026-11-10  SIT OUT   FOLLOW     0     2    0.0 -26.51
+2026-11-11  SIT OUT   FOLLOW     0     0    0.0    0.0
+2026-11-12  SIT OUT   FOLLOW     0     0    0.0    0.0
+2026-11-16  SIT OUT   FOLLOW     0     1    0.0   5.51
+2026-11-17  SIT OUT   FOLLOW     0     3    0.0  27.42
+2026-11-18   FOLLOW   FOLLOW     2     2   -2.3   -2.3
+2026-11-20   FOLLOW   FOLLOW     5     4 -15.97  -35.2
+2026-11-23   FOLLOW  SIT OUT     1     0  -3.29    0.0
+2026-11-24   FOLLOW  SIT OUT     1     0  -45.6    0.0
+2026-11-25  SIT OUT  SIT OUT     0     0    0.0    0.0
+2026-11-30  SIT OUT   FOLLOW     0     5    0.0 -14.37
+2026-12-01   FOLLOW  SIT OUT     4     0 -63.95    0.0
+2026-12-02  SIT OUT  SIT OUT     0     0    0.0    0.0
+2026-12-03  SIT OUT  SIT OUT     0     0    0.0    0.0
+2026-12-04  SIT OUT  SIT OUT     0     0    0.0    0.0
+2026-12-07  SIT OUT  SIT OUT     0     0    0.0    0.0
+2026-12-08  SIT OUT  SIT OUT     0     0    0.0    0.0
+  WF totals: {'n': {False: 19, True: 17}, 'pts': {False: -158.65000000000055, True: -45.44999999999982}}
+
+UNUSUAL flags (SPX 0DTE single-leg, drop mid + drop crosses, tab defaults), SPX 30 min later in flag direction:
+        n  right   avg  rand  edge days_pos
+flag                                       
+new   331   0.52  0.87 -0.89  1.43     7/11
+today:
+         n  right   avg  edge
+flag                         
+new   19.0   0.58  0.09  0.22
+
+ES/SPY 5-min net delta$ vs SPX:
+       day mkt       n  bars  same   nxt
+2026-11-20  ES   40971    77  0.38  0.07
+2026-11-20 SPY   94151    43  0.44 -0.48
+2026-11-23  ES   20380    54  0.53 -0.12
+2026-11-23 SPY  474392    54  0.33 -0.34
+2026-11-24  ES   32936    77  0.16  0.03
+2026-11-24 SPY  347898    77  0.18  0.03
+2026-11-25  ES   23491    54  0.25  0.02
+2026-11-25 SPY 1383568    54  0.71  0.02
+2026-11-30  ES   36923    72 -0.26 -0.06
+2026-11-30 SPY 1313851    72  0.56 -0.31
+2026-12-01  ES   35684    77  0.23  0.35
+2026-12-02  ES   31919    77 -0.16 -0.14
+2026-12-03  ES   32309    77  0.03  0.17
+2026-12-04  ES   32084    77  0.25 -0.06
+2026-12-07  ES   26155    77  0.03  0.10
+2026-12-08  ES   32405    77  0.05  0.08
+     same   nxt
+mkt            
+ES   0.13  0.04
+SPY  0.44 -0.22
