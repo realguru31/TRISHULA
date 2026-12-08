@@ -23,7 +23,8 @@ import zipfile
 from . import state as ST
 
 status: dict = {"last": None, "error": None, "auto_done": None, "pruned": None}
-KEEP_DAYS = 10            # data releases kept on GitHub (older ones + their tags are deleted after each send)
+KEEP_DAYS = None          # v0.48.0 (APPROVE 8 Dec): keep every day (was 10 — research could never reach 15 zip days)
+SKIP_PCT = 0.80           # v0.48.0: an intraday copy is skipped when the container is still above this after the guard
 _busy = threading.Lock()
 AUTO_FROM, AUTO_TO = dt.time(16, 5), dt.time(16, 14)
 # v0.37.0: safety copies during the day + the close; each retried every minute inside its window. The close copy
@@ -41,7 +42,7 @@ _log: list = []
 
 def _note(day: str, label: str, ok: bool, msg: str) -> None:
     from .timeutil import now_et
-    _log.append({"t": now_et().strftime("%Y-%m-%d %H:%M:%S"), "day": day, "slot": label, "ok": ok, "msg": msg[:200]})
+    _log.append({"t": now_et().strftime("%Y-%m-%d %H:%M:%S"), "day": day, "slot": label, "ok": ok, "msg": msg[:320]})
     del _log[:-40]
     try:
         ST.save_file(LOG_PATH, {"log": _log}, f"ship {day} {label} {'ok' if ok else 'FAILED'}")
@@ -49,12 +50,23 @@ def _note(day: str, label: str, ok: bool, msg: str) -> None:
         pass
 
 
-def _drop_intraday(day: str, keep_name: str) -> None:
-    """After the close copy is up, delete that day's intraday copies (…_1200 / …_1400 / manual) to save space."""
+def _drop_intraday(day: str, keep_name: str) -> list:
+    """After the close copy is up, delete that day's intraday copies (…_1200 / …_1400 / manual) to save space —
+    v0.48.0 (APPROVE 8 Dec): ONLY copies smaller than the close copy. On 4 and 7 Dec the recorder died ~15:50, the
+    restarted one shipped a 5–6 MB close and this deleted the 45–55 MB 15:30 / 15:50 copies. Returns the kept names."""
     rel = _release(day)
-    for a in rel.get("assets", []):
-        if a.get("name") != keep_name and a.get("name", "").startswith("trishula_day_"):
+    assets = [a for a in rel.get("assets", []) if a.get("name", "").startswith("trishula_day_")]
+    close = next((a for a in assets if a.get("name") == keep_name), None)
+    csize = int(close.get("size") or 0) if close else 0
+    kept = []
+    for a in assets:
+        if a.get("name") == keep_name:
+            continue
+        if csize > 0 and int(a.get("size") or 0) <= csize:
             ST._api("DELETE", f"/releases/assets/{a['id']}")
+        else:
+            kept.append(a.get("name"))
+    return kept
 
 
 def _parts(rec):
@@ -184,8 +196,12 @@ def _release(day: str) -> dict:
     return r.json()
 
 
-def _prune(keep: int = KEEP_DAYS) -> None:
-    """Delete data-* releases (and their tags) beyond the newest `keep` days. Code is never touched."""
+def _prune(keep: int | None = KEEP_DAYS) -> None:
+    """Delete data-* releases (and their tags) beyond the newest `keep` days. Code is never touched.
+    keep=None (v0.48.0 default): nothing is deleted."""
+    if keep is None:
+        status["pruned"] = "off (every day kept)"
+        return
     rels = []
     for page in (1, 2, 3):
         r = ST._api("GET", "/releases", params={"per_page": 100, "page": page})
@@ -218,11 +234,26 @@ def send(rec, label: str | None = None) -> str:
         import os
         import tempfile
         from . import mem as MEM
-        try:                                             # v0.42.6: high memory → thin first, then build
-            if MEM.rss_mb() > MEM.SOFT_MB and hasattr(rec, "_mem_guard"):
+        def _mem():
+            try:
+                cg, cap = MEM.container_mb()
+                return MEM.rss_mb(), cg, cap
+            except Exception:                            # noqa: BLE001
+                return float("nan"), float("nan"), float("nan")
+        r0, cg0, cap = _mem()
+        try:                                             # v0.42.6 / v0.48.0: high memory (process OR container) → thin first
+            hi = (r0 == r0 and r0 > MEM.SOFT_MB) or (cg0 == cg0 and cap == cap and cap > 0 and cg0 / cap > MEM.SOFT_PCT)
+            if hi and hasattr(rec, "_mem_guard"):
                 rec._mem_guard()
         except Exception:                                # noqa: BLE001
             pass
+        r1, cg1, _ = _mem()
+        # v0.48.0 (APPROVE 8 Dec): the recorder died within a minute of the 15:50 copy on 4 and 7 Dec. A copy is a backup;
+        # losing the recorder for it costs the rest of the day → skip an INTRADAY copy while the container is still near
+        # the cap (the close copy is never skipped)
+        if label not in (None, "close") and cg1 == cg1 and cap == cap and cap > 0 and cg1 / cap > SKIP_PCT:
+            raise RuntimeError(f"skipped: container {cg1:.0f} / {cap:.0f} MB ({cg1 / cap:.0%}) > {SKIP_PCT:.0%} — "
+                               "an intraday copy is not worth the recorder")
         fd, path = tempfile.mkstemp(suffix=".zip")
         os.close(fd)
         try:
@@ -241,7 +272,9 @@ def send(rec, label: str | None = None) -> str:
                 os.remove(path)
             except OSError:
                 pass
-        status["last"] = f"{n:%H:%M} ET · {name} · {size / 1e6:.1f} MB"
+        r2, cg2, _ = _mem()
+        status["last"] = (f"{n:%H:%M} ET · {name} · {size / 1e6:.1f} MB · mem before / after: rss {r0:.0f} / {r2:.0f} MB, "
+                          f"container {cg0:.0f} / {cg2:.0f} of {cap:.0f} MB")   # v0.48.0: in state/ship_log.json
         status["error"] = None
         try:
             _prune()
@@ -286,7 +319,10 @@ class AutoShip:
                             if label.startswith("close"):
                                 status["auto_done"] = today
                                 try:
-                                    _drop_intraday(today, name)
+                                    kept = _drop_intraday(today, name)
+                                    if kept:
+                                        status["last"] = (status.get("last") or name) + \
+                                            f" · kept fuller copies: {', '.join(kept)}"
                                 except Exception:        # noqa: BLE001
                                     pass
                                 if (today, "unusual") not in done:     # v0.44.0: unusual-flag baseline + score

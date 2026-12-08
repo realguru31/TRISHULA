@@ -396,7 +396,7 @@ def history(mkt: str, today: str, n: int = NDAYS) -> list:
         for x in sorted(names)[-n:]:
             if x[:10] not in days or days[x[:10]].get("src") != "state":
                 j = ST.read_file(f"unusual/{x}")
-                if j:
+                if j and not j.get("thin"):              # v0.48.0: a thin day (recorder restarted in RTH) never sets cut-offs
                     j["src"] = "state"
                     days[x[:10]] = j
     except Exception:                                    # noqa: BLE001
@@ -425,6 +425,15 @@ def save_day(rec, day: str) -> list:
     from . import state as ST
     done = []
     exp = str(rec.exps[0]) if getattr(rec, "exps", None) else day
+    # v0.48.0 (APPROVE 8 Dec): a recorder that started after 09:35 ET today holds only the replay (~1,000 prints per
+    # contract) for the morning → its baseline is marked thin and history() leaves it out of every later cut-off
+    thin = False
+    try:
+        from .timeutil import ET
+        t935 = pd.Timestamp(f"{day} 09:35").tz_localize(ET).timestamp()
+        thin = float(getattr(rec, "started_at", 0) or 0) > t935
+    except Exception:                                    # noqa: BLE001
+        pass
     for mkt in ("SPX", "ES"):                            # v0.44.1: SPY options not recorded
         try:
             f = frame(rec, mkt, exp)
@@ -433,6 +442,8 @@ def save_day(rec, day: str) -> list:
             xe = exp if mkt == "SPX" else (getattr(rec, "xinfo", {}) or {}).get(mkt, {}).get("exp", "")
             j = summary(f, mkt, pd.Timestamp(day), exp=xe, hist=history(mkt, day))
             del f
+            if thin:
+                j["thin"] = True
             ST.save_file(f"unusual/{day}_{mkt}.json", j, f"unusual baseline {day} {mkt}", wait=True)
             done.append(mkt)
         except Exception:                                # noqa: BLE001

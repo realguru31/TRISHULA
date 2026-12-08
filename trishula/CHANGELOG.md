@@ -3,6 +3,19 @@
 Semantic versioning: MAJOR.MINOR.PATCH. The running version is shown in the app's
 status bar, every tab footer, and the Recorder diagnostics panel.
 
+## v0.48.0 — 2026-12-08 · day copies never lost · ship memory guard · thin baselines left out (APPROVE 8 Dec)
+
+- After the close copy is up, an intraday copy (12:00 / 14:00 / 15:30 / 15:50) is deleted ONLY if it is smaller than the
+  close copy. On 4 and 7 Dec the recorder died ~15:50 and the restarted one shipped a 5–6 MB close that deleted the
+  45–55 MB copies; now the fuller copy stays next to it (ship log says "kept fuller copies").
+- Day releases are no longer pruned (was: newest 10 days) — research needs ≥ 15 days of zips.
+- Ship memory: the guard runs first when the CONTAINER is above the soft line (was: process memory only); an intraday copy
+  is skipped (retried each minute in its window) while the container is still above 80 % of the cap — the recorder died
+  within a minute of the 15:50 copy on 4 and 7 Dec. The close copy is never skipped. Memory before / after every send is
+  written to state/ship_log.json.
+- Unusual flags: a baseline written by a recorder that started after 09:35 ET is marked thin and never used for later
+  cut-offs (4 and 7 Dec SPX / ES marked on the state branch).
+
 ## v0.47.1 — 2026-12-04 · SkewBot tab: no crash before the first quote snapshot
 
 - After a reboot no state row had quote fields yet, so the tilt check hit a missing "ct" column ("SkewBot error: 'ct'"). Now it shows no tilt state until a snapshot arrives.
