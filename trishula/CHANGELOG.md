@@ -3,6 +3,22 @@
 Semantic versioning: MAJOR.MINOR.PATCH. The running version is shown in the app's
 status bar, every tab footer, and the Recorder diagnostics panel.
 
+## v0.49.0 — 2026-12-09 · Volland + SkewBot signals AS WRITTEN (user APPROVE 9 Dec)
+
+- Volland (exp.) alerts default to "guide (as written)" (core/volland_alerts.alerts_guide): paradigm read from the SHAPE of the
+  0DTE dealer charm bars around spot (GEX = negative both sides p.26, Anti-GEX = positive both sides p.27, BofA = − below /
+  + above, Sidial = the mirror), set once at 10:30 for the day (p.28); GEX buy / Anti-GEX sell until the target, stop when the
+  line in the sand is breached (p.28) → STOP / TARGET exits; BofA FADE at a line test and BREAK through a line (10–15 pts in
+  ~5 min, p.24, graded "10 pts in 5 min"); OUT OF BOUNDS 1.5 × opening straddle (p.21); DEALER O'CLOCK 13:30 (p.10, p.12).
+  No hold rule, no stability rule, no targets / stops the guide doesn't give. "ours (tuned)" keeps the v0.45 version.
+- SkewBot (exp.) defaults to "as written": tilt states bullish / bearish / range-bound / whippy exactly as the playbook defines
+  them, against the SAME half-hour average over the last 15 / 30 / 45 sessions (selector); ENTRY = quote put-flex peak while
+  transaction put flex is elevated → long, quote call-flex peak while transaction call flex is elevated → short (no percentile
+  filter); ATM vol dumping (reversion bid) / rising (momentum) shown as a state. Fewer sessions than the window → PROVISIONAL
+  banner and hollow marks. "ours (tuned)" keeps the v0.46 version.
+- Seeds: core/data/skewbot_days.json (half-hour profiles of 13 saved days), volland_guide_track.json, skewbot_written_track.json
+  (walk-forward replays). After each close the app saves state/skewbot/<day>.json (thin if the recorder started after 09:35).
+
 ## v0.48.0 — 2026-12-08 · day copies never lost · ship memory guard · thin baselines left out (APPROVE 8 Dec)
 
 - After the close copy is up, an intraday copy (12:00 / 14:00 / 15:30 / 15:50) is deleted ONLY if it is smaller than the

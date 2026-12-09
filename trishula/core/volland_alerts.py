@@ -39,6 +39,134 @@ def _t0_ms(day: str) -> int:
     return int(pd.Timestamp(f"{day} 09:30").tz_localize(ET).value // 10**6)
 
 
+GUIDE_WIDTH = 30.0       # strikes counted as "around spot" for the charm-shape read (the guide shows ~±30 pts of bars)
+
+
+def guide_paradigm(book: pd.DataFrame, S: float, T: float) -> tuple:
+    """v0.49.0 (user 9 Dec: "as they are in theory"): the paradigm read the way the guide reads it — from the SHAPE of
+    the 0DTE dealer charm bars around spot (p.24–27, sign convention p.12 / p.31: + bearish, − bullish):
+        GEX       "strong negative charm on both sides of the price" (p.26)         below −, above −
+        Anti-GEX  the mirror — bearish, bottom at the balance point (p.27)          below +, above +
+        BofA      customers long calls + puts: dealers short both → bars push price back to the middle
+                  (short put below spot = −, short call above = +)                    below −, above +
+        Sidial    customers short calls + puts: the mirror, price pushed away from the balance point   below +, above −
+    → (name, charm sum below spot, charm sum above spot)."""
+    ex = VL.exposure(book, S, T)
+    if not len(ex):
+        return "mixed", 0.0, 0.0
+    b = ex[(ex["strike"] < S) & (ex["strike"] >= S - GUIDE_WIDTH)]["charm"].sum()
+    a = ex[(ex["strike"] > S) & (ex["strike"] <= S + GUIDE_WIDTH)]["charm"].sum()
+    if b == 0 or a == 0:
+        return "mixed", float(b), float(a)
+    name = {(-1, -1): "GEX", (1, 1): "Anti-GEX", (-1, 1): "BofA", (1, -1): "Sidial"}[(int(np.sign(b)), int(np.sign(a)))]
+    return name, float(b), float(a)
+
+
+def _strike(x: float) -> float:
+    return float(np.round(x / 5.0) * 5.0)
+
+
+def alerts_guide(st: pd.DataFrame, spx: pd.DataFrame, open_px: float | None, open_strad: float | None) -> pd.DataFrame:
+    """v0.49.0 — the guide's rules only, nothing tuned (Volland user guide Jun 2024, page refs in each 'why'):
+      PARADIGM   the first step from 10:30 with one of the four paradigms sets the day ("typically once formed at around
+                 10:30 a.m. Eastern, that is the paradigm for the rest of the day", p.28) — later reads are not traded:
+                   GEX → BUY "until target, stop when the bearish line in the sand is breached" (p.28)
+                   Anti-GEX → SELL until target, stop at the bullish line in the sand (p.28)
+                   BofA → RANGE: futures neutral, "fade large moves"; options: iron condors / flies (p.28)
+                   Sidial → ASIDE: "be nimble"; options: long straddle / long gamma (p.28)
+      STOP / TARGET  GEX / Anti-GEX day: the 10:30 trade ends when the line in the sand is breached (stop, p.28) or the
+                 target — where dealers are risk-neutral (p.25) — is reached, whichever comes first
+      FADE       BofA day: price tests a line in the sand and closes back inside → fade toward the other side (p.24, p.28);
+                 no target or stop is given in the guide, so none is set
+      BREAK      BofA day: price closes through a line in the sand → follow: "a 10-15 point move in a roughly 5 minute
+                 timeframe" (p.24); the broken strike is not used again ("the new extreme becomes the next line", p.24)
+      OUT OF BOUNDS  move from the open > 1.5 × the opening straddle (p.21): dealers may hedge before dealer o'clock
+      DEALER O'CLOCK 13:30 ("1:30-3:00 p.m. Eastern, dealers begin to aggressively hedge their book", p.10): aggregate
+                 charm at spot + → dealers sell, − → dealers buy (p.12 / p.31)."""
+    cols = ["m", "kind", "dir", "px", "target", "stop", "why"]
+    if st is None or not len(st) or "gparadigm" not in st:
+        return pd.DataFrame(columns=cols)
+    out, day_par, last_info, broken, oob_done, clock_done, prev = [], None, None, set(), set(), False, None
+    trade = None
+    for r in st.itertuples():
+        par = r.gparadigm
+        if day_par is None and par in ("GEX", "Anti-GEX", "BofA", "Sidial"):
+            day_par = last_info = par
+            if par in ("GEX", "Anti-GEX"):
+                d0 = 1 if par == "GEX" else -1
+                trade = dict(dir=d0, target=r.up if d0 > 0 else r.dn, stop=r.dn if d0 > 0 else r.up, done=False)
+            if par == "GEX":
+                out.append((r.m, "PARADIGM", 1, r.S, r.up, r.dn, "GEX — negative charm on both sides of price (p.26): "
+                            "buy until the target, stop when the bearish line in the sand is breached (p.28)"))
+            elif par == "Anti-GEX":
+                out.append((r.m, "PARADIGM", -1, r.S, r.dn, r.up, "Anti-GEX — positive charm on both sides (p.27): sell "
+                            "until the target, stop when the bullish line in the sand is breached (p.28)"))
+            elif par == "BofA":
+                out.append((r.m, "PARADIGM", 0, r.S, np.nan, np.nan, "BofA — customers long calls + puts (p.24): futures "
+                            "neutral, fade large moves; options: sell iron condors / flies (p.28)"))
+            else:
+                out.append((r.m, "PARADIGM", 0, r.S, np.nan, np.nan, "Sidial — customers short calls + puts (p.25): "
+                            "volatile, be nimble; options: long straddle / long gamma (p.28)"))
+        if prev is not None and day_par is not None:
+            lo = spx.loc[prev.m + 1:r.m, "l"].min()
+            hi = spx.loc[prev.m + 1:r.m, "h"].max()
+            if day_par == "BofA":
+                if prev.dn == prev.dn and lo == lo and lo <= prev.dn and r.S > prev.dn:
+                    out.append((r.m, "FADE", 1, r.S, np.nan, np.nan, f"BofA: tested the lower line in the sand "
+                                f"{prev.dn:,.0f} and closed back inside — fade the move (p.24, p.28)"))
+                if prev.up == prev.up and hi == hi and hi >= prev.up and r.S < prev.up:
+                    out.append((r.m, "FADE", -1, r.S, np.nan, np.nan, f"BofA: tested the upper line in the sand "
+                                f"{prev.up:,.0f} and closed back inside — fade the move (p.24, p.28)"))
+            if day_par == "BofA":                        # the guide's break (p.24) is a BofA-day event
+                for d, lvl in ((1, prev.up), (-1, prev.dn)):
+                    if lvl == lvl and (r.S - lvl) * d > 0 and (prev.S - lvl) * d <= 0 and _strike(lvl) not in broken:
+                        broken.add(_strike(lvl))
+                        out.append((r.m, "BREAK", d, r.S, lvl + 12.5 * d, np.nan, f"BofA: closed through the line in "
+                                    f"the sand {lvl:,.0f} — dealers switch to gamma hedging: 10–15 pts in ~5 min (p.24)"))
+            elif day_par in ("GEX", "Anti-GEX") and trade is not None and not trade["done"]:
+                d0, tgt, stp = trade["dir"], trade["target"], trade["stop"]   # the 10:30 trade's own exits (p.28)
+                if stp == stp and (lo <= stp if d0 > 0 else hi >= stp):
+                    trade["done"] = True
+                    out.append((r.m, "STOP", 0, r.S, np.nan, np.nan, f"{day_par}: the line in the sand {stp:,.0f} was "
+                                f"breached — exit the {'long' if d0 > 0 else 'short'} (p.28)"))
+                elif tgt == tgt and (hi >= tgt if d0 > 0 else lo <= tgt):
+                    trade["done"] = True
+                    out.append((r.m, "TARGET", 0, r.S, np.nan, np.nan, f"{day_par}: target {tgt:,.0f} reached — dealers "
+                                f"are risk-neutral there (p.25)"))
+        if open_px and open_strad:
+            dd = r.S - open_px
+            d = int(np.sign(dd))
+            if abs(dd) > 1.5 * open_strad and d not in oob_done:
+                oob_done.add(d)
+                out.append((r.m, "OUT OF BOUNDS", d, r.S, np.nan, np.nan, f"{dd:+.0f} pts from the open > 1.5 × opening "
+                            f"straddle ${open_strad:.2f} — dealers may hedge before dealer o'clock (p.21)"))
+        if not clock_done and r.m >= 13 * 60 + 30:
+            clock_done = True
+            d = -1 if r.charm > 0 else 1
+            out.append((r.m, "DEALER O'CLOCK", d, r.S, np.nan, np.nan, f"13:30 — dealers hedge aggressively 1:30–3:00 "
+                        f"(p.10); aggregate charm {'+' if r.charm > 0 else '−'} at spot → dealers "
+                        f"{'sell' if d < 0 else 'buy'} (p.12)"))
+        prev = r
+    return pd.DataFrame(out, columns=cols)
+
+
+def grade_guide(al: pd.DataFrame, spx: pd.DataFrame) -> pd.DataFrame:
+    """grade() plus, for BREAK, whether the guide's 10 pts came within 5 min ("hit10in5")."""
+    g = grade(al, spx)
+    if g is None or not len(g):
+        return g
+    hits = []
+    for r in g.itertuples():
+        if r.kind != "BREAK":
+            hits.append("")
+            continue
+        w = spx.loc[r.m + 1:r.m + 5]
+        best = ((w["h"].max() - r.px) if r.dir > 0 else (r.px - w["l"].min())) if len(w) else np.nan
+        hits.append("" if best != best else ("yes" if best >= 10 else "no"))
+    g["hit10in5"] = hits
+    return g
+
+
 def states(prints: pd.DataFrame, chain_hist: pd.DataFrame, exp: str, day: str, spx: pd.DataFrame, upto_m: int,
            single_leg: bool = False, from_m: int = START) -> pd.DataFrame:
     """One row per STEP minute (10:30 → upto_m, minutes since midnight ET) from data known at that minute.
@@ -66,7 +194,9 @@ def states(prints: pd.DataFrame, chain_hist: pd.DataFrame, exp: str, day: str, s
         dn = max([x for x in xs if x < S], default=np.nan)
         pdm = VL.paradigm(bk, S, T, WIDTH)
         c0 = float(np.interp(S, cur["price"], cur["charm"]))
-        rows.append(dict(m=m, S=S, paradigm=pdm["name"], calls=pdm["calls"], puts=pdm["puts"], charm=c0, up=up, dn=dn))
+        gp, cb, ca = guide_paradigm(bk, S, T)
+        rows.append(dict(m=m, S=S, paradigm=pdm["name"], calls=pdm["calls"], puts=pdm["puts"], charm=c0, up=up, dn=dn,
+                         gparadigm=gp, ch_below=cb, ch_above=ca))
     return pd.DataFrame(rows)
 
 

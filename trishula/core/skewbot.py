@@ -227,3 +227,152 @@ def tilt_state(r, bs: dict) -> int:
         return 0
     cu, pu = ct > ca, pt > pa
     return 1 if (not cu and not pu) else -1 if (cu and pu) else 0
+
+
+# ───────────────────────── v0.49.0 · SkewBot rules AS WRITTEN (user 9 Dec: "as they are in theory") ─────────────────────────
+# Sources: docs.skewbot.com playbook + glossary. Only what they say, no thresholds of ours:
+#   averages   each measure vs its OWN average for the same half-hour over the last 15 / 30 / 45 sessions
+#   tilt       bullish = call AND put tilt below their averages → look for longs · bearish = both above → shorts ·
+#              range-bound = call above + put below → constrained market · whippy = call below + put above → local ranges
+#   flex       transaction-based put flex elevated → long entries · call flex elevated → short entries; entries are marked on
+#              QUOTE flex spikes (peak markers: a local high, known one snapshot later)
+#   ATM vol    dumping → reversion bid · rising → momentum (shown as a state; the docs give no entry rule or number)
+# Until 15 sessions exist the averages are PROVISIONAL (fewer days) and every mark is labelled so.
+WINDOWS = (15, 30, 45)
+KEYS = ("ct", "pt", "tc_flex", "tp_flex", "qc_flex", "qp_flex", "q_atm")
+TILT = {(-1, -1): "bullish", (1, 1): "bearish", (1, -1): "range-bound", (-1, 1): "whippy"}
+TILT_HOW = {"bullish": "call + put tilt below their averages → look for longs",
+            "bearish": "call + put tilt above their averages → look for shorts",
+            "range-bound": "call tilt above / put tilt below average → constrained market",
+            "whippy": "call tilt below / put tilt above average → local price ranges"}
+
+
+def day_profile(stt: pd.DataFrame) -> dict:
+    """One session → {key: {half-hour bucket: mean}} (what later sessions average against)."""
+    out = {}
+    if stt is None or not len(stt):
+        return out
+    for k in KEYS:
+        if k in stt:
+            m = stt.groupby("b")[k].mean().dropna()
+            out[k] = {str(int(b)): round(float(v), 6) for b, v in m.items()}
+    return out
+
+
+def _days_seed() -> dict:
+    try:
+        return json.load(open(os.path.join(DATA, "skewbot_days.json"))).get("days", {})
+    except Exception:                                    # noqa: BLE001
+        return {}
+
+
+def days(today: str) -> dict:
+    """Session profiles before `today`: shipped seed + state/skewbot/<day>.json (written after each close; thin days out)."""
+    d = {k: v for k, v in _days_seed().items() if k < today}
+    try:
+        from . import state as ST
+        for x in sorted(ST.list_dir("skewbot")):
+            if x.endswith(".json") and x[:10] < today:
+                j = ST.read_file(f"skewbot/{x}")
+                if j and not j.get("thin") and j.get("profile"):
+                    d[x[:10]] = j["profile"]
+    except Exception:                                    # noqa: BLE001
+        pass
+    return dict(sorted(d.items()))
+
+
+def base_window(prof: dict, window: int) -> tuple:
+    """Same-half-hour averages over the last `window` sessions → ({key: {b: avg}}, sessions used)."""
+    use = list(prof.values())[-window:]
+    bs = {}
+    for k in KEYS:
+        acc: dict = {}
+        for p in use:
+            for b, v in (p.get(k) or {}).items():
+                acc.setdefault(b, []).append(v)
+        bs[k] = {b: float(np.mean(v)) for b, v in acc.items()}
+    return bs, len(use)
+
+
+def tilt_state_written(r: dict, bs: dict) -> str:
+    ca, pa = _bv(bs, "ct", r["b"]), _bv(bs, "pt", r["b"])
+    ct, pt = r.get("ct", np.nan), r.get("pt", np.nan)
+    if ct is None or pt is None or not (ca == ca and pa == pa and ct == ct and pt == pt) or ct == ca or pt == pa:
+        return ""
+    return TILT[(1 if ct > ca else -1, 1 if pt > pa else -1)]
+
+
+def flex_state_written(r: dict, bs: dict) -> int:
+    """+1 transaction put flex elevated (call not) → longs · −1 transaction call flex elevated (put not) → shorts."""
+    mt, mp = _bv(bs, "tc_flex", r["b"]), _bv(bs, "tp_flex", r["b"])
+    tc, tp = r.get("tc_flex", np.nan), r.get("tp_flex", np.nan)
+    if not (mt == mt and mp == mp and tc == tc and tp == tp):
+        return 0
+    pu, cu = tp > mp, tc > mt
+    return 1 if pu and not cu else -1 if cu and not pu else 0
+
+
+def alerts_written(stt: pd.DataFrame, spx: pd.Series, bs: dict) -> pd.DataFrame:
+    """ENTRY marks only: a quote PUT-flex peak while transaction put flex is elevated → LONG; a quote CALL-flex peak while
+    transaction call flex is elevated → SHORT. A peak = the previous snapshot higher than the ones before and after it
+    (so it is known one snapshot later — never repaints)."""
+    cols = ["m", "rule", "dir", "px", "why"]
+    if stt is None or not len(stt) or "qm" not in stt:
+        return pd.DataFrame(columns=cols)
+    q = stt.dropna(subset=["qm"]).drop_duplicates("qm")
+    out, seen = [], set()
+    for r in stt.to_dict("records"):
+        m = r["m"]
+        if m not in spx.index:
+            continue
+        f = flex_state_written(r, bs)
+        if not f:
+            continue
+        qq = q[q["m"] <= m]
+        if len(qq) < 3:
+            continue
+        a, pk, c = qq.iloc[-3], qq.iloc[-2], qq.iloc[-1]
+        col, side = ("qp_flex", "put") if f > 0 else ("qc_flex", "call")
+        if pk["qm"] in seen or not (pk[col] == pk[col] and a[col] == a[col] and c[col] == c[col]):
+            continue
+        if pk[col] > a[col] and pk[col] > c[col]:
+            seen.add(pk["qm"])
+            t = int(pk["qm"])
+            out.append((m, "ENTRY", f, float(spx[m]), f"quote {side}-flex peak at {t // 60}:{t % 60:02d} while transaction "
+                        f"{side} flex is above its average → {'long' if f > 0 else 'short'} entry (SkewBot playbook)"))
+    return pd.DataFrame(out, columns=cols)
+
+
+def atm_state_written(stt: pd.DataFrame) -> pd.Series:
+    """Per step: +1 ATM vol dumping (falling since the last snapshot) → reversion bid · −1 rising → momentum · 0 flat/none."""
+    if stt is None or not len(stt) or "q_atm" not in stt:
+        return pd.Series(dtype=float)
+    a = stt.set_index("m")["q_atm"]
+    d = a.diff()
+    return pd.Series(np.where(d < 0, 1, np.where(d > 0, -1, 0)), index=a.index)
+
+
+def save_day(rec, day: str, stt: pd.DataFrame | None = None) -> bool:
+    """After the close: today's half-hour profile → state/skewbot/<day>.json (thin if the recorder started after 09:35)."""
+    from . import state as ST
+    try:
+        if stt is None:
+            exp = str(rec.exps[0]) if getattr(rec, "exps", None) else day
+            p = rec.prints_df(exp)
+            cols = [x for x in ("ts_ms", "strike", "cp", "px", "size", "spot", "spread_leg", "valid") if x in p]
+            parts = [txn_minutes(p.iloc[i:i + 100_000][cols], day) for i in range(0, len(p), 100_000)]
+            tx = pd.concat([x for x in parts if len(x)], ignore_index=True) if any(len(x) for x in parts) else pd.DataFrame()
+            tx = tx.groupby(["m", "cp", "bk"], as_index=False).sum() if len(tx) else tx
+            h = rec.chain_df()
+            h = h[h["exp"].astype(str) == exp][[c for c in ("ts_ms", "exp", "strike", "cp", "iv", "delta", "spot") if c in h]]
+            stt = states(tx, quote_rows(h, exp, day), END)
+        prof = day_profile(stt)
+        if not prof:
+            return False
+        t935 = pd.Timestamp(f"{day} 09:35").tz_localize("America/New_York").timestamp()
+        thin = float(getattr(rec, "started_at", 0) or 0) > t935
+        ST.save_file(f"skewbot/{day}.json", {"day": day, "v": 1, "thin": thin, "profile": prof},
+                     f"skewbot profile {day}", wait=True)
+        return True
+    except Exception:                                    # noqa: BLE001
+        return False

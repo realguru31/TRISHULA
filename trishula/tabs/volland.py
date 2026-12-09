@@ -27,6 +27,8 @@ def _m(x):
 
 
 TRACK = os.path.join(os.path.dirname(VA.__file__), "data", "volland_alerts_track.json")
+TRACK_GUIDE = os.path.join(os.path.dirname(VA.__file__), "data", "volland_guide_track.json")   # v0.49.0
+RULES = ["guide (as written)", "ours (tuned)"]
 ICON = {1: "🟢 BUY", -1: "🔴 SELL", 0: "⚪"}
 _cache: dict = {}
 
@@ -43,9 +45,9 @@ def _spx(rec, day):
     return c.groupby("mm").agg(c=("c", "last"), h=("h", "max"), l=("l", "min"))
 
 
-def _track() -> pd.DataFrame:
+def _track(path: str = TRACK) -> pd.DataFrame:
     try:
-        r = pd.DataFrame(json.load(open(TRACK))["rows"])
+        r = pd.DataFrame(json.load(open(path))["rows"])
     except Exception:                                    # noqa: BLE001
         return pd.DataFrame()
     g = r.groupby("kind").agg(alerts=("n", "sum"), days=("day", "nunique"), graded=("n30", "sum"), pts=("pts30", "sum"),
@@ -67,6 +69,8 @@ def _disk_path(key):
 def _disk_load(key):
     try:
         d = pd.read_parquet(_disk_path(key))
+        if "gparadigm" not in d:                         # saved by v0.48 or earlier → recompute with the guide columns
+            return None
         return (int(d["m"].max()), d) if len(d) else None
     except Exception:                                    # noqa: BLE001
         return None
@@ -85,7 +89,14 @@ def _disk_save(key, have):
 
 
 def alerts_panel(rec, exp, ts_ms, single_leg):
-    """Volland-method alerts for today, each decided at its own 5-min step (core/volland_alerts.py)."""
+    """Volland-method alerts for today, each decided at its own 5-min step (core/volland_alerts.py).
+    v0.49.0 (user 9 Dec): default = the guide's rules exactly as written; "ours (tuned)" keeps the earlier version."""
+    rules = st.segmented_control("rules", RULES, default=RULES[0], key="vl_rules",
+                                 help="guide = only what the Volland user guide says (paradigm from the charm shape, set "
+                                      "at 10:30 for the day; BREAK = 10–15 pts in ~5 min; no targets/stops the guide "
+                                      "doesn't give). ours = the earlier tuned version (2-step hold, BREAK stability "
+                                      "rule, invented FADE/BREAK target/stop).") or RULES[0]
+    guide = rules == RULES[0]
     now = D.naive_et(ts_ms) if ts_ms else pd.Timestamp.now(tz="America/New_York").tz_localize(None)
     day = str(pd.Timestamp(now).date())
     upto = pd.Timestamp(now).hour * 60 + pd.Timestamp(now).minute
@@ -131,7 +142,7 @@ def alerts_panel(rec, exp, ts_ms, single_leg):
         o_str = D.open_straddle(rec, [exp], pd.Timestamp(now).date())
     except Exception:                                    # noqa: BLE001
         pass
-    al = VA.grade(VA.alerts(stt, spx, o, o_str), spx)
+    al = VA.grade_guide(VA.alerts_guide(stt, spx, o, o_str), spx) if guide else VA.grade(VA.alerts(stt, spx, o, o_str), spx)
     if not len(al):
         st.caption("no Volland-method alert yet today")
     else:
@@ -142,21 +153,23 @@ def alerts_panel(rec, exp, ts_ms, single_leg):
         (st.success if r.dir > 0 else st.error if r.dir < 0 else st.info)(txt)
         show = al.assign(time=al["m"].map(lambda v: f"{int(v) // 60}:{int(v) % 60:02d}"),
                          signal=al["dir"].map(lambda d: ICON[int(d)]))
-        st.dataframe(show[["time", "signal", "kind", "px", "target", "stop", "pts15", "pts30", "pts60", "result", "why"]]
+        cols = ["time", "signal", "kind", "px", "target", "stop", "pts15", "pts30", "pts60", "result"] + \
+            (["hit10in5"] if guide else []) + ["why"]
+        st.dataframe(show[cols].rename(columns={"hit10in5": "10 pts in 5 min"})
                      .iloc[::-1].round(1).astype(object).where(lambda x: x.notna(), ""),
                      hide_index=True, width="stretch", height=240)
         f = go.Figure(go.Scatter(x=spx.index, y=spx["c"], mode="lines", line=dict(color="#bbb", width=1), name="SPX",
                                  hovertemplate="%{y:,.1f}<extra></extra>"))
-        for d, col, sym in ((1, "#2ecc71", "triangle-up"), (-1, "#e74c3c", "triangle-down")):
+        for d, col, sym in ((1, "#2ecc71", "triangle-up"), (-1, "#e74c3c", "triangle-down"), (0, "#9e9e9e", "circle")):
             a = al[al["dir"] == d]
             f.add_trace(go.Scatter(x=a["m"], y=a["px"], mode="markers", marker=dict(color=col, size=11, symbol=sym),
-                                   text=a["kind"], name="buy" if d > 0 else "sell", hovertemplate="%{text}<extra></extra>"))
+                                   text=a["kind"], name={1: "buy", -1: "sell", 0: "info"}[d], hovertemplate="%{text}<extra></extra>"))
         ticks = list(range(570, 961, 30))
         f.update_layout(template="plotly_dark", paper_bgcolor=BG, plot_bgcolor=BG, height=260, showlegend=False,
                         margin=dict(l=40, r=20, t=10, b=30),
                         xaxis=dict(tickvals=ticks, ticktext=[f"{t // 60}:{t % 60:02d}" for t in ticks]))
         st.plotly_chart(f, width="stretch", key="vl_alerts_px")
-    tr = _track()
+    tr = _track(TRACK_GUIDE if guide else TRACK)
     if len(tr):
         st.caption("Track record of each alert type, replayed on the saved days with the rules fixed before scoring "
                    "(SPX points 30 min after the alert in its direction; target/stop = which was touched first within 60 min). "

@@ -325,6 +325,13 @@ class AutoShip:
                                             f" · kept fuller copies: {', '.join(kept)}"
                                 except Exception:        # noqa: BLE001
                                     pass
+                                if (today, "skewbot") not in done:     # v0.49.0: today's SkewBot half-hour profile
+                                    try:                                   # (the 15/30/45-session averages)
+                                        from . import skewbot as SB
+                                        if SB.save_day(self.rec, today):
+                                            done.add((today, "skewbot"))
+                                    except Exception:    # noqa: BLE001
+                                        pass
                                 if (today, "unusual") not in done:     # v0.44.0: unusual-flag baseline + score
                                     try:
                                         from . import unusual as UN
