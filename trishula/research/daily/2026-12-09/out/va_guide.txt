@@ -1,0 +1,86 @@
+2026-11-20 steps 4 first 940 gparadigm {'Anti-GEX': 3, 'GEX': 1} open 7150.39 strad 222.475
+  m           kind  dir     px  target  stop  pts15  pts30  pts60 result hit10in5
+940       PARADIGM   -1 6929.6  6918.1   NaN   40.8   19.2    NaN                
+940 DEALER O'CLOCK    1 6929.6     NaN   NaN  -40.8  -19.2    NaN                
+945         TARGET    0 6949.4     NaN   NaN    NaN    NaN    NaN                
+2026-11-23 steps 43 first 630 gparadigm {'mixed': 34, 'Sidial': 5, 'Anti-GEX': 4} open 7227.41 strad 99.05
+  m           kind  dir     px  target   stop  pts15  pts30  pts60 result hit10in5
+800       PARADIGM   -1 7260.6     NaN 7261.6    6.0   25.1    NaN                
+805           STOP    0 7264.5     NaN    NaN    NaN    NaN    NaN                
+810 DEALER O'CLOCK   -1 7256.4     NaN    NaN   21.6   27.7    NaN                
+2026-11-24 steps 21 first 855 gparadigm {'Sidial': 14, 'Anti-GEX': 5, 'GEX': 2} open 7172.33 strad 34.125
+  m           kind  dir     px  target   stop  pts15  pts30  pts60 result hit10in5
+855       PARADIGM    1 7202.6     NaN 7196.3   -5.6   -9.0  -16.8                
+855 DEALER O'CLOCK    1 7202.6     NaN    NaN   -5.6   -9.0  -16.8                
+875           STOP    0 7193.2     NaN    NaN    NaN    NaN    NaN                
+2026-11-25 steps 43 first 630 gparadigm {'Sidial': 17, 'BofA': 10, 'GEX': 9, 'Anti-GEX': 7} open 7060.33 strad 83.95
+  m           kind  dir     px  target  stop  pts15  pts30  pts60 result hit10in5
+630       PARADIGM    0 7011.7     NaN   NaN    NaN    NaN    NaN                
+810 DEALER O'CLOCK    1 7156.9     NaN   NaN   26.8   13.2    NaN                
+830  OUT OF BOUNDS    1 7192.2     NaN   NaN    NaN    NaN    NaN                
+840          BREAK   -1 7170.2  7164.7   NaN    NaN    NaN    NaN                
+2026-11-30 steps 61 first 630 gparadigm {'Anti-GEX': 34, 'Sidial': 21, 'GEX': 5, 'BofA': 1} open 7328.27 strad 55.650000000000006
+  m           kind  dir     px  target   stop  pts15  pts30  pts60 result hit10in5
+630       PARADIGM    1 7314.3     NaN 7300.0   14.8   10.2   15.7                
+810 DEALER O'CLOCK   -1 7354.4     NaN    NaN    4.0    4.8    0.7                
+2026-12-01 steps 66 first 630 gparadigm {'Sidial': 41, 'Anti-GEX': 21, 'BofA': 3, 'GEX': 1} open 7368.47 strad 46.75
+  m           kind  dir     px  target   stop  pts15  pts30  pts60 result hit10in5
+630       PARADIGM    1 7371.2     NaN 7355.4   25.6   26.3   25.7                
+810 DEALER O'CLOCK   -1 7398.2     NaN    NaN   -4.4   -8.2   -6.4                
+2026-12-02 steps 66 first 630 gparadigm {'Sidial': 46, 'GEX': 15, 'BofA': 5} open 7390.68 strad 28.5
+  m           kind  dir     px  target  stop  pts15  pts30  pts60 result hit10in5
+630       PARADIGM    0 7389.7     NaN   NaN    NaN    NaN    NaN                
+810 DEALER O'CLOCK   -1 7415.3     NaN   NaN    0.0    1.8    0.5                
+2026-12-03 steps 66 first 630 gparadigm {'Sidial': 60, 'Anti-GEX': 2, 'BofA': 2, 'GEX': 2} open 7356.76 strad 49.199999999999996
+  m           kind  dir     px  target  stop  pts15  pts30  pts60 result hit10in5
+630       PARADIGM    0 7376.9     NaN   NaN    NaN    NaN    NaN                
+810 DEALER O'CLOCK   -1 7401.8     NaN   NaN   11.5    7.4    7.9                
+2026-12-04 no steps
+2026-12-07 no steps
+2026-12-08 steps 66 first 630 gparadigm {'Sidial': 40, 'BofA': 13, 'GEX': 10, 'Anti-GEX': 3} open 7235.29 strad 43.75
+  m           kind  dir     px  target  stop  pts15  pts30  pts60 result hit10in5
+630       PARADIGM   -1 7238.0  7232.9   NaN   23.0   28.0   26.0                
+635         TARGET    0 7233.4     NaN   NaN    NaN    NaN    NaN                
+810 DEALER O'CLOCK    1 7246.0     NaN   NaN    1.2    2.7    8.8                
+2026-12-09 steps 66 first 630 gparadigm {'BofA': 55, 'Anti-GEX': 4, 'Sidial': 4, 'GEX': 3} open 7239.39 strad 62.449999999999996
+  m           kind  dir     px  target  stop  pts15  pts30  pts60 result hit10in5
+630       PARADIGM    0 7254.3     NaN   NaN    NaN    NaN    NaN                
+720          BREAK   -1 7238.7  7226.8   NaN    0.1   -4.2    1.5              no
+810 DEALER O'CLOCK    1 7243.8     NaN   NaN    1.0  -26.7  -59.5                
+880          BREAK    1 7217.2  7226.0   NaN   14.4    2.5  -21.2              no
+900          BREAK   -1 7212.6  7206.7   NaN    4.1   30.8  -45.4              no
+910           FADE   -1 7219.7     NaN   NaN   44.7   23.7  -38.4                
+945          BREAK    1 7224.4  7208.9   NaN   33.7    NaN    NaN              no
+
+TRACK (replayed days)
+                 alerts  days  graded   pts  wins  target  stop  hit10
+kind                                                                 
+BREAK                5     2       3  29.1     2       0     0      0
+DEALER O'CLOCK      10    10      10  -5.5     6       0     0      0
+FADE                 1     1       1  23.7     1       0     0      0
+OUT OF BOUNDS        1     1       0   0.0     0       0     0      0
+PARADIGM            10    10       6  99.7     5       0     0      0
+STOP                 2     2       0   0.0     0       0     0      0
+TARGET               2     2       0   0.0     0       0     0      0
+
+PARADIGM trade to its own exit
+        day   m  dir     px  target   stop   exit  xm   pts
+2026-11-20 940   -1 6929.6  6918.1    NaN TARGET 945 -19.7
+2026-11-23 800   -1 7260.6     NaN 7261.6   STOP 805  -3.9
+2026-11-24 855    1 7202.6     NaN 7196.3   STOP 875  -9.4
+2026-11-30 630    1 7314.3     NaN 7300.0  close 930  39.2
+2026-12-01 630    1 7371.2     NaN 7355.4  close 959  34.2
+2026-12-08 630   -1 7238.0  7232.9    NaN TARGET 635   4.6
+
+guide paradigm at 10:30 -> rest of day
+        day   m gparadigm   move    rng  held
+2026-11-20 940  Anti-GEX -11.17  72.75  0.75
+2026-11-23 800  Anti-GEX -31.91  39.54  0.09
+2026-11-24 855       GEX  -0.20  42.24  0.10
+2026-11-25 630      BofA 158.42 206.84  0.23
+2026-11-30 630       GEX  39.23  63.74  0.08
+2026-12-01 630       GEX  34.16  49.94  0.02
+2026-12-02 630    Sidial  12.83  39.56  0.70
+2026-12-03 630    Sidial  29.51  59.25  0.91
+2026-12-08 630  Anti-GEX  18.81  59.80  0.05
+2026-12-09 630      BofA   3.15 115.61  0.83

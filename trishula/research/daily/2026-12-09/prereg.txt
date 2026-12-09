@@ -1,0 +1,25 @@
+PRE-REGISTRATION · daily run 9 Dec 2026 · written 16:52 ET BEFORE n38n40.py was written or run.
+(No SPX BB items — user 8 Dec. H4/H5/H6/AM-calls and the call log are dropped — user APPROVE 9 Dec.)
+
+Forward-only items scored today (rules fixed earlier, no refit): F2 (M2) day 8; F3 (N24) day 4; N29 day 3; N33 day 2;
+N37(b) day 1 (fade prev close->10:00 into 15:30->close); Rule A forward check day 1 of 5 (set 8 Dec).
+Volland guide (v0.49.0) and SkewBot as written (v0.49.0): first OOS day for both = 9 Dec (the seeds were written 9 Dec 09:22
+ET, before today's session); scored exactly as the app code, nothing added.
+
+Common: lean file SPX 1-min bars and single-leg 0DTE money (g == 0, net = sb - sr) exactly as money_frame.frame(); prev close =
+Yahoo ^GSPC previous-session close (dict in money.py). close(t) = last 1-min close at or before t. day close = last bar <= 15:59;
+days whose file ends before 15:59 are skipped for rules that use the close (listed).
+
+N38 - late-day extreme reversal. At 15:30: lo = min(low 09:30..15:29), hi = max(high), R = hi - lo, x = (close(15:30) - lo)/R.
+  If x <= 0.15 -> LONG close(15:30) -> day close; if x >= 0.85 -> SHORT; else no trade.
+  PASS if >= 8 trades AND hit >= 65 % AND mean > +3 pts; else FAIL / TOO FEW. Control: always long 15:30 -> close, same days.
+
+N39 - last-hour money into the close. M = sum(net) 14:30..15:29 (single-leg 0DTE). Position sign(M) from close(15:30) -> day
+  close. PASS if >= 15 days AND hit >= 60 % AND mean > +2. Control: always long; also report the FADE (sign flipped) but it is
+  NOT the registered rule.
+
+N40 - lunchtime continuation. Position sign(close(12:00) - close(10:00)) from close(12:00) -> close(14:00).
+  PASS if >= 15 days AND hit >= 60 % AND mean > +2. Control: always long 12:00 -> 14:00.
+
+All three: per-day table printed; nothing is changed in the app whatever the outcome; a PASS on in-sample lean days only makes
+an idea a FORWARD candidate (from 10 Dec), never an APPROVE.

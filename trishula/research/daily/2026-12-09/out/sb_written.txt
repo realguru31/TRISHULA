@@ -1,0 +1,66 @@
+2026-11-20 no step has a quote snapshot <= 10 min old (q_atm/ct missing)
+2026-11-23 steps 49 avg_days 4 tilt {'': 40, 'bullish': 8, 'range-bound': 1} entries 1
+2026-11-24 steps 67 avg_days 5 tilt {'': 51, 'bearish': 9, 'whippy': 7} entries 0
+2026-11-25 steps 49 avg_days 6 tilt {'bearish': 40, 'range-bound': 8, 'whippy': 1} entries 8
+2026-11-30 steps 67 avg_days 7 tilt {'bearish': 28, 'range-bound': 20, 'bullish': 19} entries 10
+2026-12-01 steps 67 avg_days 8 tilt {'bullish': 23, 'range-bound': 23, 'bearish': 18, 'whippy': 3} entries 4
+2026-12-02 steps 67 avg_days 9 tilt {'range-bound': 31, 'bearish': 25, 'bullish': 10, 'whippy': 1} entries 0
+2026-12-03 steps 67 avg_days 10 tilt {'bullish': 47, 'range-bound': 18, 'whippy': 1, '': 1} entries 6
+2026-12-04 no step has a quote snapshot <= 10 min old (q_atm/ct missing)
+2026-12-07 no quote rows
+2026-12-08 steps 67 avg_days 12 tilt {'bullish': 40, 'bearish': 17, 'range-bound': 7, 'whippy': 3} entries 1
+2026-12-09 steps 67 avg_days 13 tilt {'whippy': 35, 'bullish': 18, 'range-bound': 9, 'bearish': 4, '': 1} entries 1
+
+ROWS
+        day             rule  n  n30   pts30  win30  avg_days
+2026-11-23     tilt bullish  8    2   -52.8      0         4
+2026-11-23 tilt range-bound  1    1    33.3      0         4
+2026-11-23       ENTRY long  1    0     0.0      0         4
+2026-11-24     tilt bearish  9    9   118.8      8         5
+2026-11-24      tilt whippy  7    7    66.0      0         5
+2026-11-25     tilt bearish 40   34 -1022.7      3         6
+2026-11-25 tilt range-bound  8    8   130.1      0         6
+2026-11-25      tilt whippy  1    1     6.3      0         6
+2026-11-25      ENTRY short  7    7  -245.8      1         6
+2026-11-25       ENTRY long  1    0     0.0      0         6
+2026-11-30     tilt bullish 19   19   157.3     17         7
+2026-11-30     tilt bearish 28   24    63.5     15         7
+2026-11-30 tilt range-bound 20   18   187.4      0         7
+2026-11-30      ENTRY short  6    6    14.5      3         7
+2026-11-30       ENTRY long  4    4    11.8      3         7
+2026-12-01     tilt bullish 23   23   188.7     17         8
+2026-12-01     tilt bearish 18   18   -19.8      6         8
+2026-12-01 tilt range-bound 23   23   138.7      0         8
+2026-12-01      tilt whippy  3    3    40.6      0         8
+2026-12-01      ENTRY short  3    3   -77.6      1         8
+2026-12-01       ENTRY long  1    1    -0.6      0         8
+2026-12-02     tilt bullish 10   10   -45.9      5         9
+2026-12-02     tilt bearish 25   25    68.5     17         9
+2026-12-02 tilt range-bound 31   31   213.7      0         9
+2026-12-02      tilt whippy  1    1     5.5      0         9
+2026-12-03     tilt bullish 47   47   219.1     32        10
+2026-12-03 tilt range-bound 18   18   156.1      0        10
+2026-12-03      tilt whippy  1    1     7.2      0        10
+2026-12-03      ENTRY short  6    6   -55.5      2        10
+2026-12-08     tilt bullish 40   40    62.9     25        12
+2026-12-08     tilt bearish 17   17   -38.4      7        12
+2026-12-08 tilt range-bound  7    7    34.9      0        12
+2026-12-08      tilt whippy  3    3    15.4      0        12
+2026-12-08      ENTRY short  1    1    -3.3      0        12
+2026-12-09     tilt bullish 18   18    44.4      8        13
+2026-12-09     tilt bearish  4    4    31.7      3        13
+2026-12-09 tilt range-bound  9    9   127.1      0        13
+2026-12-09      tilt whippy 35   35   639.8      0        13
+2026-12-09       ENTRY long  1    1   -17.7      0        13
+
+TILT summary (all replayed days; walk-forward)
+ bullish: n 159 pts30 +3.61 pts60 +6.35 right30 65% | same-day drift +1.54 | days+ 5/7
+ bearish: n 131 pts30 -6.10 pts60 -14.76 right30 45% | same-day drift -6.49 | days+ 4/7
+ range-bound: n 110 |move30| 8.8 vs all 12.5 · range60 24.3 vs same-day avg 28.3 (diff -4.0)
+ whippy: n 47 |move30| 15.4 vs all 12.5 · range60 45.8 vs same-day avg 40.0 (diff +5.8)
+ ENTRY short: n 23 pts15 -6.29 pts30 -15.99 pts60 -34.74 right30 30% days 5
+ ENTRY long: n 8 pts15 -9.60 pts30 -1.09 pts60 -6.45 right30 50% days 5
+ ATM rising (-1 -> momentum): n 118 f30 +2.10 (long right 59%)
+ ATM dumping (+1 -> reversion bid / long): n 210 f30 +4.66 (long right 59%)
+
+TODAY {'whippy': 35, 'bullish': 18, 'range-bound': 9, 'bearish': 4, '': 1}
