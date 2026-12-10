@@ -1557,3 +1557,67 @@ Decisions for the user (each needs APPROVE):
     Optional: volland_alerts_track.json (tuned, secondary) also carries 9 Dec here.
 v0.49.0 check: no restart, all six ships OK with logged memory (peak 67 % of the cap), skewbot/<day>.json written and identical to
 the offline replay, Volland/SkewBot "as written" replays reproduce the seeds.
+
+## §35 · 10 Dec — daily research run #13 (scheduled; scoring only, nothing in the app changed)
+**Data: NOTHING WAS RECORDED FOR 10 DEC.** At 16:50–17:30 ET: no release data-2026-12-10 (gh api → 404), no
+state/lean/2026-12-10.json, **no ship_log entry at all for 10 Dec** (the last entries are 9 Dec close / close#2 OK; not even a
+FAILED 12:00 / 14:00 / 15:30 / 15:50 / close attempt), no state/unusual/2026-12-10_*.json, and **state/skewbot/2026-12-10.json
+was NOT written**. The app process itself was up: the SPX BB writer (core/bb.py — I looked only at commit times, not the file,
+per the 8 Dec instruction) committed once a minute from 9 Dec 16:00 to 10 Dec 16:49 ET without a break except **one 3-minute
+gap 10:46 → 10:49 ET** (possibly a restart). So the process lived but the recorder produced no RTH minutes all day:
+core/lean.maybe_save returns silently when the live day has no rows, and core/ship logs every attempt it makes — no log entry
+means the shipper never reached a send (it needs a recorder day). Most likely cause: the market-data feed never delivered
+(login / token / subscription) or the recorder thread was not started; status.json lives only in the zips, so I cannot see
+rss / container / prints / mem_log / started for today. main is unchanged since v0.49.0 (9 Dec 09:22 +0100), so no deploy
+caused it. **To check in the app: the status panel (feed connected? prints today?) and the Streamlit logs around 09:30 and
+10:46 ET.** No main change was made (research only).
+Market (Yahoo ^GSPC, the only source for today): prev close 7258.07 · open 7206.08 (**gap −52.0**) · high 7266.13 at ~09:40 ·
+then a one-way slide · low 7038.67 in the last 5 minutes · close **7046.57 (−211.5, −2.9 %)**, range 227.5 — the biggest down
+day in the sample since 20 Nov, and the recorder missed it.
+**No SPX BB item was read or scored (user, 8 Dec).** H4/H5/H6/AM-calls and the call log stay dropped (user APPROVE 9 Dec).
+Scripts / prereg / outputs: research/daily/2026-12-10/ (prereg.txt written before n41n43.py; fwd_price.py = Yahoo bars typed in
+from the chart tool — the workspace can't reach Yahoo). Days unchanged: lean 20 (5 Nov – 9 Dec), zips 12 (20 Nov – 9 Dec).
+
+What could NOT be scored today (no tape, no money, no chain): Lean A/B/D/E and their null, M1, F2, F3, N29, N33, DT v2 / S1–S7,
+extremes, unusual flags, cost baseline, ES flow, Terrain (H1/H2/H3), Volland as written, SkewBot as written, H7–H11.
+**All cumulative figures stay exactly as in §34** (nothing to add, nothing re-fitted). Consequences:
+- **Rule A forward check** (set 8 Dec: ≥ 95th pctile for 5 forward days, ≥ 3 up): 10 Dec is a missing day, not a down day — the
+  check stays at day 1 of 5 (0 up / 1 down) and needs 4 more recorded days.
+- **S6 "fewer"**: unchanged at 13 of 15 days — the APPROVE question from §34 still stands as written.
+- **Volland guide track / SkewBot written track**: no 10 Dec rows (none exist). The branch copies still end 9 Dec; main's end
+  8 Dec → the §34 refresh request (APPROVE) is unchanged.
+- **SkewBot averages**: SB.base_window uses the saved profiles, so a missing day simply isn't in the window. 14 sessions are saved
+  (12 Nov – 9 Dec) → 11 Dec will still be **provisional** (needs 15); it becomes non-provisional on the second recorded day from now.
+- Unusual cut-offs: no 10 Dec baseline → the app's walk-forward cut-offs for 11 Dec use the same 10 non-thin days as 10 Dec did.
+
+a) LEAN — price-only forward items, scored from Yahoo 1-min bars (bar labelled by start minute, as the lean scripts):
+   **N37(b) forward day 2: WRONG** — prev close → 10:00 = −31.9 → fade = LONG 15:30 (7066.82) → close (7045.79) = **−21.0**.
+     Forward **0/2, −96.6** (verdict after ≥ 10 days). Two trend days in a row where the morning move kept going (9 Dec the squeeze,
+     10 Dec the slide).
+   **N38 forward day 1: WRONG** — 15:30 sat 6.6 % of the day's range above the low (x 0.066 ≤ 0.15) → LONG → **−21.0**
+     (control always-long 15:30→close also −21.0). Forward 0/1. On a one-way day the "near the low at 15:30" rule buys the trend.
+   N33 / N29 / F2 / F3 / Rule A: need money → not scored (see above).
+b)–f) Not scored (no zip): DT tab, OrderFlow, Terrain, Volland as written, SkewBot as written — see the list above. No
+   VolSignals / Dan screenshots reach this scheduled run, so Terrain (i) would have been skipped anyway; sign-source tally
+   unchanged (24 Nov naive, 25 Nov signed/opening, 2 Dec opening book Total / single-leg 0DTE).
+g) NEW IDEAS (pre-registered in prereg.txt before n41n43.py was written; lean file, 20 days; 10 Dec is NOT in any verdict
+   because I saw the day before registering — its value is listed separately, labelled "seen")
+   **N41 quiet first hour → wide rest of day (compression → expansion): TOO FEW, and pointing the other way** — walk-forward
+     (≥ 5 earlier days) leaves 10 scoreable days; 4 quiet days (2, 3, 7, 8 Dec: first-hour range 33–46 vs median ~63) and **0 of 4**
+     had a wide rest of day; the 6 non-quiet days were wide 5/6 (83 %). That is ordinary volatility clustering (quiet stays quiet,
+     wide stays wide), the opposite of the registered idea. 10 Dec (seen): first hour 120 → not quiet; rest of day wide.
+   **N42 closing 30-min single-leg money → next open (follow): FAIL** — 12 consecutive-session pairs · hit 67 % · **mean −19.6**
+     (control always-long −3.2). Two huge gaps against the money (20 → 23 Nov −309, 24 → 25 Nov −142 — both checked against Yahoo
+     daily bars, they are real gaps) sink the mean; the fade (not registered) is the mirror (+19.6 but 33 % hit) → nothing either
+     way. 9 → 10 Dec (seen): money +3,758 into the 9 Dec close squeeze, gap −52.0 → follow −52.0.
+   **N43 14:00 beyond the morning (09:30–11:59) range → follow to 15:50: TOO FEW** — 5 trades · hit 40 % · mean −1.2 (control
+     always-long 14:00 → 15:50 −6.0 over 15 days). 10 Dec (seen): 14:00 7076.4 below the morning low 7104.6 → short → +11.9.
+     Not a forward candidate (fails hit and mean on what there is).
+Verdict: nothing in the app changes, and **today adds no data to any track**. The one finding is operational: **the recorder
+recorded nothing on 10 Dec** although the app was up (BB writer committing every minute; 3-min gap 10:46 ET) — a −2.9 % trend day
+is lost for every study. Forward tallies: N37(b) 0/2 (−96.6), N38 0/1 (−21.0); all money-based forward items paused at their
+§34 values. New today: N41 too few (and the wrong way), N42 fail, N43 too few — none goes forward.
+Decisions for the user (each needs APPROVE; unchanged from §34):
+(1) **Make "fewer" the S6 default** (display tier only; 13/15 days).
+(2) **Refresh main's core/data/volland_guide_track.json and skewbot_written_track.json** from the research branch (adds 9 Dec).
+Ask (no APPROVE needed, it's a check): why the recorder had no prints on 10 Dec — feed status / logs in the app.

@@ -1,0 +1,5 @@
+N37(b): prev close->10:00 -31.9 -> LONG 15:30 7066.82 -> close 7045.79: -21.0
+N38: x = 0.066 -> LONG : -21.0  (control always long -21.0)
+N43 (seen, not counted): 14:00 7076.41 vs AM range 7104.6-7266.13 -> side -1: +11.9
+N41 (seen, not counted): R1 = 120.1 (quiet only if < 0.75 x median ~ 60 -> not quiet)
+gap -52.0 · day -212.3 · range 227.5

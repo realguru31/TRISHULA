@@ -1,0 +1,27 @@
+PRE-REGISTRATION · daily run 10 Dec 2026 · written ~17:20 ET BEFORE n41n43.py was written or run.
+(No SPX BB items — user 8 Dec. H4/H5/H6/AM-calls and the call log are dropped — user APPROVE 9 Dec.)
+
+DATA SITUATION: the recorder produced NOTHING for 10 Dec (no lean file, no ship-log entry, no release, no unusual / skewbot
+file) although the app process was up all day. So every money/chain item cannot be scored today. Price-only forward items
+(N37(b), N38) are scored from Yahoo ^GSPC 1-min bars (bar labelled by its start minute, close(t) = close of the bar labelled t,
+day close = close of the 15:59 bar; prev close = Yahoo 9 Dec close 7258.07).
+
+New ideas, all on the 20 lean days (5 Nov – 9 Dec), common definitions as 9 Dec prereg (money_frame.frame; single-leg 0DTE
+net = sb - sr). 10 Dec is NOT in any verdict (I saw the day before writing these); its value is reported separately, labelled.
+
+N41 - quiet first hour -> wide rest of day (compression -> expansion). R1 = high - low 09:30..10:29. Walk-forward: med1 = median
+  R1 of all EARLIER lean days, medR = median rest-of-day range (high - low 10:30..15:59, days whose file reaches 15:59) of earlier
+  days; needs >= 5 earlier days. Quiet day: R1 < 0.75 * med1. Prediction: rest-of-day range >= medR.
+  PASS if >= 5 quiet days AND >= 65 % of them meet the prediction AND that share is >= 15 points above the share on the
+  non-quiet days (control). Else FAIL / TOO FEW.
+
+N42 - closing money -> next open. M = sum(net) 15:30..15:59 of day d (single-leg 0DTE). Position sign(M) from close(d) to
+  open(d+1) (first 1-min open of the next lean day; only consecutive trading days, i.e. no missing session in between).
+  PASS if >= 12 pairs AND hit >= 60 % AND mean > +3 pts. Control: always long close -> next open. Fade reported, not registered.
+
+N43 - afternoon break of the morning range. Morning range = high / low 09:30..11:59. At 14:00: if close(14:00) > morning high
+  -> LONG close(14:00) -> close(15:50); if < morning low -> SHORT; else no trade.
+  PASS if >= 8 trades AND hit >= 60 % AND mean > +3 pts. Control: always long 14:00 -> 15:50, same days.
+
+All three: per-day table printed; nothing changes in the app whatever the outcome; a PASS on in-sample days only makes an idea
+a FORWARD candidate (from 11 Dec), never an APPROVE.
