@@ -1,0 +1,10 @@
+Gamma 0DTE his lines: {'MAX': {'14:49': np.float64(7105.3), '15:03': np.float64(7105.6), '15:17': np.float64(7105.6), '15:31': np.float64(7105.3), '15:45': np.float64(7104.4), '16:00': np.float64(7102.8)}, 'MIN': {'14:49': np.float64(7072.3), '15:03': np.float64(7073.8), '15:17': np.float64(7075.6), '15:31': np.float64(7077.6), '15:45': np.float64(7079.3), '16:00': np.float64(7078.5)}}
+  his zero crossings @14:44: [7048, 7086, 7124]  @15:30: [7058, 7090, 7124]
+Charm Total his lines: {'MAX': {}, 'MIN': {'15:17': np.float64(7122.3), '15:31': np.float64(7119.7), '15:45': np.float64(7114.8), '16:00': np.float64(7114.3)}}
+  his zero crossings @14:44: [7044, 7074, 7100]  @15:30: [7046, 7078, 7104, 7156]
+snapshot 2026-12-11 14:43:32.312000-05:00 spot 7088.94 exps ['2026-12-11', '2026-12-14'] 2
+naive 200
+signed all 400
+single-leg 600
+opening 800
+rows 800

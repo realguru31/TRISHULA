@@ -1,0 +1,139 @@
+===== Charm Total 400 configs
+rho: min -0.46 median 0.42 max 0.60 · rho_proj median 0.20 max 0.40 · sign agree median 56% max 88%
+flipped-sign view (if his green means the opposite): best rho 0.46
+TOP 5 by rho
+      sign           exps         weighting  vol_w      field  rho  rho_proj  sign_agree  sign_proj  zero_err  max_cov  max_err  min_cov  min_err  at_spot our_zero_now
+single-leg           0DTE OI (opening book)    1.0  Aggregate  0.6      0.38        0.64       0.62       9.0      NaN      NaN      1.0    25.99    -2.47       [7086]
+single-leg         0+1DTE OI (opening book)    1.0  Aggregate  0.6      0.38        0.64       0.62      10.0      NaN      NaN      1.0    25.99    -2.71       [7086]
+single-leg   0DTE+book.35 OI (opening book)    1.0  Aggregate  0.6      0.39        0.70       0.63      14.0      NaN      NaN      1.0    24.99    -7.69       [7082]
+single-leg 0+1DTE+book.35 OI (opening book)    1.0  Aggregate  0.6      0.39        0.71       0.63      14.0      NaN      NaN      1.0    24.99    -7.93       [7082]
+single-leg           0DTE OI (opening book)    1.0 Per-strike  0.6      0.38        0.64       0.62       9.0      NaN      NaN      1.0    25.99    -2.43       [7086]
+TOP 3 by rho_proj
+      sign         exps         weighting  vol_w      field  rho  rho_proj  sign_agree  sign_proj  zero_err  max_cov  max_err  min_cov  min_err  at_spot our_zero_now
+single-leg   0DTE+book1 OI (opening book)    1.0  Aggregate  0.6      0.40        0.78       0.66      18.0      NaN      NaN      1.0    24.99   -17.38       [7076]
+single-leg   0DTE+book1 OI (opening book)    1.0 Per-strike  0.6      0.40        0.78       0.66      18.0      NaN      NaN      1.0    24.99   -17.34       [7076]
+single-leg 0DTE+book.35 OI (opening book)    1.0  Aggregate  0.6      0.39        0.70       0.63      14.0      NaN      NaN      1.0    24.99    -7.69       [7082]
+USER on-screen (single-leg · 0DTE · Vol else OI .25 · Aggregate):
+      sign exps            weighting  vol_w     field  rho  rho_proj  sign_agree  sign_proj  zero_err  max_cov  max_err  min_cov  min_err  at_spot our_zero_now
+single-leg 0DTE Vol else OI (legacy)   0.25 Aggregate 0.32       0.2        0.56       0.57       4.0      NaN      NaN      1.0    11.68   -91.56 [7074, 7154]
+CURRENT DEFAULT (naive · 0DTE+book.35 · Vol else OI .25 · Aggregate):
+ sign         exps            weighting  vol_w     field   rho  rho_proj  sign_agree  sign_proj  zero_err  max_cov  max_err  min_cov  min_err  at_spot our_zero_now
+naive 0DTE+book.35 Vol else OI (legacy)   0.25 Aggregate -0.06     -0.12         0.8       0.59      52.0      NaN      NaN      1.0    19.99 -2761.06       [7152]
+rank of user / default by rho: 281 / 311 of 400
+by sign source (median rho, max rho, median sign agree):
+             med    mx    sg  zero
+sign                              
+naive      -0.06 -0.04  0.80  52.0
+opening     0.43  0.60  0.50   8.0
+signed all  0.49  0.57  0.40  13.0
+single-leg  0.33  0.60  0.58   4.0
+by expiry set:
+                 med   mx    sg
+exps                           
+0+1DTE          0.42  0.6  0.53
+0+1DTE+book.35  0.42  0.6  0.56
+0DTE            0.42  0.6  0.52
+0DTE+book.35    0.42  0.6  0.56
+0DTE+book1      0.43  0.6  0.59
+by field mode:
+             med   mx
+field                
+Aggregate   0.42  0.6
+Per-strike  0.42  0.6
+by weighting:
+                              med    mx
+weighting             vol_w            
+OI (opening book)     1.00   0.57  0.60
+OI + Volume           0.05   0.55  0.60
+                      0.25   0.48  0.54
+                      1.00   0.41  0.51
+Vol else OI (legacy)  0.05   0.42  0.56
+                      0.25   0.39  0.51
+                      1.00   0.38  0.49
+Volume (today's flow) 0.05   0.37  0.49
+                      0.25   0.37  0.49
+                      1.00   0.37  0.49
+===== Gamma 0DTE 400 configs
+rho: min -0.73 median -0.24 max 0.41 · rho_proj median -0.12 max 0.48 · sign agree median 43% max 71%
+flipped-sign view (if his green means the opposite): best rho 0.73
+TOP 5 by rho
+      sign   exps         weighting  vol_w     field  rho  rho_proj  sign_agree  sign_proj  zero_err  max_cov  max_err  min_cov  min_err  at_spot our_zero_now
+signed all   0DTE OI (opening book)   1.00 Aggregate 0.41     -0.12        0.57       0.48      70.0     0.35     1.70      0.0      NaN    46.88           []
+signed all 0+1DTE OI (opening book)   1.00 Aggregate 0.36     -0.14        0.57       0.48      70.0     0.35     1.70      0.0      NaN    51.33           []
+   opening   0DTE       OI + Volume   0.05 Aggregate 0.25     -0.21        0.57       0.48      18.0     0.29    34.61      1.0    33.04   -31.07 [7080, 7140]
+   opening   0DTE       OI + Volume   0.25 Aggregate 0.23     -0.20        0.70       0.52      22.0     0.35    35.20      1.0    34.04  -153.18 [7078, 7150]
+   opening   0DTE       OI + Volume   1.00 Aggregate 0.23     -0.20        0.71       0.53      22.0     0.35    35.20      1.0    34.29  -611.10 [7078, 7152]
+TOP 3 by rho_proj
+      sign           exps            weighting  vol_w      field   rho  rho_proj  sign_agree  sign_proj  zero_err  max_cov  max_err  min_cov  min_err  at_spot                                                 our_zero_now
+single-leg 0+1DTE+book.35          OI + Volume   1.00 Per-strike -0.16      0.48        0.28       0.74       2.0     0.94     6.61      1.0    12.29  -115.45 [7028, 7032, 7042, 7046, 7092, 7128, 7132, 7146, 7152, 7156]
+single-leg 0+1DTE+book.35 Vol else OI (legacy)   1.00 Per-strike -0.16      0.48        0.29       0.75       2.0     0.94     6.61      1.0    10.12  -113.91             [7028, 7032, 7042, 7046, 7092, 7146, 7152, 7156]
+single-leg 0+1DTE+book.35          OI + Volume   0.25 Per-strike -0.08      0.47        0.34       0.74       2.0     0.94     6.61      1.0    10.46   -30.02 [7028, 7032, 7042, 7046, 7092, 7122, 7132, 7146, 7152, 7154]
+USER on-screen (single-leg · 0DTE · Vol else OI .25 · Aggregate):
+      sign exps            weighting  vol_w     field   rho  rho_proj  sign_agree  sign_proj  zero_err  max_cov  max_err  min_cov  min_err  at_spot our_zero_now
+single-leg 0DTE Vol else OI (legacy)   0.25 Aggregate -0.39      0.06        0.59        0.6      12.0      1.0     2.28      1.0     3.46    83.17 [7046, 7080]
+CURRENT DEFAULT (naive · 0DTE+book.35 · Vol else OI .25 · Aggregate):
+ sign         exps            weighting  vol_w     field  rho  rho_proj  sign_agree  sign_proj  zero_err  max_cov  max_err  min_cov  min_err  at_spot our_zero_now
+naive 0DTE+book.35 Vol else OI (legacy)   0.25 Aggregate -0.5     -0.14        0.16       0.43      26.0      1.0    19.39      1.0     9.55 -2343.57       [7100]
+rank of user / default by rho: 288 / 349 of 400
+by sign source (median rho, max rho, median sign agree):
+             med    mx    sg  zero
+sign                              
+naive      -0.47 -0.12  0.18  28.0
+opening     0.11  0.25  0.59   6.0
+signed all  0.06  0.41  0.53   8.0
+single-leg -0.32  0.06  0.39  10.0
+by expiry set:
+                 med    mx    sg
+exps                            
+0+1DTE         -0.21  0.36  0.55
+0+1DTE+book.35 -0.22  0.22  0.43
+0DTE           -0.24  0.41  0.54
+0DTE+book.35   -0.24  0.23  0.43
+0DTE+book1     -0.26  0.23  0.43
+by field mode:
+             med    mx
+field                 
+Aggregate  -0.39  0.41
+Per-strike  0.02  0.18
+by weighting:
+                              med    mx
+weighting             vol_w            
+OI (opening book)     1.00  -0.17  0.41
+OI + Volume           0.05  -0.23  0.25
+                      0.25  -0.25  0.23
+                      1.00  -0.28  0.23
+Vol else OI (legacy)  0.05  -0.22  0.23
+                      0.25  -0.26  0.23
+                      1.00  -0.28  0.23
+Volume (today's flow) 0.05  -0.28  0.23
+                      0.25  -0.28  0.23
+                      1.00  -0.28  0.23
+
+Gamma: configs with both lines covered: 221 of 400
+      sign           exps             weighting  vol_w      field   rho  sign_agree  sign_proj  zero_err  max_err  min_err                                                 our_zero_now  line
+single-leg 0+1DTE+book.35           OI + Volume   0.05 Per-strike -0.01        0.40       0.72       2.0     0.61     2.50 [7028, 7036, 7042, 7046, 7092, 7096, 7102, 7122, 7136, 7146]  3.11
+single-leg 0+1DTE+book.35  Vol else OI (legacy)   0.05 Per-strike -0.04        0.35       0.71       2.0     0.61     2.50 [7030, 7032, 7042, 7046, 7092, 7096, 7102, 7122, 7130, 7146]  3.11
+single-leg   0DTE+book.35           OI + Volume   0.05 Per-strike -0.05        0.34       0.61       4.0     0.61     2.50             [7042, 7046, 7092, 7096, 7102, 7122, 7130, 7146]  3.11
+single-leg   0DTE+book.35  Vol else OI (legacy)   0.05 Per-strike -0.05        0.33       0.60       4.0     0.61     2.50             [7042, 7046, 7092, 7096, 7102, 7122, 7128, 7146]  3.11
+single-leg     0DTE+book1           OI + Volume   0.25 Per-strike -0.06        0.33       0.61       4.0     0.61     2.50             [7042, 7046, 7092, 7098, 7102, 7122, 7128, 7146]  3.11
+single-leg     0DTE+book1  Vol else OI (legacy)   0.25 Per-strike -0.06        0.32       0.61       4.0     0.61     2.50             [7042, 7046, 7092, 7098, 7102, 7122, 7128, 7146]  3.11
+single-leg           0DTE           OI + Volume   1.00  Aggregate -0.40        0.60       0.60      12.0     2.28     3.46                                                 [7048, 7080]  5.74
+single-leg           0DTE Volume (today's flow)   0.05  Aggregate -0.39        0.59       0.60      12.0     2.28     3.46                                                 [7046, 7080]  5.74
+single-leg           0DTE Volume (today's flow)   0.25  Aggregate -0.39        0.59       0.60      12.0     2.28     3.46                                                 [7046, 7080]  5.74
+single-leg           0DTE Volume (today's flow)   1.00  Aggregate -0.39        0.59       0.60      12.0     2.28     3.46                                                 [7046, 7080]  5.74
+single-leg           0DTE  Vol else OI (legacy)   0.05  Aggregate -0.39        0.59       0.60      12.0     2.28     3.46                                                 [7046, 7080]  5.74
+single-leg           0DTE  Vol else OI (legacy)   0.25  Aggregate -0.39        0.59       0.60      12.0     2.28     3.46                                                 [7046, 7080]  5.74
+
+Gamma: by sign source among covered: 
+             n   line  zero    sg
+sign                             
+naive       61  28.93  30.0  0.46
+opening     45   9.65   4.0  0.47
+signed all  39  18.57   6.0  0.55
+single-leg  76   9.50  10.0  0.60
+USER single-leg 0DTE VeO .25 Agg           band 7030-7120 all t   rho -0.01 sign 83%
+USER single-leg 0DTE VeO .25 Agg           band, projection       rho +0.77 sign 81%
+USER single-leg 0DTE VeO .25 Agg           above 7120             rho -0.31 sign 2%
+DEFAULT naive 0DTE+book.35 VeO .25 Agg     band 7030-7120 all t   rho -0.05 sign 24%
+DEFAULT naive 0DTE+book.35 VeO .25 Agg     band, projection       rho +0.61 sign 61%
+DEFAULT naive 0DTE+book.35 VeO .25 Agg     above 7120             rho -0.54 sign 2%

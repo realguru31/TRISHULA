@@ -1,0 +1,19 @@
+Pre-registration, 11 Dec 2026, written 17:03 ET BEFORE n44n46.py was coded or run. Not SPX BB. 11 Dec itself has been seen
+(by eye: open 7039, low 10:00, high 11:33, slide into the close) — its value is listed separately as "seen" and kept out of
+every verdict. Days = state/lean/*.json (spx minute bars) unless stated; a day counts only if its bars reach the times used.
+
+N44 — afternoon TWAP stretch fade. At 14:00 ET: TWAP = mean of the 1-min closes 09:30–13:59; R = high − low 09:30–13:59;
+  z = (close at 14:00 − TWAP) / R. z ≥ +0.25 → SHORT 14:00 → 15:50; z ≤ −0.25 → LONG; otherwise no trade. pts = signed move.
+  Control: always-long 14:00 → 15:50 on the same days. PASS if n ≥ 8, hit ≥ 60 %, mean > +2 and mean > control mean.
+  Otherwise FAIL (TOO FEW if n < 8).
+
+N45 — range clustering, day to day. RTH range per day (high − low 09:30–15:59, days whose bars reach 15:55 only). For each day d
+  with ≥ 5 earlier qualifying days and a qualifying previous recorded session d−1: M = median range of all qualifying days
+  before d. Prediction: "wide" if range(d−1) > M, else "narrow"; right if range(d) is on the same side of M.
+  PASS if ≥ 12 predictions and hit ≥ 65 %. (Control reported: base rate of "wide".)
+
+N46 — charm-flip magnet, 14:00 → 15:50. Zip days with a chain snapshot ≤ 10 min old at 14:00 ET. Field = Terrain Charm with
+  the CURRENT DEFAULT settings (naive sign, 0DTE + long-dated book .35, Vol else OI (legacy), volume weight .25, Aggregate,
+  units minis), now = 14:00, column at now; flip = zero crossing nearest spot (exactly as core/terrain.terrain_figures
+  _cflip). If |flip − spot| ≥ 3 pts: trade toward the flip (LONG if flip > spot) 14:00 → 15:50; pts = signed move.
+  PASS if n ≥ 8, hit ≥ 60 %, mean > +2. Control: always-long 14:00 → 15:50 on the same days.
