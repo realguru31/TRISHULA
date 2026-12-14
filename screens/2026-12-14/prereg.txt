@@ -1,0 +1,11 @@
+PRE-REGISTERED 14 Dec 2026 11:31 ET, BEFORE looking at any 14 Dec data (only AG's post seen):
+AG post (@agtrader, seen 14 Dec ~11:29 ET): "flow gave one good overnight fade." Top: Tetris (3-D blocks, white price path,
+axis 20:20 / 00:00 / 03:40). Bottom: net option flow bars (red −, green +, ±300M scale, "LIVE −$5.0M"), white line, axis
+8pm … 8am; circles at ~2am on the white-line peak and the deepest red bar.
+R-AG1 "overnight flow fade" (GTH, 20:15 → 09:25 ET): per 15-min bucket, net premium $ of SPXW 0DTE+1DTE prints
+  (aggressor-signed: bought − sold, size × px × 100). Signal when SPX (synthetic overnight spot) makes a new session HIGH
+  while the cumulative net premium since 20:15 is at a new session LOW (or the mirror: new low with new cumulative high)
+  → fade (short at the high / long at the low). Score: SPX points 30 / 60 / 120 min later, vs same-session random times.
+  One signal per side per session (the first). Scored on every overnight session we have, then forward.
+Tetris check (planned since 22 Oct): score Tetris G UNCHANGED against his top panel (colour order by price per time column),
+  no refit.
