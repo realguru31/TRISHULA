@@ -1,0 +1,21 @@
+Pre-registration, 14 Dec 2026, written 16:54 ET BEFORE n47n49.py was coded or
+run. Not SPX BB. 14 Dec itself has been seen only as a Yahoo daily bar (open 7081.5, high 7126.6, low 6983.7, close 6984.6 = at the
+low, −81.6) — its value is listed separately as "seen" and kept out of every verdict.
+
+N47 — opening IV drift → rest-of-day range. Zip days with 0DTE chain snapshots in both windows. ATM IV = mean of the call and put
+  iv at the 0DTE strike nearest spot, from the first snapshot at/after 09:31 (iv0) and the last snapshot at/before 10:00 (iv1);
+  dIV = iv1 − iv0. Rest-of-day range = high − low of SPX 1-min 10:00–15:59 (day must reach 15:55). Walk-forward: for a day with
+  ≥ 4 earlier qualifying days, predict "wide" if dIV > median dIV of the earlier days, else "narrow"; right if the rest-of-day
+  range is on the same side of the median rest-of-day range of the earlier days. PASS if ≥ 10 predictions and hit ≥ 65 %.
+  Control: base rate of "wide".
+
+N48 — lunch compression → afternoon expansion. Days = state/lean/*.json (spx minute bars) reaching 15:55. m = range 09:30–11:59,
+  l = range 12:00–13:29, a = range 13:30–15:59, c = l / m. Walk-forward with ≥ 5 earlier qualifying days: predict "wide afternoon"
+  if c < median c of the earlier days, else "narrow"; right if a is on the same side of the median a of the earlier days.
+  PASS if ≥ 12 predictions and hit ≥ 65 %. Control: base rate of "wide".
+
+N49 — 0DTE volume magnet, 13:00 → 15:50. Zip days whose prints cover 09:30–12:59 with ≥ 100k 0DTE contracts. K* = strike with
+  the largest summed 0DTE print size (calls + puts, every print) 09:30–12:59. If |K* − SPX at 13:00| ≥ 5: trade toward K*
+  (LONG if K* > spot) 13:00 → 15:50; pts = signed move. PASS if n ≥ 8, hit ≥ 60 %, mean > +2 and mean > the always-long
+  13:00 → 15:50 control on the same days. Otherwise FAIL (TOO FEW if n < 8). Days with a thin/replayed morning (4, 7, 11 Dec)
+  are reported but excluded (morning prints incomplete).

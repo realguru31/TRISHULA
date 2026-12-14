@@ -1,0 +1,21 @@
+2026-12-14 steps 66 paradigms {'mixed': 34, 'Anti-GEX': 12, 'GEX': 9, 'BofA': 6, 'Sidial': 5} open 7081.46 strad 51.150000000000006
+  m           kind  dir     px  target   stop  pts15  pts30  pts60 result
+645           BIAS   -1 7102.3  7099.8    NaN   14.5    5.9   40.7       
+700          RANGE    0 7076.6     NaN 7070.0    NaN    NaN    NaN       
+750  OUT OF BOUNDS   -1 7002.8     NaN    NaN  -18.4  -13.1  -29.9       
+785          ASIDE    0 7016.9     NaN    NaN    NaN    NaN    NaN       
+810 DEALER O'CLOCK    1 7032.7     NaN    NaN   12.1    8.0   -6.2       
+815           BIAS    1 7039.8     NaN 7028.2    3.9   -4.1   -9.5       
+
+TRACK (all days)
+                 alerts  days  graded    pts  wins  target  stop  avg30  right
+kind                                                                         
+BIAS                 2     1       2   1.80     1       0     0    0.9    0.5
+DEALER O'CLOCK       1     1       1   8.02     1       0     0    8.0    1.0
+OUT OF BOUNDS        1     1       1 -13.13     0       0     0  -13.1    0.0
+
+S2 paradigm at 10:30 → rest of day
+        day   m paradigm   move   rng  held
+2026-12-14 630 Anti-GEX -127.1 130.4   0.2
+GEX/Anti-GEX direction right 1 / 1 avg pts 127.1
+range by paradigm {'mean': {'Anti-GEX': 130.4}, 'count': {'Anti-GEX': 1}}
