@@ -829,7 +829,7 @@ def _signals(rec, exps, ts_ms):
     npass = int(r["PASS"].sum()) if len(r) else 0
     st.caption(f"**{pos} · {smode}** — {npass} of {len(r)} signals passed the walk-forward test at this sensitivity (pooled test-day edge "
                "> 0, t ≥ 2, ≥ 3 of 4 test blocks positive). 6 signals × 3 positions were tested, so about one pass is "
-               "expected by luck alone — treat a pass as 'worth watching', not proven.")
+               "expected by luck alone — treat a pass as 'worth watching', not proven. S6 always uses its 'fewer' tier (v0.50.1).")
     try:
         res = build_signals(rec, exps, ts_ms, pos or "middle", bool(show_u), smode)
     except Exception as e:                                       # noqa: BLE001
@@ -900,7 +900,7 @@ def build_signals(rec, exps, ts_ms, position="middle", show_unproven=False, mode
     card = SG.score(ev, spot)
     if len(card):
         okd = {r.code: bool(r.PASS) for r in wf[wf["position"] == position].itertuples()}
-        card["verdict"] = ["passed" if okd.get(c) else "no edge" for c in card["code"]]
+        card["verdict"] = [SG.FORWARD.get(c) or ("passed" if okd.get(c) else "no edge") for c in card["code"]]
     res = (SG.figure_wf(ev, spot, wf, position, day, show_unproven), SG.wf_rows(wf, position, ev), card)
     while len(cache) >= 3:
         cache.pop(next(iter(cache)))

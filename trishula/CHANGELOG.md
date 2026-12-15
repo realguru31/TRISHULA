@@ -3,6 +3,13 @@
 Semantic versioning: MAJOR.MINOR.PATCH. The running version is shown in the app's
 status bar, every tab footer, and the Recorder diagnostics panel.
 
+## v0.50.1 — 2026-12-15 · S6 shown at its "fewer" tier (user APPROVE 15 Dec)
+
+- Signals: S6 exhaustion + breadth always uses its "fewer" setting (16-pt move, ≥ 3 unusual strikes) whatever the sensitivity
+  slider says, and is drawn filled, labelled "forward 13/17 days" — the nightly forward check (most consistent S6 tier,
+  never worse than middle / more on pooled edge; edge roughly halved since 3 Dec). The original 22-day walk-forward did not
+  pass this tier; the label names which record it rests on. Other signals unchanged.
+
 ## v0.50.0 — 2026-12-15 · Tetris on AG's scale (user APPROVE 15 Dec)
 
 - AG-REV Tetris scale defaults to "AG · global": ONE scale over the whole window up to now (every block as a share of the

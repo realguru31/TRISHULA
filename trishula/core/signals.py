@@ -295,10 +295,21 @@ def wf_table(mode: str | None = None) -> pd.DataFrame:
     return w
 
 
+# v0.50.1: S6 is shown at its "fewer" tier on every position, drawn filled on the strength of the NIGHTLY FORWARD check
+# (13 of 17 days through 14 Dec) — the original 22-day walk-forward did not pass this tier; the label says which record it is
+FORWARD = {"S6": "forward 13/17 days"}
+
+
 def picks_for(position: str, wf: pd.DataFrame) -> dict:
     """{code: params} — the setting the walk-forward chose (trained on all days before the last test block)."""
     r = wf[wf["position"] == position]
-    return {row.code: row.pick for row in r.itertuples() if row.pick is not None}
+    out = {row.code: row.pick for row in r.itertuples() if row.pick is not None}
+    # v0.50.1 (user APPROVE 15 Dec): S6 always draws its "fewer" tier — the most consistent S6 tier in the nightly
+    # forward check (13 of 17 days, never worse than middle / more on pooled edge)
+    f = wf[(wf["position"] == "fewer") & (wf["code"] == "S6")]
+    if len(f) and f["pick"].iloc[0] is not None:
+        out["S6"] = f["pick"].iloc[0]
+    return out
 
 
 def _blocks(o, S, rth, size_k, share, mode, rng_max=None, mult=None):
@@ -376,6 +387,7 @@ def figure_wf(ev: pd.DataFrame, S: pd.Series, wf: pd.DataFrame, position: str, d
     f.add_scatter(x=S.index, y=S.values, mode="lines", line=dict(color="#e8ecf2", width=1.6), showlegend=False,
                   hovertemplate="SPX %{x|%H:%M} %{y:,.2f}<extra></extra>")
     ok = {r.code: bool(r.PASS) for r in wf[wf["position"] == position].itertuples()}
+    ok.update({c: True for c in FORWARD})
     n_hidden = 0
     if len(ev):
         rng = float(np.nanmax(S.values) - np.nanmin(S.values)) if S.notna().any() else 20.0
@@ -395,7 +407,7 @@ def figure_wf(ev: pd.DataFrame, S: pd.Series, wf: pd.DataFrame, position: str, d
                               marker=dict(symbol=base if proven else base + "-open", size=17 if proven else 12,
                                           color=COL[d], line=dict(width=1.6, color=COL[d])),
                               text=[f"{code} {name} · {'bullish' if d > 0 else 'bearish'} · "
-                                    f"{'passed walk-forward' if proven else 'no out-of-sample edge'}"] * len(gg),
+                                    f"{FORWARD.get(code) or ('passed walk-forward' if proven else 'no out-of-sample edge')}"] * len(gg),
                               hovertemplate="%{text}<br>%{x|%H:%M}<extra></extra>")
     f.update_layout(template="plotly_dark", paper_bgcolor="#0b0f14", plot_bgcolor="#0b0f14", height=h,
                     margin=dict(l=6, r=6, t=30, b=6), hovermode="closest",
@@ -408,9 +420,13 @@ def figure_wf(ev: pd.DataFrame, S: pd.Series, wf: pd.DataFrame, position: str, d
 
 def wf_rows(wf: pd.DataFrame, position: str, ev: pd.DataFrame) -> pd.DataFrame:
     r = wf[wf["position"] == position].copy()
+    for c in FORWARD:                                    # v0.50.1: S6 row = its "fewer" tier
+        f = wf[(wf["position"] == "fewer") & (wf["code"] == c)]
+        if len(f):
+            r = pd.concat([r[r["code"] != c], f]).reset_index(drop=True)
     r["signal"] = [f"{c} {SIG[c][0]}" for c in r["code"]]
     r["today"] = [int((ev["code"] == c).sum()) if len(ev) else 0 for c in r["code"]]
-    r["verdict"] = np.where(r["PASS"], "✅ passed", "no edge")
+    r["verdict"] = [("✅ " + FORWARD[c]) if c in FORWARD else ("✅ passed" if p else "no edge") for c, p in zip(r["code"], r["PASS"])]
     r["setting"] = [str(p) if p is not None else "—" for p in r["pick"]]
     return r[["signal", "verdict", "today", "per_day", "hit", "edge20", "t", "folds_pos", "n_oos", "setting"]].rename(columns={
         "per_day": "marks/day (test)", "hit": "hit % (test)", "edge20": "pts @20 vs random (test)", "t": "t (test)",
