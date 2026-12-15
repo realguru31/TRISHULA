@@ -24,3 +24,16 @@ replay (last 1,000 prints per contract: only 4 contracts capped; inside his wind
    L30 (Oct). → no Tetris change justified on this picture.
 Next: keep scoring any new AG post against these same fields UNCHANGED (out of sample); if his universe includes SPY/ES
 options, the SPY options recorder (off since v0.44.1 for memory) would be needed to test it.
+
+## 15 Dec rebuild (user: "rebuild on your side todays comparison")
+His grid digitized cell by cell (10 min × 5 pts, ±60 pts of price): board = 20:20 → 09:05 ET, 5.16 px per SPX pt (his white
+line vs SPX corr 0.93). 32 fields: IV flat-ATM vs SMILE (quadratic in log-moneyness, fitted every 10 min from the last 30 min
+of trade-implied vols), 0DTE vs 0+1DTE, OI vs OI+traded, unsigned / puts+ / calls+ / dealer-signed; one scale for the night.
+- Best overall Spearman 0.36 (smile · 0+1DTE · OI+traded · unsigned); the smile adds +0.007 over flat IV → per-strike IV
+  is NOT the missing piece.
+- Over time (column means) the fields agree well: 0.50 unsigned, 0.75 puts+ signed. By price within a column: ≤ 0.26.
+  → we time the field like him (expiry approaching, flow building) but do not place it by price like him.
+- 3-D height correction (tall warm blocks drawn higher): shifting each band's screen top down 6–10 pts/band lifts
+  puts+ signed to 0.38 overall / 0.24–0.25 per column (from −0.15). Helps, still far from a match.
+Verdict: the vertical layout is the gap. Remaining explanations, untestable on one picture: his data universe (flow at the
+fade disagrees with ours), his weights/sign rules, 3-D projection beyond a single height shift.
