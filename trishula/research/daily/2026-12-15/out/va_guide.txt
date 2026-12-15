@@ -1,0 +1,21 @@
+2026-12-15 steps 66 first 630 gparadigm {'BofA': 25, 'GEX': 24, 'Anti-GEX': 13, 'Sidial': 4} open 7019.08 strad 53.05
+  m           kind  dir     px  target  stop  pts15  pts30  pts60 result hit10in5
+630       PARADIGM    0 6964.3     NaN   NaN    NaN    NaN    NaN                
+755  OUT OF BOUNDS   -1 6931.8     NaN   NaN   -4.3  -21.4    2.1                
+810 DEALER O'CLOCK    1 6936.5     NaN   NaN  -11.1   -6.9    7.9                
+
+TRACK (replayed days)
+                 alerts  days  graded   pts  wins  target  stop  hit10
+kind                                                                 
+DEALER O'CLOCK       1     1       1  -6.9     0       0     0      0
+OUT OF BOUNDS        1     1       1 -21.4     0       0     0      0
+PARADIGM             1     1       0   0.0     0       0     0      0
+
+PARADIGM trade to its own exit
+ Empty DataFrame
+Columns: []
+Index: []
+
+guide paradigm at 10:30 -> rest of day
+        day   m gparadigm   move   rng  held
+2026-12-15 630    Sidial -70.53 83.49  0.06

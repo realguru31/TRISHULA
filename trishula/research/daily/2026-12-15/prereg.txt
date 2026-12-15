@@ -1,0 +1,20 @@
+Pre-registration, 15 Dec 2026, written 16:53 ET BEFORE n50n52.py was coded or run. Not SPX BB. 15 Dec itself has been seen
+(SPX minute bars: open 7019.1 = gap +34.5 over Yahoo prev close 6984.58, high 7025.1 at 09:30, close 6893.8 = the day's low,
+−90.8) — its value is listed separately as "seen" and kept out of every verdict.
+
+N50 — late-day trend continuation at 15:00. Days = state/lean/*.json reaching 15:55 (money_frame.frame minute bars). x = (SPX
+  close at 15:00 − low 09:30–14:59) / (high − low 09:30–14:59). x ≤ 0.15 → SHORT 15:00 → 15:55 close; x ≥ 0.85 → LONG; else no
+  trade. pts = signed move. PASS if n ≥ 8, hit ≥ 60 %, mean > +3 and mean > the "always long 15:00 → 15:55" control on the
+  same days' signed opposite (i.e. beats the mirror rule's mean by > 3). Note: N38 (15:30, the REVERSAL version) failed
+  0/2 forward — N50 is the opposite reading one half-hour earlier; both are reported, multiple-testing noted.
+
+N51 — opening gap fade. Days = lean days with a Yahoo prev close (money.py PC) and SPX bars from 09:31 to 10:30.
+  gap = SPX open (first 09:30 bar open) − prev close. |gap| ≥ 10 → trade AGAINST the gap from the 09:31 close to the 10:30
+  close (gap up → SHORT). pts = signed move. PASS if n ≥ 10, hit ≥ 60 %, mean > +3. Control: the same 09:31 → 10:30 move
+  taken WITH the gap (mirror), and all days' |move|.
+
+N52 — largest 0DTE put-buy minute → long. Zip days with a full morning (not 4, 7, 11 Dec) and prints 09:30–14:00. Per
+  minute 09:35–13:59: premium of single-leg (spread_leg false) 0DTE PUT prints with aggr = buy (px × size × 100). m* = the
+  minute with the largest premium. LONG at the SPX close of m*+1 → close of m*+31. Edge = pts minus the mean 30-min forward
+  move from every minute 09:36–14:00 of the same day (same-day random baseline). PASS if n ≥ 8, mean edge > +3, edge > 0
+  on ≥ 60 % of days. Also reported: the same for the largest CALL-buy minute → SHORT (mirror), not part of the verdict.
