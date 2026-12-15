@@ -267,11 +267,12 @@ def _dash(rec, exp, legs, cfg, ridge):
                           key="ag_tt_ovl", label_visibility="collapsed",
                           help="weight = prior-close open interest, optionally plus contracts traded since 20:15 ET the evening before "
                                "(overnight session, GTH on) or since the 09:30 regular open")
-    scl = tt[1].segmented_control("scale", ["AG · to now", "frozen"], default="AG · to now", key="ag_tt_scale2",
+    scl = tt[1].segmented_control("scale", ["AG · global", "per strike", "frozen"], default="AG · global", key="ag_tt_scale3",
                                   label_visibility="collapsed",
-                                  help="AG · to now (default, v0.19.2) = each strike scaled to its peak in the window UP TO NOW, as AG's "
-                                       "screenshots are — no future data, but past colours re-rank as the day goes on. "
-                                       "frozen = scaled to its peak so far, a drawn column never changes.")
+                                  help="AG · global (default, v0.50.0) = ONE scale over the whole window up to now, as AG's 14 Dec "
+                                       "screenshot shows (warm blocks only where gamma is biggest overall, typically late as 0DTE "
+                                       "gamma grows). per strike = each strike scaled to its own peak up to now (v0.19.2 default). "
+                                       "frozen = each strike scaled to its peak so far, a drawn column never changes.")
     tt_ex = tt[4].segmented_control("Tetris expiries", ["0DTE", "0+1DTE"], default="0DTE", key="ag_tt_exp",
                                     label_visibility="collapsed",
                                     help="0DTE = the selected expiry (how A/E were matched to AG's 16 Oct chart) · 0+1DTE = "
@@ -282,6 +283,7 @@ def _dash(rec, exp, legs, cfg, ridge):
         try:
             res = R3.tetris_build(rec, exp, day, asof, ks, bars, mt,
                                   {"E · vega": "E"}.get(v4mode, "A"), pal or "AG", ovl, smo, causal=(scl == "frozen"),
+                                  scale="global" if scl in ("AG · global", None) else "strike",
                                   exps=R3.ridge_exps(rec, exp, "0+1DTE") if tt_ex == "0+1DTE" else [exp])
         except Exception as e:                                     # noqa: BLE001
             res = None
@@ -293,7 +295,9 @@ def _dash(rec, exp, legs, cfg, ridge):
             b4.plotly_chart(fig2, width="stretch", key="ag_tt2", config={"displayModeBar": False})
             b4.markdown(legend, unsafe_allow_html=True)
             b4.caption(f"OI coverage {exp}: {rec.status().get('oi_0dte_legs', '?')} contracts · "
-                       + "Height and colour = this strike's weight × greek as a share of its own peak SO FAR (no repaint). "
+                       + ("Height and colour = weight × greek as a share of the largest block in the window up to now (AG scale). "
+                          if scl in ("AG · global", None) else
+                          "Height and colour = this strike's weight × greek as a share of its own peak. ")
                        + "Reverse-engineered from AG's screenshots — a visual match, not his confirmed formula.")
     elif v4mode == "flow surface":
         g, proj = _heat_data(d, ch, spot, now, exp, day, int(cfg["StrikesEachSide"]))

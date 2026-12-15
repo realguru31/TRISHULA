@@ -3,6 +3,14 @@
 Semantic versioning: MAJOR.MINOR.PATCH. The running version is shown in the app's
 status bar, every tab footer, and the Recorder diagnostics panel.
 
+## v0.50.0 — 2026-12-15 · Tetris on AG's scale (user APPROVE 15 Dec)
+
+- AG-REV Tetris scale defaults to "AG · global": ONE scale over the whole window up to now (every block as a share of the
+  largest block anywhere in the window; colour bands from the AG shares over all blocks). The 14 Dec AG screenshot shows a
+  global scale — his tan blocks appear only late as 0DTE gamma grows — where our per-strike scale painted every strike's own
+  peak warm. "per strike" (old default) and "frozen" stay selectable. Matches his timing; his price layout is still not
+  reproduced (research-screens/screens/2026-12-14/results.md).
+
 ## v0.49.0 — 2026-12-09 · Volland + SkewBot signals AS WRITTEN (user APPROVE 9 Dec)
 
 - Volland (exp.) alerts default to "guide (as written)" (core/volland_alerts.alerts_guide): paradigm read from the SHAPE of the

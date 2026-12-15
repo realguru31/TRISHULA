@@ -94,7 +94,7 @@ def window_bounds(day, mt, asof_ms, win):
     return t0, t1
 
 
-def tetris_build(rec, exp, day, asof_ms, ks, bars, mt, model, palette, overlay, smooth, causal=True, exps=None):
+def tetris_build(rec, exp, day, asof_ms, ks, bars, mt, model, palette, overlay, smooth, causal=True, exps=None, scale="strike"):
     """L18: Tetris figures (3-D blocks, top-down, legend), cached on the inputs."""
     from core import tetris as TT
     if not ks or bars is None or bars.empty:
@@ -107,7 +107,7 @@ def tetris_build(rec, exp, day, asof_ms, ks, bars, mt, model, palette, overlay, 
     if len(idx) < 3:
         return None
     ex_set = list(exps) if exps else [exp]                    # v0.19.1 L41: 0DTE or 0+1DTE
-    key = ("tt", S.gth(), tuple(ex_set), str(day), idx[-1], model, palette, overlay, smooth, tuple(ks), len(mt), causal)
+    key = ("tt", S.gth(), tuple(ex_set), str(day), idx[-1], model, palette, overlay, smooth, tuple(ks), len(mt), causal, scale)
     cache = rec.ui_state.setdefault("_tetris", {})
     if key in cache:
         return cache[key]
@@ -139,14 +139,19 @@ def tetris_build(rec, exp, day, asof_ms, ks, bars, mt, model, palette, overlay, 
     M = TT.greek_field(L, Sb, expiry, model, ov, ivp, oip)
     if M.empty:
         return None
-    V = TT.per_strike_peak(M, float(smooth), causal)
-    B = TT.bands(V, palette, None, causal)
+    if scale == "global":                                  # v0.50.0: AG's one scale over the window up to now
+        V = TT.global_peak(M, float(smooth))
+        B = TT.bands(V, palette, None, False)
+    else:
+        V = TT.per_strike_peak(M, float(smooth), causal)
+        B = TT.bands(V, palette, None, causal)
     keep = np.isin(V.index.values.astype(float), np.asarray(ks, float))
     if keep.any():
         V, B = V[keep], B[keep]
     ttl = (f"TETRIS · {' + '.join(ex_set)} · model {'A · OI×γ' if model == 'A' else 'E · OI×vega'} · {overlay} · "
-           f"{idx[0]:%H:%M}–{idx[-1]:%H:%M} ET · " + ("each strike scaled to its peak SO FAR · no repaint" if causal else
-           "AG scale · each strike scaled to its peak in the window up to now (no future data; past re-ranks as the day goes on)"))
+           f"{idx[0]:%H:%M}–{idx[-1]:%H:%M} ET · " + ("AG scale · ONE scale over the window up to now" if scale == "global" else
+           "each strike scaled to its peak SO FAR · no repaint" if causal else
+           "per strike · each strike scaled to its peak in the window up to now (no future data; past re-ranks as the day goes on)"))
     res = (TT.figure(V, B, Sp, palette, ttl), TT.topdown(V, B, Sp, palette), TT.legend_html(palette))
     while len(cache) >= 4:
         cache.pop(next(iter(cache)))

@@ -138,6 +138,20 @@ def per_strike_peak(M: pd.DataFrame, smooth: float = 0.0, causal: bool = True) -
     return M.div(run).fillna(0.0).clip(0, 1)
 
 
+def global_peak(M: pd.DataFrame, smooth: float = 0.0) -> pd.DataFrame:
+    """v0.50.0 (AG 14 Dec screenshot): ONE scale for the whole window up to now — every block as a share of the largest
+    block anywhere in the window. AG's tan blocks appear only late, as 0DTE gamma grows; per-strike scaling paints every
+    strike's own peak warm instead. No future data; past colours re-rank as the window grows (as his screenshots do)."""
+    if M.empty:
+        return M
+    if smooth:
+        M = pd.DataFrame(gaussian_filter1d(M.values, smooth, axis=0), index=M.index, columns=M.columns)
+    mx = float(np.nanmax(np.abs(M.values))) if M.size else 0.0
+    if not mx:
+        return M * 0.0
+    return (M.abs() / mx).fillna(0.0).clip(0, 1)
+
+
 def bands(V: pd.DataFrame, palette: str, shares=None, causal: bool = True) -> np.ndarray:
     if V.empty:
         return np.zeros((0, 0), int)
