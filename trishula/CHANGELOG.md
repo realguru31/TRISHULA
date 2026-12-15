@@ -3,6 +3,23 @@
 Semantic versioning: MAJOR.MINOR.PATCH. The running version is shown in the app's
 status bar, every tab footer, and the Recorder diagnostics panel.
 
+## v0.51.0 — 2026-12-15 · SkewBot "as taught" (the videos) is the default (user APPROVE 15 Dec)
+
+From the GexFuture Trading SkewBot series (Ep 1–6), the podcast with SkewBot's creator and the 30 Nov / 8 / 9 Dec recaps
+(notes: project doc claude/SKEWBOT_VIDEOS.md). SPX only.
+- BELL = a quote-flex peak (either wing) beyond its average + 2σ — an alarm only, no side (dotted vertical line).
+- Side = tilt state (bullish → long, bearish → short; range-bound → none), else transaction flex that was elevated and is
+  fading; SPX call tilt above 0 and above its average → short; put tilt beyond −2σ (vanna rally) → no shorts.
+- Location: SPX within 3 pts of a level in the 10 min before the bell — put wall / call wall (OI × γ at the open, fixed for the
+  day) and prior-day high / low / close (dashed lines). No level → no trade.
+- ENTRY on the turn: the first 1-min close in the trade's direction within 10 min of the bell (user 15 Dec).
+- PROTECT: a later bell while the trade is open (within 60 min). RECROSS: call tilt back inside its ±2σ band (8 Dec).
+- Tilt pane: ±2σ band (std of the same half-hour across the saved sessions) and today's running average. ATM pane: average ± 1σ,
+  "fuel" (above → hold runners) / "scalp" (below) / inside 1σ = no read — not a direction.
+- Numbers that are ours (the videos give none) are printed on screen: 3 pts, 10 min, 10 min, 1σ.
+- "as written (docs)" (v0.49) and "ours (tuned)" stay selectable. Replay on 14 Dec (to 12:00): bells 10:28 / 10:58, long 11:01
+  at the call wall 7100 (+8.6 at 15 min), PROTECT 11:16 (SPX then fell 44).
+
 ## v0.50.1 — 2026-12-15 · S6 shown at its "fewer" tier (user APPROVE 15 Dec)
 
 - Signals: S6 exhaustion + breadth always uses its "fewer" setting (16-pt move, ≥ 3 unusual strikes) whatever the sensitivity

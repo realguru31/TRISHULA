@@ -291,6 +291,7 @@ def base_window(prof: dict, window: int) -> tuple:
             for b, v in (p.get(k) or {}).items():
                 acc.setdefault(b, []).append(v)
         bs[k] = {b: float(np.mean(v)) for b, v in acc.items()}
+        bs[k + "_sd"] = {b: float(np.std(v, ddof=1)) for b, v in acc.items() if len(v) >= 3}    # v0.51.0: ±2σ bands
     return bs, len(use)
 
 
@@ -350,6 +351,195 @@ def atm_state_written(stt: pd.DataFrame) -> pd.Series:
     a = stt.set_index("m")["q_atm"]
     d = a.diff()
     return pd.Series(np.where(d < 0, 1, np.where(d > 0, -1, 0)), index=a.index)
+
+
+# ───────────────────────── v0.51.0 · SkewBot AS TAUGHT (videos, user APPROVE 15 Dec) ─────────────────────────
+# Sources: GexFuture Trading SkewBot series Ep 1–6, podcast with SkewBot's creator (Jass), 30 Nov / 8 / 9 Dec recaps
+# (notes: project doc claude/SKEWBOT_VIDEOS.md). SPX only (user: forget NDX / QQQ levels).
+#   bell      = a quote-flex PEAK (either wing) beyond its average + 2σ — an alarm only, it gives NO side
+#   side      = tilt state (bullish → long, bearish → short); otherwise transaction flex that was elevated and is now FADING
+#               (put → long, call → short); range-bound (both wings expensive) → no futures trade. SPX call tilt above 0
+#               and above its average (abnormal upside pricing, the creator's #1 read; our tilt's zero is not SkewBot's, so it
+#               must also be above its own average) → short side; put tilt beyond −2σ (vanna rally) → no shorts
+#   location  = SPX within LOC_PTS of a level in the LOC_MIN minutes before the bell: put wall, call wall (0DTE+ OI × γ from
+#               the chain), prior-day high / low / close. No level → no trade ("location beats size")
+#   turn      = enter on the first 1-min close in the trade's direction after the bell (user 15 Dec), within TURN_MIN
+#   protect   = a later bell while the trade is open → PROTECT mark (break-even / trail / exit)
+#   recross   = call tilt back inside its ±2σ band from outside (8 Dec: from below → long; from above → short)
+#   fuel      = ATM vol vs its average: above → hold runners, below → scalp, within 1σ → ignore (display only, not direction)
+# Choices of ours where the videos give no number (stated on screen): LOC_PTS, LOC_MIN, TURN_MIN, the 1σ "near" band.
+LOC_PTS, LOC_MIN, TURN_MIN, HOLD = 3.0, 10, 10, 60
+
+
+def _sd(bs: dict, key: str, b: int) -> float:
+    return _bv(bs, key + "_sd", b)
+
+
+def band_pos(v: float, avg: float, sd: float) -> int:
+    """+2 above avg+2σ · +1 above avg · −1 below avg · −2 below avg−2σ · 0 unknown."""
+    if not (v == v and avg == avg):
+        return 0
+    if sd == sd and sd > 0:
+        if v > avg + 2 * sd:
+            return 2
+        if v < avg - 2 * sd:
+            return -2
+    return 1 if v > avg else -1 if v < avg else 0
+
+
+def levels(rec, day: str, now_m: int) -> dict:
+    """SPX levels for `day`: prior-day high / low / close (recorded SPX minutes) + put / call wall (OI × γ from the first
+    chain snapshots after 09:30, every recorded expiry — set at the open and fixed for the day, as levels are marked
+    premarket in the videos). {name: price}."""
+    out = {}
+    try:
+        from . import lean as LN
+        c = LN.spx_minutes(rec)
+        if len(c):
+            t = pd.to_datetime(c["m"], unit="ms", utc=True).dt.tz_convert("America/New_York")
+            d = t.dt.strftime("%Y-%m-%d").values
+            mm = (t.dt.hour * 60 + t.dt.minute).values
+            prev = sorted({x for x in d if x < day})
+            if prev:
+                k = (d == prev[-1]) & (mm >= 570) & (mm <= 960)
+                if k.any():
+                    out.update(PDH=float(c.loc[k, "h"].max()), PDL=float(c.loc[k, "l"].min()),
+                               PDC=float(c.loc[k, "c"].iloc[-1]))
+    except Exception:                                    # noqa: BLE001
+        pass
+    try:
+        h = rec.chain_df()
+        if len(h) and {"oi", "gamma", "strike", "cp", "spot", "ts_ms"} <= set(h.columns):
+            t0 = t0_ms(day)
+            h = h[(h["ts_ms"] >= t0) & (h["ts_ms"] <= t0 + 10 * 60_000) & (now_m >= 570)]   # set at the open, fixed for the day
+            if len(h):
+                h = h[h["ts_ms"] <= h["ts_ms"].min() + 120_000]
+                S = float(h["spot"].median())
+                g = h.assign(x=h["oi"].fillna(0) * h["gamma"].fillna(0)).groupby(["strike", "cp"])["x"].sum().unstack(fill_value=0)
+                cs, ps = g.get(1), g.get(-1)
+                if cs is not None and (cs[cs.index > S] > 0).any():
+                    out["call wall"] = float(cs[cs.index > S].idxmax())
+                if ps is not None and (ps[ps.index < S] > 0).any():
+                    out["put wall"] = float(ps[ps.index < S].idxmax())
+    except Exception:                                    # noqa: BLE001
+        pass
+    return out
+
+
+def _near(spx_hl: pd.DataFrame, m: int, lv: dict):
+    """The level SPX traded within LOC_PTS of during the LOC_MIN minutes up to m (closest), or None."""
+    if not lv:
+        return None
+    w = spx_hl[(spx_hl.index > m - LOC_MIN) & (spx_hl.index <= m)]
+    if not len(w):
+        return None
+    hi, lo = float(w["h"].max()), float(w["l"].min())
+    best = None
+    for nm, px in lv.items():
+        d = 0.0 if lo <= px <= hi else min(abs(px - hi), abs(px - lo))
+        if d <= LOC_PTS and (best is None or d < best[2]):
+            best = (nm, px, d)
+    return best
+
+
+def side_taught(r: dict, prev: dict | None, bs: dict) -> tuple:
+    """(dir, why) for a bell at state row r (prev = the step before): tilt first, then fading transaction flex."""
+    b = r["b"]
+    ct, pt = r.get("ct", np.nan), r.get("pt", np.nan)
+    ca, pa = _bv(bs, "ct", b), _bv(bs, "pt", b)
+    psd = _sd(bs, "pt", b)
+    no_short = pt == pt and pa == pa and psd == psd and pt < pa - 2 * psd      # put tilt beyond −2σ: vanna rally
+    if ct == ct and ca == ca and ct > 0 and ct > ca and not no_short:   # our tilt's zero ≠ SkewBot's: also above its average
+        return -1, "SPX call tilt above 0 and above its average (abnormal upside pricing)"
+    ts = tilt_state_written(r, bs)
+    if ts == "bullish":
+        return 1, "tilt bullish (calls cheap, puts expensive)"
+    if ts == "bearish" and not no_short:
+        return -1, "tilt bearish (calls expensive, puts cheap)"
+    if ts == "range-bound":
+        return 0, ""
+    if prev is not None:
+        for col, d, nm in (("tp_flex", 1, "put"), ("tc_flex", -1, "call")):
+            avg, v, v0 = _bv(bs, col, b), r.get(col, np.nan), prev.get(col, np.nan)
+            if avg == avg and v == v and v0 == v0 and v0 > avg and v < v0 and not (d < 0 and no_short):
+                return d, f"transaction {nm} flex was elevated and is fading (demand done)"
+    return 0, ""
+
+
+def alerts_taught(stt: pd.DataFrame, qrows: pd.DataFrame, spx_hl: pd.DataFrame, bs: dict, lv: dict) -> pd.DataFrame:
+    """BELL / ENTRY / PROTECT / RECROSS marks, each decided with data up to its own minute (never repaints).
+    qrows: every chain snapshot's quote row (quote_rows, one per minute) — bells are read at that resolution.
+    spx_hl: today's SPX 1-min bars indexed by minute-of-day with columns c, h, l."""
+    cols = ["m", "rule", "dir", "px", "why"]
+    if stt is None or not len(stt) or qrows is None or not len(qrows) or not len(spx_hl):
+        return pd.DataFrame(columns=cols)
+    cl = spx_hl["c"]
+    q = qrows[(qrows["qm"] >= START - 5)].drop_duplicates("qm").sort_values("qm").reset_index(drop=True)
+    recs = stt.to_dict("records")
+    by_m = {int(r["m"]): i for i, r in enumerate(recs)}
+    out, seen, pos = [], set(), None                  # pos = (dir, entry minute)
+    last_m = int(cl.index.max())
+    for i in range(2, len(q)):                         # peak at i-1 is known at snapshot i
+        a, pk, c = q.iloc[i - 2], q.iloc[i - 1], q.iloc[i]
+        mk = int(c["qm"])
+        hit = []
+        for col, nm in (("qc_flex", "call"), ("qp_flex", "put")):
+            bk = (int(pk["qm"]) - 570) // 30
+            avg, sd = _bv(bs, col, bk), _sd(bs, col, bk)
+            v = pk[col]
+            if v == v and a[col] == a[col] and c[col] == c[col] and v > a[col] and v > c[col] and avg == avg and sd == sd \
+                    and v > avg + 2 * sd:
+                hit.append(nm)
+        if not hit or int(pk["qm"]) in seen or mk > last_m or mk < START:
+            continue
+        seen.add(int(pk["qm"]))
+        px = float(cl[cl.index <= mk].iloc[-1]) if (cl.index <= mk).any() else np.nan
+        if pos is not None and mk - pos[1] <= HOLD:
+            out.append((mk, "PROTECT", pos[0], px, f"bell ({'/'.join(hit)} quote flex) while the {'long' if pos[0] > 0 else 'short'} "
+                        "is open → protect: break-even / trail / exit"))
+            continue
+        out.append((mk, "BELL", 0, px, f"{'/'.join(hit)} quote flex peaked beyond its average + 2σ → dealer repriced, alarm only"))
+        j = max([m for m in by_m if m <= mk], default=None)
+        if j is None:
+            continue
+        r = recs[by_m[j]]
+        prev = recs[by_m[j] - 1] if by_m[j] > 0 else None
+        d, why = side_taught(r, prev, bs)
+        if not d:
+            continue
+        loc = _near(spx_hl, mk, lv)
+        if loc is None:
+            continue
+        for t in range(mk + 1, mk + TURN_MIN + 1):     # the turn: first 1-min close in the trade's direction
+            if t in cl.index and (t - 1) in cl.index and (cl[t] - cl[t - 1]) * d > 0:
+                out.append((t, "ENTRY", d, float(cl[t]), f"{why} · bell at {mk // 60}:{mk % 60:02d} · at {loc[0]} {loc[1]:,.0f} · "
+                            f"entered on the turn ({'up' if d > 0 else 'down'} close)"))
+                pos = (d, t)
+                break
+    # recross: call tilt back inside its ±2σ band (8 Dec)
+    prevp = None
+    for r in recs:
+        ct, ca, sd = r.get("ct", np.nan), _bv(bs, "ct", r["b"]), _sd(bs, "ct", r["b"])
+        p_ = band_pos(ct, ca, sd) if ct is not None else 0
+        m = int(r["m"])
+        if prevp in (2, -2) and p_ in (1, -1) and m in cl.index:
+            d = 1 if prevp == -2 else -1
+            out.append((m, "RECROSS", d, float(cl[m]), f"call tilt back inside its 2σ band from {'below (calls were very cheap)' if d > 0 else 'above (calls were very expensive)'}"))
+        if p_:
+            prevp = p_
+    return pd.DataFrame(out, columns=cols).sort_values("m").reset_index(drop=True)
+
+
+def fuel_state(r: dict, bs: dict) -> str:
+    """ATM vol vs its average: 'fuel' (above, hold runners) · 'scalp' (below) · 'near' (within 1σ, ignore) · ''."""
+    v, avg, sd = r.get("q_atm", np.nan), _bv(bs, "q_atm", r["b"]), _sd(bs, "q_atm", r["b"])
+    if not (v == v and avg == avg):
+        return ""
+    if sd == sd and abs(v - avg) <= sd:
+        return "near"
+    return "fuel" if v > avg else "scalp"
+
+
 
 
 def save_day(rec, day: str, stt: pd.DataFrame | None = None) -> bool:

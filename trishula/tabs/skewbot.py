@@ -99,7 +99,13 @@ def _spx(rec, day):
     return s["c"] if len(s) else pd.Series(dtype=float)
 
 
-RULES = ["as written", "ours (tuned)"]                  # v0.49.0
+RULES = ["as taught (videos)", "as written (docs)", "ours (tuned)"]     # v0.51.0 (v0.49.0: docs / tuned)
+LEVEL_COL = {"PDH": "#9aa4b2", "PDL": "#9aa4b2", "PDC": "#6b7280", "call wall": "#2f8bff", "put wall": "#e040fb"}
+
+
+def _spx_hl(rec, day):
+    from tabs.volland import _spx as VS
+    return VS(rec, day)
 TRACK_WRITTEN = os.path.join(SB.DATA, "skewbot_written_track.json")
 
 
@@ -116,7 +122,7 @@ def _track(path: str | None = None) -> pd.DataFrame:
 
 
 def render(rec, ctl, ts_ms=None):
-    st.caption("EXPERIMENTAL · after SkewBot's docs and playbook: TILT (wing steepness) and FLEX (wing curvature) from quotes "
+    st.caption("EXPERIMENTAL · after SkewBot's docs, playbook and the GexFuture Trading SkewBot videos (v0.51.0 'as taught'): TILT (wing steepness) and FLEX (wing curvature) from quotes "
                "and from the vols implied by actual trades, against their own average for the same half-hour on the saved "
                "days; ATM vol dumping / rising. Our chain and tape, not SkewBot's numbers. Alerts are decided at their own "
                "5-minute step with only the data known then (never repaint). Read the track record before acting.")
@@ -131,18 +137,21 @@ def render(rec, ctl, ts_ms=None):
     if upto < SB.START:
         st.info("SkewBot signals start at 10:00 ET (the first 30 min set the trade-implied wings)")
         return
-    rules = st.segmented_control("rules", RULES, default=RULES[0], key="sb_rules",
-                                 help="as written = only the SkewBot playbook / glossary rules: tilt states vs the same "
-                                      "half-hour average over 15 / 30 / 45 sessions, entries on quote-flex peaks while "
-                                      "transaction flex is elevated, ATM vol dumping / rising as a state. ours = the earlier "
-                                      "version with our own thresholds (90th pct spike, ±10–15 % ATM moves).") or RULES[0]
-    written = rules == RULES[0]
+    rules = st.segmented_control("rules", RULES, default=RULES[0], key="sb_rules2",
+                                 help="as taught (default, v0.51.0) = the GexFuture Trading SkewBot series + the podcast with "
+                                      "SkewBot's creator: a BELL (quote-flex peak beyond its average + 2σ) is only an alarm; the "
+                                      "side comes from tilt (or fading transaction flex); trade only AT a level (put / call wall, "
+                                      "prior-day high / low / close); enter on the first 1-min close in the trade's direction "
+                                      "after the bell; a later bell while in the trade = PROTECT. as written = the docs-only "
+                                      "v0.49 rules. ours = the earlier tuned version.") or RULES[0]
+    taught, written = rules == RULES[0], rules in RULES[:2]
     c = _update(rec, day, exp, ts_ms)
     spx = _spx(rec, day)
     stt = SB.states(c["tx"], c["q"], upto)
     if not len(stt) or not len(spx):
         st.info("waiting for prints / chain snapshots / SPX minutes")
         return
+    lv = {}
     if written:
         prof = SB.days(day)
         win = st.segmented_control("average over", [f"{w} sessions" for w in SB.WINDOWS], default="15 sessions",
@@ -153,7 +162,15 @@ def render(rec, ctl, ts_ms=None):
         if not ready:
             st.warning(f"PROVISIONAL — SkewBot compares against the same half-hour over the last {w} sessions; only {n} "
                        f"recorded so far, so the averages use those {n}. Marks are hollow until {w} exist.")
-        al = SB.grade(SB.alerts_written(stt, spx, bs), spx)
+        if taught:
+            lv = SB.levels(rec, day, upto)
+            q_ = c["q"][c["q"]["qm"] <= upto] if len(c["q"]) else c["q"]
+            al = SB.grade(SB.alerts_taught(stt, q_, _spx_hl(rec, day), bs, lv), spx)
+            if len(al):
+                for h in (15, 30, 60):
+                    al.loc[(al["dir"] == 0) | (al["rule"] == "PROTECT"), f"pts{h}"] = np.nan
+        else:
+            al = SB.grade(SB.alerts_written(stt, spx, bs), spx)
     else:
         bs, ready = SB.base(), True
         al = SB.grade(SB.alerts(stt, spx, bs), spx)
@@ -163,28 +180,72 @@ def render(rec, ctl, ts_ms=None):
         ts_ = tstate[-1]
         (st.success if ts_ == "bullish" else st.error if ts_ == "bearish" else st.info)(
             f"**tilt: {ts_}** — {SB.TILT_HOW[ts_]}" + ("" if ready else "  (provisional average)"))
-    if len(al):
+    if taught:
+        fl = SB.fuel_state(stt.dropna(subset=["q_atm"]).iloc[-1].to_dict(), bs) if stt["q_atm"].notna().any() else ""
+        st.caption(f"**fuel (ATM vol vs its average): {fl or '—'}** — "
+                   + {"fuel": "above average → bigger moves, hold a runner", "scalp": "below average → smaller moves, scalp, no runners",
+                      "near": "within 1σ of its average → no read (ignore)", "": "no ATM vol yet"}[fl]
+                   + " · levels: " + (" · ".join(f"{k} {v:,.0f}" for k, v in lv.items()) or "none yet")
+                   + f" · our choices (no number in the videos): level = SPX within {SB.LOC_PTS:.0f} pts of it in the "
+                     f"{SB.LOC_MIN} min before the bell · turn within {SB.TURN_MIN} min · 'near' = within 1σ")
+    if taught and len(al) and (al["dir"] != 0).any():
+        r = al[al["dir"] != 0].iloc[-1]
+        if r.rule == "PROTECT":
+            st.warning(f"**🟡 PROTECT the {'long' if r.dir > 0 else 'short'}** at {int(r.m) // 60}:{int(r.m) % 60:02d} · "
+                       f"SPX {r.px:,.1f}  \n{r.why}")
+        else:
+            (st.success if r.dir > 0 else st.error)(f"**{ICON[int(r.dir)]} · {r.rule}** at {int(r.m) // 60}:{int(r.m) % 60:02d}"
+                                                    f" · SPX {r.px:,.1f}" + ("" if ready else " · PROVISIONAL") + f"  \n{r.why}")
+    elif taught:
+        st.caption("no SkewBot entry yet today" + (f" · last bell {int(al.iloc[-1].m) // 60}:{int(al.iloc[-1].m) % 60:02d}"
+                                                   if len(al) else ""))
+    elif len(al):
         r = al.iloc[-1]
         (st.success if r.dir > 0 else st.error)(f"**{ICON[int(r.dir)]} · {r.rule}** at {int(r.m) // 60}:{int(r.m) % 60:02d}"
                                                 f" · SPX {r.px:,.1f}" + ("" if ready else " · PROVISIONAL") + f"  \n{r.why}")
     else:
         st.caption("no SkewBot entry yet today")
     # ── chart: SPX + entries · tilt vs average · flex trades vs quotes · ATM IV ─────────────────────────────
-    t1 = ("SPX · ▲ long / ▼ short ENTRY = quote-flex peak while transaction flex is elevated" if written else
+    t1 = ("SPX · ┆ BELL (alarm) · ▲▼ ENTRY on the turn at a level · ✕ PROTECT · ◆ RECROSS · dashed = levels" if taught else
+          "SPX · ▲ long / ▼ short ENTRY = quote-flex peak while transaction flex is elevated" if written else
           "SPX · ▲ buy ▼ sell (flex = trade-flex state · ENTRY = quote-flex spike · vol = ATM vol)")
-    t2 = ("tilt vs its same-half-hour average (dotted) · green bullish · red bearish · blue range-bound · amber whippy"
+    t2 = ("tilt vs average (dotted) ± 2σ (band) · today's running average (thin) · green bullish · red bearish · blue range-bound · amber whippy"
+          if taught else "tilt vs its same-half-hour average (dotted) · green bullish · red bearish · blue range-bound · amber whippy"
           if written else "tilt vs its average (dotted) · green = both under → longs · red = both over → shorts")
     t3 = ("flex · transactions (solid) vs quotes (dotted) · put magenta, call blue · shaded = transaction flex elevated"
           if written else "flex · trades (solid) vs quotes (dotted) · put magenta, call blue · grey = put spike line")
-    t4 = ("ATM IV · green = dumping (reversion bid) · orange = rising (momentum)" if written else "ATM IV (quotes)")
+    t4 = ("ATM IV vs its average (dotted) ± 1σ · fuel = above (hold runners) · scalp = below · inside 1σ = no read" if taught else
+          "ATM IV · green = dumping (reversion bid) · orange = rising (momentum)" if written else "ATM IV (quotes)")
     f = make_subplots(rows=4, cols=1, shared_xaxes=True, vertical_spacing=0.04, row_heights=[.34, .22, .22, .22],
                       subplot_titles=(t1, t2, t3, t4))
     s0 = spx[spx.index >= 570]
     f.add_scatter(x=s0.index, y=s0.values, line=dict(color="#e6edf3", width=1.3), row=1, col=1,
                   hovertemplate="SPX %{y:,.1f}<extra></extra>")
-    lab = {"F1": "flex", "F2 ENTRY": "ENTRY", "A1 vol dump": "vol↓", "A2 vol rising": "vol↑", "ENTRY": "ENTRY"}
+    lab = {"F1": "flex", "F2 ENTRY": "ENTRY", "A1 vol dump": "vol↓", "A2 vol rising": "vol↑", "ENTRY": "ENTRY", "RECROSS": "recross"}
+    if taught:
+        for nm, px in lv.items():
+            f.add_hline(y=px, line=dict(color=LEVEL_COL.get(nm, "#888"), width=1, dash="dash"), row=1, col=1,
+                        annotation_text=f"{nm} {px:,.0f}", annotation_position="right",
+                        annotation_font=dict(size=9, color=LEVEL_COL.get(nm, "#888")))
+        if len(al):
+            for m_ in al.loc[al["rule"] == "BELL", "m"]:
+                f.add_vline(x=m_, line=dict(color="rgba(255,255,255,.35)", width=1, dash="dot"), row=1, col=1)
+            pr = al[al["rule"] == "PROTECT"]
+            if len(pr):
+                f.add_scatter(x=pr["m"], y=pr["px"], mode="markers+text", marker=dict(symbol="x", size=11, color="#f5c542"),
+                              text=["protect"] * len(pr), textposition="top center", textfont=dict(size=9, color="#f5c542"),
+                              customdata=pr["why"], hovertemplate="%{customdata}<extra></extra>", row=1, col=1)
+            rc = al[al["rule"] == "RECROSS"]
+            for d, col in ((1, "#2ecc71"), (-1, "#ff5c5c")):
+                x_ = rc[rc["dir"] == d]
+                if len(x_):
+                    f.add_scatter(x=x_["m"], y=x_["px"] - 4 * d, mode="markers+text",
+                                  marker=dict(symbol="diamond" + ("" if ready else "-open"), size=10, color=col),
+                                  text=["recross"] * len(x_), textposition="bottom center" if d > 0 else "top center",
+                                  textfont=dict(size=9, color=col), customdata=x_["why"],
+                                  hovertemplate="%{customdata}<extra></extra>", row=1, col=1)
     for d, col, sym in ((1, "#2ecc71", "triangle-up"), (-1, "#ff5c5c", "triangle-down")):
-        a = al[al["dir"] == d] if len(al) else al
+        a = al[(al["dir"] == d) & (~al["rule"].isin(["PROTECT", "RECROSS"]) if taught else True)] if len(al) else al
         if len(a):
             f.add_scatter(x=a["m"], y=a["px"] - 4 * d, mode="markers+text",
                           marker=dict(symbol=sym + ("" if ready else "-open"), size=12, color=col),
@@ -196,8 +257,16 @@ def render(rec, ctl, ts_ms=None):
         if col in stt:
             f.add_scatter(x=stt["m"], y=stt[col], line=dict(color=c_, width=1.6), row=2, col=1,
                           hovertemplate=col + " %{y:.3f}<extra></extra>")
-            f.add_scatter(x=stt["m"], y=b_.map(bs.get(col, {})), line=dict(color=c_, width=1, dash="dot"), row=2, col=1,
+            avg_ = b_.map(bs.get(col, {}))
+            f.add_scatter(x=stt["m"], y=avg_, line=dict(color=c_, width=1, dash="dot"), row=2, col=1,
                           hoverinfo="skip")
+            if taught:
+                sd_ = b_.map(bs.get(col + "_sd", {}))
+                f.add_scatter(x=stt["m"], y=avg_ + 2 * sd_, line=dict(width=0), row=2, col=1, hoverinfo="skip")
+                f.add_scatter(x=stt["m"], y=avg_ - 2 * sd_, line=dict(width=0), fill="tonexty",
+                              fillcolor=f"rgba({'47,139,255' if col == 'ct' else '224,64,251'},.07)", row=2, col=1, hoverinfo="skip")
+                f.add_scatter(x=stt["m"], y=stt[col].expanding().mean(), line=dict(color=c_, width=.8), opacity=.5,
+                              row=2, col=1, hoverinfo="skip")
     shade = {"bullish": "46,204,113", "bearish": "255,92,92", "range-bound": "47,139,255", "whippy": "255,183,77"}
     alpha = ".18" if ready else ".08"
     for k, r in enumerate(recs):
@@ -228,7 +297,18 @@ def render(rec, ctl, ts_ms=None):
         x = stt[["m", "q_atm"]].dropna()
         f.add_scatter(x=x["m"], y=100 * x["q_atm"], line=dict(color="#f5c542", width=1.8), row=4, col=1,
                       hovertemplate="ATM IV %{y:.1f}%<extra></extra>")
-        if written:
+        if taught:
+            avg_ = b_.map(bs.get("q_atm", {})); sd_ = b_.map(bs.get("q_atm_sd", {}))
+            f.add_scatter(x=stt["m"], y=100 * avg_, line=dict(color="#f5c542", width=1, dash="dot"), row=4, col=1, hoverinfo="skip")
+            f.add_scatter(x=stt["m"], y=100 * (avg_ + sd_), line=dict(width=0), row=4, col=1, hoverinfo="skip")
+            f.add_scatter(x=stt["m"], y=100 * (avg_ - sd_), line=dict(width=0), fill="tonexty",
+                          fillcolor="rgba(245,197,66,.07)", row=4, col=1, hoverinfo="skip")
+            for r in recs:
+                fs_ = SB.fuel_state(r, bs)
+                if fs_ in ("fuel", "scalp"):
+                    f.add_vrect(x0=r["m"] - 2.5, x1=r["m"] + 2.5, line_width=0, row=4, col=1,
+                                fillcolor="rgba(46,204,113,.12)" if fs_ == "fuel" else "rgba(150,150,150,.10)")
+        elif written:
             for m_, v in SB.atm_state_written(stt.dropna(subset=["q_atm"])).items():
                 if v:
                     f.add_vrect(x0=m_ - 2.5, x1=m_ + 2.5, line_width=0, row=4, col=1,
@@ -244,9 +324,12 @@ def render(rec, ctl, ts_ms=None):
     st.plotly_chart(f, width="stretch", key="sb_chart")
     if len(al):
         show = al.assign(time=al["m"].map(lambda v: f"{int(v) // 60}:{int(v) % 60:02d}"),
-                         signal=al["dir"].map(lambda d: ICON[int(d)]))
+                         signal=[("🟡 PROTECT" if ru == "PROTECT" else ICON.get(int(d), "🔔 BELL")) for d, ru in zip(al["dir"], al["rule"])])
         st.dataframe(show[["time", "signal", "rule", "px", "pts15", "pts30", "pts60", "why"]].iloc[::-1].round(1)
-                     .astype(object).where(lambda x: x.notna(), ""), hide_index=True, width="stretch", height=220)
+                     .astype(object).where(lambda x: x.notna(), "").astype(str), hide_index=True, width="stretch", height=220)
+    if taught:
+        st.caption("Track record for 'as taught': not replayed yet — the nightly research run adds it from the saved days.")
+        return
     tr = _track(TRACK_WRITTEN if written else None)
     if len(tr):
         st.caption("Track record, replayed on the saved days with the rules fixed before scoring (SPX points 30 min after "
