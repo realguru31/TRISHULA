@@ -3,6 +3,16 @@
 Semantic versioning: MAJOR.MINOR.PATCH. The running version is shown in the app's
 status bar, every tab footer, and the Recorder diagnostics panel.
 
+## v0.52.0 — 2026-12-16 · no token-refresh re-seeds in market hours (user APPROVE 16 Dec)
+
+- The recorder used to end its session every 6 h for fresh tokens; each new session replays the tape and re-downloads candles
+  (+660 MB on 14 Dec 13:18 and 15 Dec 15:39, never given back → container 88 % of the cap). The token refresh now runs only at
+  08:45 and 16:20 ET, and only when the session is at least 2 h old (longest gap 16.4 h, well under the 24 h token life).
+- After each seed finishes: gc + malloc_trim to hand the replay's transient buffers back.
+- status.json "reconnects": why each session ended (token refresh / expiry roll / error text), its length and the container MB
+  at that moment — the last 20. Investigation: project doc RECORDER_RESEED.md.
+- Not changed: an error reconnect still re-seeds in full (same-day partial replay is a separate item).
+
 ## v0.51.0 — 2026-12-15 · SkewBot "as taught" (the videos) is the default (user APPROVE 15 Dec)
 
 From the GexFuture Trading SkewBot series (Ep 1–6), the podcast with SkewBot's creator and the 30 Nov / 8 / 9 Dec recaps

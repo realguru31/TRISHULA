@@ -54,7 +54,12 @@ SWEEP_EACH, SWEEP_SEC = 14, 300   # v0.18.0 L20h: 1-min candle sweep, 0DTE+1DTE,
 BACKFILL_EACH = 45         # L16d: 1-min option-candle backfill, strikes each side of spot (0DTE, C+P → ≤ 182 contracts)
 REPLAY_QUIET_SEC = 6      # replay considered complete after this long without replayed prints
 COMPACT_EVERY = 5000      # prints buffered as dicts, compacted into DataFrame chunks
-RECONNECT_HOURS = 6      # fresh session + DXLink quote token well before the 24 h expiry
+RECONNECT_HOURS = 6      # (pre-v0.52.0) kept for reference; the refresh now runs at fixed quiet times below
+# v0.52.0: a reconnect replays the tape + candles again (+660 MB on 14 / 15 Dec at 13:18 / 15:39, never given back) → the
+# token refresh runs only at these ET times, outside RTH, and only when the session is at least REFRESH_MIN_AGE_H old.
+# Two slots a day keep the DXLink quote token well under its 24 h expiry (longest gap 16:20 → 08:45 = 16.4 h).
+REFRESH_AT = ((8, 45), (16, 20))
+REFRESH_MIN_AGE_H = 2
 
 
 def _f(x) -> float:
@@ -258,9 +263,12 @@ class Recorder:
         backoff = 1
         while not self._stop:
             t0 = time.time()
+            self._end_reason = None
             try:
                 await self._run_session()
+                self._log_reconnect(self._end_reason or "session ended")
             except Exception as e:                          # noqa: BLE001
+                self._log_reconnect(f"error: {type(e).__name__}: {e}"[:160])
                 if "expired" in repr(e).lower() or "expired" in str(getattr(e, "exceptions", "")).lower():
                     self.recovered += 1
                     backoff = 1
@@ -280,6 +288,15 @@ class Recorder:
             await asyncio.sleep(backoff)
             backoff = min(60, backoff * 2)
 
+    def _log_reconnect(self, reason: str):
+        """v0.52.0: why each session ended (status.json → reconnects), so a token refresh, a roll and an error reconnect
+        can be told apart afterwards. Last 20 kept."""
+        r = getattr(self, "reconnects", [])
+        r.append({"t": now_et().isoformat(timespec="seconds"), "reason": reason,
+                  "session_min": round((time.time() - (getattr(self, "_session_t0", 0) or time.time())) / 60, 1),
+                  "container_mb": _rnd(getattr(self, "cg_mb", None))})
+        self.reconnects = r[-20:]
+
     # ── one session = one expiry pair, until roll or error ───────────
     async def _run_session(self):
         from tastytrade import DXLinkStreamer, Session
@@ -287,6 +304,7 @@ class Recorder:
         from tastytrade.instruments import get_option_chain
 
         self.state = "authenticating"
+        self._session_t0 = time.time()
         sess = Session(self.cs, self.rt)
         self.state = "loading chain"
         chain_all = await get_option_chain(sess, "SPX")
@@ -611,6 +629,11 @@ class Recorder:
         while time.time() - self.seed["replay_last"] < REPLAY_QUIET_SEC:
             await asyncio.sleep(1)
         self.seed.update(state="done", done_at=now_et().isoformat(timespec="seconds"))
+        try:                                                 # v0.52.0: hand the replay's transient buffers back to the OS
+            from . import mem as M
+            await asyncio.to_thread(M.trim, 0)
+        except Exception as e:                               # noqa: BLE001
+            self._err(e, "seed-trim")
         await asyncio.Event().wait()                         # keep the task alive (session ends on others)
 
     async def _backfill_1m(self, s):
@@ -945,16 +968,26 @@ class Recorder:
         return pd.DataFrame(rows).sort_values("ts_ms") if rows else pd.DataFrame()
 
     async def _token_watch(self):
-        """End the session cleanly every RECONNECT_HOURS so the outer loop opens a
-        new one with a fresh access token and DXLink quote token (expires 24 h)."""
-        await asyncio.sleep(RECONNECT_HOURS * 3600)
-        self.state = "refreshing tokens"
-        self.token_refreshes += 1
+        """v0.52.0: end the session for a fresh access token + DXLink quote token (expires 24 h) only at a REFRESH_AT
+        time (outside RTH) and only once the session is REFRESH_MIN_AGE_H old — never every 6 h from whenever it
+        started (that put full re-seeds at 13:18 / 15:39 on busy afternoons)."""
+        t0 = time.time()
+        while True:
+            await asyncio.sleep(30)
+            n = now_et()
+            if time.time() - t0 < REFRESH_MIN_AGE_H * 3600:
+                continue
+            if any(n.hour == h and m <= n.minute < m + 5 for h, m in REFRESH_AT):
+                self.state = "refreshing tokens"
+                self.token_refreshes += 1
+                self._end_reason = "token refresh"
+                return
 
     async def _roll_watch(self, e0: date):
         while True:
             n = now_et()
             if n.date() > e0 or (n.date() == e0 and n.time() >= ROLL_TIME):
+                self._end_reason = "expiry roll"
                 return
             await asyncio.sleep(30)
 
@@ -1357,7 +1390,8 @@ class Recorder:
                 "mem_thins": getattr(self, "mem_events", 0),
                 "container_mb": _rnd(getattr(self, "cg_mb", None)), "container_cap_mb": _rnd(getattr(self, "cg_cap", None)),
                 "container_peak_mb": round(getattr(self, "cg_peak", 0.0)),
-                "mem_log": getattr(self, "mem_hist", [])}
+                "mem_log": getattr(self, "mem_hist", []),
+                "reconnects": getattr(self, "reconnects", [])}
 
     def prints_df(self, exp: str | None = None) -> pd.DataFrame:
         """Prints (all or one expiry). One cached slice per expiry per print count, shared by
