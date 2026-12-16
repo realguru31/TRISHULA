@@ -13,7 +13,13 @@ from __future__ import annotations
 import datetime as dt
 
 _END: dict[str, dt.datetime] = {}            # label → naive ET datetime of expiry
-HALF_DAYS = {dt.date(2026, 11, 27), dt.date(2026, 12, 24)}     # fallback only; the chain's stops_trading_at wins
+HALF_DAYS = {dt.date(2026, 11, 27), dt.date(2026, 12, 24),     # fallback only; the chain's stops_trading_at wins
+             dt.date(2027, 11, 26)}                             # NYSE 2027 calendar: only the day after Thanksgiving
+# v0.52.0 (SPX BB clock): full closures, fallback only — normally a day with no listed PM expiry is a closed day
+HOLIDAYS = {dt.date(2026, 12, 25),
+            dt.date(2027, 1, 1), dt.date(2027, 1, 18), dt.date(2027, 2, 15), dt.date(2027, 3, 26), dt.date(2027, 5, 31),
+            dt.date(2027, 6, 18), dt.date(2027, 7, 5), dt.date(2027, 9, 6), dt.date(2027, 11, 25), dt.date(2027, 12, 24)}
+OPEN = dt.time(9, 30)
 AM_END = dt.time(9, 30)
 
 
@@ -77,3 +83,52 @@ def root_of(sym: str) -> str:
         if s.startswith(r):
             return r
     return ""
+
+
+def _trading_days() -> list[dt.date]:
+    """Dates with a listed PM expiry (SPXW lists every trading day) — the exchange's own calendar when the chain is in."""
+    return sorted({date_of(k) for k in _END if not str(k).endswith("AM")})
+
+
+def _is_trading(d: dt.date, listed: list[dt.date]) -> bool:
+    if listed and listed[0] <= d <= listed[-1]:
+        return d in listed
+    return d.weekday() < 5 and d not in HOLIDAYS
+
+
+def session_clock(now: dt.datetime) -> dict:
+    """v0.52.0 SPX BB market clock. now = naive or aware ET. Returns state 'pre' / 'open' / 'closed', the session's open
+    and close (close = the 0DTE's stops_trading_at → 13:00 on half days), the next open, and the share of the session
+    left (lin) and its square root (sq, the share of a straddle pure time decay leaves). DST is handled by ET itself."""
+    now = _to_et(now) or now
+    d = now.date()
+    listed = _trading_days()
+    if _is_trading(d, listed):
+        o, c = dt.datetime.combine(d, OPEN), end(str(d))
+        if now < o:
+            return dict(state="pre", open=o, close=c, next_open=o)
+        if now < c:
+            left = (c - now).total_seconds() / max((c - o).total_seconds(), 1)
+            return dict(state="open", open=o, close=c, next_open=None, lin=left, sq=left ** 0.5)
+    n = d + dt.timedelta(days=1)
+    for _ in range(14):
+        if _is_trading(n, listed):
+            break
+        n += dt.timedelta(days=1)
+    return dict(state="closed", open=None, close=None, next_open=dt.datetime.combine(n, OPEN))
+
+
+def clock_text(now: dt.datetime) -> str:
+    """One line for the SPX BB sold-strikes box."""
+    k = session_clock(now)
+    def hm(sec):
+        sec = max(int(sec), 0)
+        return f"{sec // 3600}h {sec % 3600 // 60:02d}m" if sec >= 3600 else f"{sec // 60}m"
+    now_ = _to_et(now) or now
+    if k["state"] == "open":
+        half = " · half day" if k["close"].time() < dt.time(16, 0) else ""
+        return (f"⏱ {hm((k['close'] - now_).total_seconds())} to close ({k['close']:%H:%M} ET{half}) · "
+                f"{k['lin']:.0%} of session left · √ {k['sq']:.0%}")
+    if k["state"] == "pre":
+        return f"⏱ opens in {hm((k['open'] - now_).total_seconds())} (09:30 ET) · closes {k['close']:%H:%M} ET"
+    return f"⏱ closed · next open {k['next_open']:%a %d %b} 09:30 ET"

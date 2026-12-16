@@ -622,6 +622,11 @@ def _live(trk: BB.Tracker):
                     f"text-align:center;font-size:1.35em;font-weight:700;color:#f5c542'>{sp:,.2f}"
                     f"<span style='font-size:0.45em;color:#8b949e'> {'' if src == 'spx' else src}</span></div>",
                     unsafe_allow_html=True)
+        try:                                         # v0.52.0 (user 16 Dec): market clock above the sold strikes
+            st.markdown("<div style='margin:2px 0 4px;font-size:1.05em;font-weight:600;color:#e6edf3'>"
+                        f"{EX.clock_text(now_et())}</div>", unsafe_allow_html=True)
+        except Exception:                            # noqa: BLE001
+            pass
         s1, s2, s3 = st.columns([1, 1, 0.8])
         # v0.41.0: the boxes follow the saved value when the tracker clears an expired strike
         for wk, ck in (("bb_sc", "sold_call"), ("bb_sp", "sold_put")):
@@ -755,9 +760,10 @@ def _live(trk: BB.Tracker):
                                       hovertemplate="time decay $%{y:.2f} (√ time left)<extra></extra>")
                 except Exception:                            # noqa: BLE001
                     pass
-                f.update_layout(margin=dict(l=52, r=8, t=36, b=8), yaxis=dict(range=[lo_, hi_]),
-                                yaxis2=dict(overlaying="y", side="left", range=[lo_ * sc_, hi_ * sc_], showgrid=False,
-                                            tickprefix="$", tickfont=dict(color="#f5c542")))
+                f.update_layout(margin=dict(l=52, r=8, t=36, b=8), yaxis=dict(range=[lo_, hi_], showgrid=False),
+                                yaxis2=dict(overlaying="y", side="left", range=[lo_ * sc_, hi_ * sc_], showgrid=True,
+                                            gridcolor="rgba(255,255,255,0.06)", tickmode="linear", tick0=0, dtick=5,
+                                            tickprefix="$", tickfont=dict(color="#f5c542")))   # v0.52.0: exact $5 grid
         st.plotly_chart(f, width="stretch", key="bb_w")
         fw = f
     # v0.50.0 (user 2 Dec): decay pane moves to the middle column under the tables, + the width line (magenta)

@@ -3,6 +3,14 @@
 Semantic versioning: MAJOR.MINOR.PATCH. The running version is shown in the app's
 status bar, every tab footer, and the Recorder diagnostics panel.
 
+## SPX BB v0.52.0 — 2026-12-16 · market clock + $5 straddle grid (user APPROVE 16 Dec)
+
+- Market clock above the sold C / P boxes: "⏱ 1h 48m to close (16:00 ET) · 28 % of session left · √ 53 %" (√ = the share of a
+  straddle pure time decay leaves, same as the grey line). New York time, so DST switches itself; the close is the 0DTE's
+  stops_trading_at from the chain (13:00 on half days); a day with no listed PM expiry = closed → "closed · next open …";
+  before 09:30 "opens in …". Fallback calendar (core/expiry.py) gains the 2027 NYSE holidays and the 26 Nov 2027 half day.
+- Width chart: the straddle ($) axis has an exact $5 grid and owns the gridlines (the width axis keeps its labels, no grid).
+
 ## v0.52.0 — 2026-12-16 · no token-refresh re-seeds in market hours (user APPROVE 16 Dec)
 
 - The recorder used to end its session every 6 h for fresh tokens; each new session replays the tape and re-downloads candles
