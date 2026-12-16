@@ -3,6 +3,11 @@
 Semantic versioning: MAJOR.MINOR.PATCH. The running version is shown in the app's
 status bar, every tab footer, and the Recorder diagnostics panel.
 
+## SPX BB v0.52.2 — 2026-12-16 · Run model failed "spot is required"
+- Cause: Yahoo's daily bars this morning have no close for 15 Dec (^GSPC close null, ^VIX bar all null), so yesterday's close
+  (the 1DTE anchor) and yesterday's VIX were NaN. Fix (user 16 Dec): the last finished session's SPX close and VIX close now
+  always come from tastytrade's Summary prev-day closes; Yahoo only supplies the older history the model is fitted on.
+
 ## SPX BB v0.52.1 — 2026-12-16 · clock also shows before the first edges
 - The clock sat inside the sold-strikes box, which only draws once the expiry has edges; pre-market it now shows above the
   "waiting for quotes" note too.

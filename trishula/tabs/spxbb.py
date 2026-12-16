@@ -170,6 +170,28 @@ MODEL_NOTE = ("0DTE figures are for selling around the open, 1DTE figures for se
               "Later in the session the true risk is lower than shown.")
 
 
+def _patch_history(h: pd.DataFrame, trk: BB.Tracker) -> pd.DataFrame:
+    """v0.52.2: the last finished session's SPX close and VIX close always come from tastytrade's Summary prev-day closes
+    (the exchange feed); Yahoo supplies only the older history the model is fitted on. (16 Dec 2026 Yahoo published the
+    15 Dec bars without a close → 'spot is required'.) Only the latest session before today is touched."""
+    try:
+        today = now_et().date()
+        past = h.index[h.index.date < today]
+        if not len(past):
+            return h
+        d = past[-1]
+        h = h.copy()
+        pc = float(getattr(trk.rec, "spx_prev_close", float("nan")))
+        if pc == pc and pc > 0:                       # user 16 Dec: the anchor always comes from the API feed
+            h.at[d, "Close"] = pc
+        vp = float((getattr(trk.rec, "vix_prev", {}) or {}).get("VIX", float("nan")))
+        if "vix" in h and vp == vp and vp > 0:
+            h.at[d, "vix"] = vp
+    except Exception:                                # noqa: BLE001
+        pass
+    return h
+
+
 def _run_model(trk: BB.Tracker):
     """Runs ONLY from the Run model button (v0.30.0). Everything shown is frozen into session_state here."""
     from core import edge_model as EM
@@ -186,7 +208,7 @@ def _run_model(trk: BB.Tracker):
         #   today open      = 0DTE fit (open → that day's low / high) measured from today's 09:30 open
         #                     (premarket: current spot, moved to the real open once it exists)
         #   yesterday close = the close → next day's low / high fit (1DTE mode) on history to yesterday, from that close
-        h = EM.load_history()
+        h = _patch_history(EM.load_history(), trk)
         hy = h[h.index.date < now.date()]
         ycl = float(hy["Close"].iloc[-1])
         op = _today_open(trk)
@@ -202,7 +224,8 @@ def _run_model(trk: BB.Tracker):
             runs["max"] = None
         run_y = EM.run_model(toggle="1DTE", spot=ycl, history=hy, now_et=now, spot_source="yesterday close")
     else:
-        runs = {"close": EM.run_model(toggle=mode, spot=spot, now_et=now, spot_source=src)}
+        runs = {"close": EM.run_model(toggle=mode, spot=spot, history=_patch_history(EM.load_history(), trk), now_et=now,
+                                      spot_source=src)}
     run = runs["close"]
     st.session_state["bb_model"] = dict(run=run, runs=runs, run_y=run_y, ycl=ycl, kind=kind, mode=mode, exp=exp,
                                         spot=spot, anchor=float(run.spot), src=src,
