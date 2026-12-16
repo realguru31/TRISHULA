@@ -171,9 +171,10 @@ MODEL_NOTE = ("0DTE figures are for selling around the open, 1DTE figures for se
 
 
 def _patch_history(h: pd.DataFrame, trk: BB.Tracker) -> pd.DataFrame:
-    """v0.52.2: the last finished session's SPX close and VIX close always come from tastytrade's Summary prev-day closes
-    (the exchange feed); Yahoo supplies only the older history the model is fitted on. (16 Dec 2026 Yahoo published the
-    15 Dec bars without a close → 'spot is required'.) Only the latest session before today is touched."""
+    """v0.52.3 (user 16 Dec): the last finished session's SPX close and VIX close come from Yahoo; only when Yahoo has
+    no value (16 Dec 2026: the 15 Dec bars were published without a close → 'spot is required') they are filled from
+    tastytrade's Summary prev-day closes. Which source was used goes to h.attrs["src"] and is shown on screen."""
+    src = {"close": "Yahoo", "vix": "Yahoo"}
     try:
         today = now_et().date()
         past = h.index[h.index.date < today]
@@ -182,13 +183,21 @@ def _patch_history(h: pd.DataFrame, trk: BB.Tracker) -> pd.DataFrame:
         d = past[-1]
         h = h.copy()
         pc = float(getattr(trk.rec, "spx_prev_close", float("nan")))
-        if pc == pc and pc > 0:                       # user 16 Dec: the anchor always comes from the API feed
-            h.at[d, "Close"] = pc
+        if not h.at[d, "Close"] == h.at[d, "Close"]:
+            if pc == pc and pc > 0:
+                h.at[d, "Close"], src["close"] = pc, "tastytrade"
+            else:
+                src["close"] = "missing"
         vp = float((getattr(trk.rec, "vix_prev", {}) or {}).get("VIX", float("nan")))
-        if "vix" in h and vp == vp and vp > 0:
-            h.at[d, "vix"] = vp
+        if "vix" in h and not h.at[d, "vix"] == h.at[d, "vix"]:
+            if vp == vp and vp > 0:
+                h.at[d, "vix"], src["vix"] = vp, "tastytrade"
+            else:
+                src["vix"] = "missing"
+        src["day"] = f"{d:%a %d %b}"
     except Exception:                                # noqa: BLE001
         pass
+    h.attrs["src"] = src
     return h
 
 
@@ -209,6 +218,7 @@ def _run_model(trk: BB.Tracker):
         #                     (premarket: current spot, moved to the real open once it exists)
         #   yesterday close = the close → next day's low / high fit (1DTE mode) on history to yesterday, from that close
         h = _patch_history(EM.load_history(), trk)
+        ysrc = dict(h.attrs.get("src") or {})
         hy = h[h.index.date < now.date()]
         ycl = float(hy["Close"].iloc[-1])
         op = _today_open(trk)
@@ -224,10 +234,11 @@ def _run_model(trk: BB.Tracker):
             runs["max"] = None
         run_y = EM.run_model(toggle="1DTE", spot=ycl, history=hy, now_et=now, spot_source="yesterday close")
     else:
-        runs = {"close": EM.run_model(toggle=mode, spot=spot, history=_patch_history(EM.load_history(), trk), now_et=now,
-                                      spot_source=src)}
+        h = _patch_history(EM.load_history(), trk)
+        ysrc = dict(h.attrs.get("src") or {})
+        runs = {"close": EM.run_model(toggle=mode, spot=spot, history=h, now_et=now, spot_source=src)}
     run = runs["close"]
-    st.session_state["bb_model"] = dict(run=run, runs=runs, run_y=run_y, ycl=ycl, kind=kind, mode=mode, exp=exp,
+    st.session_state["bb_model"] = dict(run=run, runs=runs, run_y=run_y, ycl=ycl, kind=kind, mode=mode, exp=exp, ysrc=ysrc,
                                         spot=spot, anchor=float(run.spot), src=src,
                                         win={"put": run.display_window("put"), "call": run.display_window("call")})
 
@@ -463,6 +474,9 @@ def _model_live(trk: BB.Tracker):
     i = m["run"].info
     anc = (f"solid = {m.get('kind')} {i['spot']:,.2f}" + (f" · dotted = yesterday close {m['ycl']:,.2f}"
                                                           if m.get("run_y") is not None else ""))
+    ys = m.get("ysrc") or {}
+    if ys.get("day"):
+        anc += (f" · {ys['day']} close: **{ys.get('close', '?')}** · VIX close: **{ys.get('vix', '?')}**")
     st.caption(f"{anc} · run {i['run_at_et'][11:16]} ET · bids live "
                f"{m['priced_at']:%H:%M:%S} ET", help="Press Run model again if SPX has moved a lot. SAFEST = strike just "
                f"beyond the biggest one-session move since 1990 on days with {i.get('vix_cut_kind', 'VIX')} ≤ {i.get('vix_bucket', '?')}, measured "

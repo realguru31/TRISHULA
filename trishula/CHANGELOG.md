@@ -3,6 +3,10 @@
 Semantic versioning: MAJOR.MINOR.PATCH. The running version is shown in the app's
 status bar, every tab footer, and the Recorder diagnostics panel.
 
+## SPX BB v0.52.3 — 2026-12-16 · yesterday's close: Yahoo first, tastytrade only when missing (user 16 Dec)
+- Yesterday's SPX close and VIX close come from Yahoo; only when Yahoo has no value are they filled from tastytrade's
+  prev-day closes. The model caption says which: "Tue 15 Dec close: Yahoo / tastytrade · VIX close: Yahoo / tastytrade".
+
 ## SPX BB v0.52.2 — 2026-12-16 · Run model failed "spot is required"
 - Cause: Yahoo's daily bars this morning have no close for 15 Dec (^GSPC close null, ^VIX bar all null), so yesterday's close
   (the 1DTE anchor) and yesterday's VIX were NaN. Fix (user 16 Dec): the last finished session's SPX close and VIX close now
