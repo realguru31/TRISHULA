@@ -1,0 +1,24 @@
+Pre-registration, 16 Dec 2026, written 17:04 ET BEFORE n53n55.py was coded or run. Not SPX BB. 16 Dec itself has been seen
+(SPX minute bars: open 6929.5 = gap +36.1 over Yahoo prev close 6893.46, low 6885.9 at 11:11, high 6993.8 at 13:51, close
+6969.9 at 15:59 bar / Yahoo 6974.08) — its value is listed separately as "seen" and kept out of every verdict.
+
+N53 — morning flush reclaimed → long the afternoon. Days = state/lean/*.json reaching 15:55 (money_frame minute bars).
+  O = SPX 09:30 bar open. L = low 09:30–11:29. If O − L ≥ 20 AND the SPX close of the 12:00 bar > O → LONG 12:00 close →
+  15:55 close. Mirror (counted in the same rule): H − O ≥ 20 (H = high 09:30–11:29) AND 12:00 close < O → SHORT. pts = signed
+  move. PASS if n ≥ 8, hit ≥ 60 %, mean > +3 and mean > the same days' "always long 12:00 → 15:55" control (signed by the
+  trade's side, i.e. the mirror rule's mean) by > 3. Overlap noted: N40 (lunchtime continuation 12→14) and N6 (first-hour
+  break) are related; this is a reclaim-of-the-open condition they do not use.
+
+N54 — multi-leg (spread_leg) 0DTE money → follow 30 min. Zip days with a full morning (not 4, 7, 11 Dec). Per 15-min block
+  starting 09:45 … 15:15: net = Σ over 0DTE prints with spread_leg True and aggr_side BUY/SELL of side(+1 BUY / −1 SELL) ×
+  cp(+1 call / −1 put) × px × size × 100. Threshold = 80th pct of |net| over ALL blocks of the PREVIOUS zip days (≥ 3 prior
+  days, walk-forward). Signal when |net| ≥ threshold: direction sign(net), entry SPX close at the block end, exit 30 min
+  later. Edge = pts − mean 30-min forward move of every minute 09:45–15:29 of the same day in the same direction (same-day
+  random). PASS if n ≥ 30, pooled edge > +1.5 and edge > 0 on ≥ 60 % of days with a signal. Single-leg is what every other
+  money rule used; this is the first look at the spread prints the app excludes.
+
+N55 — largest-volume 0DTE strike at 12:00 as an afternoon magnet. Zip days with a chain snapshot within 10 min of 12:00 ET
+  and a 15:59 SPX bar. At the snapshot nearest 12:00: per 0DTE strike, V = call day_volume + put day_volume; K* = argmax V.
+  S12 = SPX close of the 12:00 bar; mirror strike K' = 2·S12 − K*. Score per day d = |close15:59 − K'| − |close15:59 − K*|
+  (> 0 = the close ended nearer K* than its mirror). Days with |K* − S12| < 5 are skipped (no direction). PASS if n ≥ 10,
+  d > 0 on ≥ 65 % of days and mean d > +5. Also reported: the same with OI instead of volume (not part of the verdict).
