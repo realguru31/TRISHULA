@@ -3,6 +3,10 @@
 Semantic versioning: MAJOR.MINOR.PATCH. The running version is shown in the app's
 status bar, every tab footer, and the Recorder diagnostics panel.
 
+## SPX BB v0.52.1 — 2026-12-16 · clock also shows before the first edges
+- The clock sat inside the sold-strikes box, which only draws once the expiry has edges; pre-market it now shows above the
+  "waiting for quotes" note too.
+
 ## SPX BB v0.52.0 — 2026-12-16 · market clock + $5 straddle grid (user APPROVE 16 Dec)
 
 - Market clock above the sold C / P boxes: "⏱ 1h 48m to close (16:00 ET) · 28 % of session left · √ 53 %" (√ = the share of a

@@ -596,6 +596,11 @@ def _live(trk: BB.Tracker):
                 + (f" · last {trk.status['last']}" if trk.status.get("last") else "")
                 + (f" · ⚠ {trk.status['error']}" if trk.status.get("error") else ""))
     if cur is None:
+        try:                                         # v0.52.1: the clock shows even before the first edges (pre-market)
+            st.markdown(f"<div style='font-size:1.05em;font-weight:600;color:#e6edf3'>{EX.clock_text(now_et())}</div>",
+                        unsafe_allow_html=True)
+        except Exception:                            # noqa: BLE001
+            pass
         st.info("waiting for quotes on this expiry… (the full strike set subscribes when the recorder starts)")
         return
     sp = float(cur["spot"])
