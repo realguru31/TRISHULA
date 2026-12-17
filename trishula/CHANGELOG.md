@@ -3,6 +3,10 @@
 Semantic versioning: MAJOR.MINOR.PATCH. The running version is shown in the app's
 status bar, every tab footer, and the Recorder diagnostics panel.
 
+## SPX BB v0.53.3 — 2026-12-17 · both model charts show the live SPX line
+- v0.53.2 drew the put chart's live SPX line on the chart's right edge when SPX rose (and the call chart's on its left edge
+  when SPX fell), so it looked stuck. Both charts now keep ~0.15 % of room on the spot side.
+
 ## SPX BB v0.53.2 — 2026-12-17 · model charts: SPX line follows the live spot
 - The white SPX line + label on the model charts now move with the live spot (refresh with the bids); a thin dotted grey
   line (no label) marks the spot at the run. Curves, SAFEST, titles and bid selection stay as at the run (user 17 Dec).

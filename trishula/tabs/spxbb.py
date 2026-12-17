@@ -505,10 +505,11 @@ def _model_live(trk: BB.Tracker):
             sp_ = float(m["spot"])
             sl_ = float(m.get("live_spot", float("nan")))   # v0.53.2: SPX line follows the live spot; curves stay frozen
             sl_ = sl_ if sl_ == sl_ else sp_
+            pad = 0.0015 * sp_                              # v0.53.3: room on the spot side so both lines show
             if side == "put":
-                lo, hi = min(keep) * 0.995, max(sp_, sl_)
+                lo, hi = min(keep) * 0.995, max(sp_, sl_) + pad
             else:
-                lo, hi = min(sp_, sl_), max(keep) * 1.005
+                lo, hi = min(sp_, sl_) - pad, max(keep) * 1.005
             d = d[(d["strike"] >= lo) & (d["strike"] <= hi)]
             i_ = m["run"].info
             fit = (i_.get(f"{side}_fit") or {}).get("formula", "")
