@@ -3,6 +3,19 @@
 Semantic versioning: MAJOR.MINOR.PATCH. The running version is shown in the app's
 status bar, every tab footer, and the Recorder diagnostics panel.
 
+## SPX BB v0.53.0 — 2026-12-17 · straddle decay clock + "if you'd sold at …" (user APPROVE 17 Dec; idea from the Hedgewall video)
+- New "⏳ Straddle" page (switch at the top, next to "📈 Live"; computed only when open):
+  · decay clock — today's 0DTE ATM straddle as % of its 09:30 price vs the usual of past 0DTE sessions (median + middle
+    half), √ time for reference; readout in $: today · usual · band · verdict FASTER (green) / IN LINE / SLOWER (red);
+    no session today → the last saved session.
+  · "if you'd sold at …" — every 15 min since 09:30: ATM strike and cost then, that strike's straddle now (live mids),
+    seller P&L $ / %, SPX since; pick one slot for a one-line answer.
+- Live page: one line under the market clock — "straddle $31.60 (60%) · usual $30.01 (57%) · IN LINE · 18 sessions".
+- History: core/data/bb_strad_days.json = 18 sessions 18 Nov – 16 Dec (rebuilt from trishula-state history); each finished
+  session is added to state/bb_strad_days.json from the tracker's straddle record when the Straddle page is opened.
+- Finding behind it: on these sessions the usual 0DTE straddle has ~57 % of its open left at 12:00 vs 79 % on the √ time
+  line — √ time overstates what is left in the morning.
+
 ## SPX BB v0.52.3 — 2026-12-16 · yesterday's close: Yahoo first, tastytrade only when missing (user 16 Dec)
 - Yesterday's SPX close and VIX close come from Yahoo; only when Yahoo has no value are they filled from tastytrade's
   prev-day closes. The model caption says which: "Tue 15 Dec close: Yahoo / tastytrade · VIX close: Yahoo / tastytrade".

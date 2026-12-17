@@ -10,6 +10,7 @@ import streamlit as st
 
 from core import bb as BB
 from core import expiry as EX
+from core import bbdecay as BD
 from core.timeutil import now_et
 
 BLUE, MAG = "#2f8bff", "#e040fb"
@@ -571,6 +572,11 @@ def _model_live(trk: BB.Tracker):
 
 
 def render(trk: BB.Tracker):
+    view = st.segmented_control("view", ["📈 Live", "⏳ Straddle"], default="📈 Live", key="bb_page",
+                                label_visibility="collapsed") or "📈 Live"
+    if view == "⏳ Straddle":
+        st.fragment(run_every=_every())(_straddle_page)(trk)
+        return
     _model_block(trk)
     exps = trk.expiries()
     if not exps:
@@ -667,6 +673,7 @@ def _live(trk: BB.Tracker):
         try:                                         # v0.52.0 (user 16 Dec): market clock above the sold strikes
             st.markdown("<div style='margin:2px 0 4px;font-size:1.05em;font-weight:600;color:#e6edf3'>"
                         f"{EX.clock_text(now_et())}</div>", unsafe_allow_html=True)
+            st.markdown(_decay_line(trk), unsafe_allow_html=True)
         except Exception:                            # noqa: BLE001
             pass
         s1, s2, s3 = st.columns([1, 1, 0.8])
@@ -838,3 +845,130 @@ def _live(trk: BB.Tracker):
             f.add_hline(y=sput, line=dict(color="#ffffff", dash="dot", width=1.2), annotation_text=f"sold {sput:.0f}P")
         st.plotly_chart(f, width="stretch", key="bb_e")
     st.session_state["_bb_figs"] = (sig, fw, f, fz)
+
+
+# ───────────────────────── v0.53.0 · straddle decay clock + "if you'd sold at …" ─────────────────────────
+VCOL = {"faster": "#2ecc71", "in line": "#c9d1d9", "slower": "#ff5c5c", "": "#8b949e"}
+
+
+def _today0(trk):
+    """Today's 0DTE expiry label (None when there is no session today)."""
+    d = now_et().date().isoformat()
+    return d if d in {x for _, x, _ in trk.expiries()} else None
+
+
+def _decay_line(trk) -> str:
+    """One line under the clock: today's 0DTE straddle vs the usual at this minute."""
+    exp = _today0(trk)
+    if not exp:
+        return ""
+    cur, p0 = BD.today_curve(trk, exp)
+    if not len(cur) or not p0 == p0:
+        return ""
+    u, n = BD.usual(exp)
+    r = cur.iloc[-1]
+    m = int(r["m"])
+    if not len(u) or m not in u.index or not u.at[m, "med"] == u.at[m, "med"]:
+        return ""
+    v = BD.verdict(float(r["frac"]), u, m)
+    return ("<div style='margin:0 0 6px;font-size:1.0em;color:#c9d1d9'>"
+            f"straddle ${r['p']:,.2f} ({r['frac']:.0%}) · usual ${p0 * u.at[m, 'med']:,.2f} ({u.at[m, 'med']:.0%}) · "
+            f"<b style='color:{VCOL[v]}'>{v.upper() or '—'}</b> <span style='color:#8b949e'>· {n} sessions</span></div>")
+
+
+def _straddle_page(trk):
+    BD.archive_finished(trk)
+    st.markdown(f"<div style='font-size:1.05em;font-weight:600;color:#e6edf3'>{EX.clock_text(now_et())}</div>",
+                unsafe_allow_html=True)
+    exp = _today0(trk)
+    u_all = BD.days()
+    if not exp:
+        last = max(u_all) if u_all else None
+        st.info("No 0DTE session today." + (f" Showing the last saved session ({last})." if last else ""))
+        if not last:
+            return
+    show = exp or last
+    cur, p0 = BD.today_curve(trk, show) if exp else (pd.DataFrame(), float("nan"))
+    if not exp or not len(cur):
+        d = u_all.get(show)
+        if d:
+            cur = pd.DataFrame({"m": d["m"], "k": d["k"], "p": d["p"]})
+            p0 = float(cur.loc[cur["m"] == 0, "p"].iloc[0]) if (cur["m"] == 0).any() else float("nan")
+            cur["frac"] = cur["p"] / p0
+    u, n = BD.usual(show)
+    if not len(u):
+        st.info("No straddle history yet.")
+        return
+    x = np.arange(BD.N + 1)
+    lab = [f"{(BD.OPEN_M + t) // 60}:{(BD.OPEN_M + t) % 60:02d}" for t in x]
+    f = go.Figure()
+    f.add_scatter(x=lab, y=100 * u["q3"], line=dict(width=0), hoverinfo="skip", showlegend=False)
+    f.add_scatter(x=lab, y=100 * u["q1"], line=dict(width=0), fill="tonexty", fillcolor="rgba(154,164,178,.18)",
+                  name=f"usual band (middle half of {n} past 0DTE sessions)", hoverinfo="skip")
+    f.add_scatter(x=lab, y=100 * u["med"], line=dict(color="#c9d1d9", width=1.6, dash="dash"), name="usual (median)",
+                  hovertemplate="%{x} · usual %{y:.0f}%<extra></extra>")
+    f.add_scatter(x=lab, y=100 * np.sqrt(1 - x / BD.N), line=dict(color="#8b949e", width=1, dash="dot"),
+                  name="√ time (theory)", hoverinfo="skip")
+    if len(cur) and p0 == p0:
+        f.add_scatter(x=[lab[int(m)] for m in cur["m"]], y=100 * cur["frac"], line=dict(color="#ffffff", width=2.6),
+                      name="today" if exp else show, customdata=cur["p"],
+                      hovertemplate="%{x} · %{y:.0f}% · $%{customdata:.2f}<extra></extra>")
+        q = cur[cur["m"] % 15 == 0]
+        f.add_scatter(x=[lab[int(m)] for m in q["m"]], y=100 * q["frac"], mode="markers", showlegend=False,
+                      marker=dict(color="#ffffff", size=6), hoverinfo="skip")
+    f.update_layout(template="plotly_dark", height=430, margin=dict(l=52, r=12, t=40, b=30),
+                    title=dict(text="STRADDLE DECAY CLOCK · 0DTE · % of the 09:30 straddle left", font=dict(size=17)),
+                    yaxis=dict(range=[0, 112], ticksuffix="%", gridcolor="rgba(255,255,255,0.08)"),
+                    xaxis=dict(tickvals=[lab[t] for t in (0, 30, 90, 150, 210, 270, 330, 390)], showgrid=False),
+                    legend=dict(orientation="h", y=-0.12, font=dict(size=13)), font=dict(size=14),
+                    paper_bgcolor="#0e1117", plot_bgcolor="#0e1117")
+    left, right = st.columns([2.3, 1], vertical_alignment="top")
+    left.plotly_chart(f, width="stretch", key="bd_fig")
+    with right:
+        if len(cur) and p0 == p0:
+            r = cur.iloc[-1]
+            m = int(r["m"])
+            v = BD.verdict(float(r["frac"]), u, m)
+            st.markdown(
+                f"<div style='color:#8b949e;font-size:1.0em'>{lab[m]} ET · {dt.date.fromisoformat(show):%a %d %b}</div>"
+                f"<div style='font-size:1.6em;font-weight:700;color:#e6edf3;margin:6px 0'>${r['p']:,.2f} "
+                f"<span style='font-size:.7em;color:#c9d1d9'>({r['frac']:.0%} of ${p0:,.2f})</span></div>"
+                f"<div style='font-size:1.15em;color:#c9d1d9'>usual ${p0 * u.at[m, 'med']:,.2f} ({u.at[m, 'med']:.0%})</div>"
+                f"<div style='font-size:1.15em;color:#c9d1d9'>band ${p0 * u.at[m, 'q1']:,.2f} – ${p0 * u.at[m, 'q3']:,.2f}</div>"
+                f"<div style='font-size:1.0em;color:#8b949e'>√ time ${p0 * np.sqrt(max(1 - m / BD.N, 0)):,.2f}</div>"
+                f"<div style='font-size:2.0em;font-weight:800;color:{VCOL[v]};margin-top:10px'>{(v or '—').upper()}</div>"
+                "<div style='color:#8b949e;font-size:.9em'>green = melting faster than usual (good for sellers) · "
+                "red = slower (something keeps it pricey) · grey = inside the middle half</div>"
+                f"<div style='color:#8b949e;font-size:.9em;margin-top:8px'>based on {n} past 0DTE sessions · history "
+                "of what usually happened, not a forecast</div>", unsafe_allow_html=True)
+        else:
+            st.caption("today's straddle starts at 09:30")
+    if not exp or not len(cur):
+        return
+    spot, _ = trk.rec.spot_now()
+    t = BD.slots(trk, exp, cur, spot)
+    st.markdown("<div style='font-size:1.15em;font-weight:700;color:#e6edf3;margin-top:6px'>IF YOU'D SOLD THE ATM "
+                "STRADDLE AT … <span style='font-weight:400;color:#8b949e'>(same strike, priced now from live mids · per "
+                "straddle, ×100 per contract)</span></div>", unsafe_allow_html=True)
+    if not len(t):
+        st.caption("the first slot appears at 09:45")
+        return
+    pick = st.selectbox("show one", ["all"] + list(t["at"][::-1]), key="bd_pick", label_visibility="collapsed")
+    if pick != "all":
+        r = t[t["at"] == pick].iloc[0]
+        c = "#2ecc71" if r["pl"] > 0 else "#ff5c5c"
+        st.markdown(f"<div style='font-size:1.4em;color:#e6edf3'>sold the <b>{r['k']:,.0f}</b> straddle at {pick} for "
+                    f"<b>${r['then']:.2f}</b> → now <b>${r['now']:.2f}</b> · <b style='color:{c}'>{r['pl']:+.2f} "
+                    f"({r['pct']:+.0%})</b>" + (f" · SPX {r['spx']:+.0f} pts since" if r['spx'] == r['spx'] else "") + "</div>",
+                    unsafe_allow_html=True)
+    show_t = t[::-1].reset_index(drop=True)
+    fmt = pd.DataFrame({"sold at": show_t["at"], "strike": show_t["k"].map("{:,.0f}".format),
+                        "cost then": show_t["then"].map("${:.2f}".format),
+                        "cost now": show_t["now"].map(lambda v: f"${v:.2f}" if v == v else "—"),
+                        "P&L": show_t["pl"], "P&L %": show_t["pct"],
+                        "SPX since": show_t["spx"].map(lambda v: f"{v:+.0f} pts" if v == v else "—")})
+    sty = (fmt.style.format({"P&L": lambda v: f"{v:+.2f}" if v == v else "—",
+                             "P&L %": lambda v: f"{v:+.0%}" if v == v else "—"})
+           .map(lambda v: f"color:{'#2ecc71' if v > 0 else '#ff5c5c'};font-weight:700" if v == v else "",
+                subset=["P&L", "P&L %"]))
+    st.dataframe(sty, hide_index=True, width="stretch", height=min(38 + 35 * len(fmt), 600))
