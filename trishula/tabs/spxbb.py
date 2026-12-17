@@ -340,7 +340,8 @@ def _price_live(trk: BB.Tracker, m: dict) -> dict:
             b, a = trk.quote(exp, float(sf["strike"]), 1 if side == "call" else -1)
             safe.append(dict(run.price(side, sf["strike"], b if b == b else 0.0), row=sf["name"], ask=a,
                              move_pct=sf["move_pct"], date=sf["date"], has_bid=(b == b)))
-    return dict(m, table=tbl, key=key, safe=safe, priced_at=now_et())
+    return dict(m, table=tbl, key=key, safe=safe, priced_at=now_et(),
+                live_spot=float(live_spot) if live_spot == live_spot else float("nan"))
 
 
 def _fmt(v, kind):
@@ -502,10 +503,12 @@ def _model_live(trk: BB.Tracker):
                 keep.append(sold_k)
             # v0.42.0: spot → the furthest of (last live bid, edge, SAFEST, 2nd SAFEST, sold) + 0.5 % of that strike
             sp_ = float(m["spot"])
+            sl_ = float(m.get("live_spot", float("nan")))   # v0.53.2: SPX line follows the live spot; curves stay frozen
+            sl_ = sl_ if sl_ == sl_ else sp_
             if side == "put":
-                lo, hi = min(keep) * 0.995, sp_
+                lo, hi = min(keep) * 0.995, max(sp_, sl_)
             else:
-                lo, hi = sp_, max(keep) * 1.005
+                lo, hi = min(sp_, sl_), max(keep) * 1.005
             d = d[(d["strike"] >= lo) & (d["strike"] <= hi)]
             i_ = m["run"].info
             fit = (i_.get(f"{side}_fit") or {}).get("formula", "")
@@ -556,8 +559,10 @@ def _model_live(trk: BB.Tracker):
                 f.add_scatter(x=[best["strike"]], y=[best["bid"] * 100], mode="markers", name="best ratio",
                               marker=dict(symbol="star", size=16, color="#f5c542", line=dict(color="#0e1117", width=1)),
                               hovertemplate=f"BEST ratio {best['strike']:.0f} · {best['ratio']:.2f}×<extra></extra>")
-            f.add_vline(x=sp_, line=dict(color="#e6edf3", width=2))
-            f.add_annotation(x=sp_, y=1, yref="paper", yanchor="top", showarrow=False, text=f"SPX {sp_:,.2f}",
+            if abs(sl_ - sp_) >= 0.01:                      # where SPX was when the curves were drawn (no label)
+                f.add_vline(x=sp_, line=dict(color="#8b949e", width=1, dash="dot"))
+            f.add_vline(x=sl_, line=dict(color="#e6edf3", width=2))
+            f.add_annotation(x=sl_, y=1, yref="paper", yanchor="top", showarrow=False, text=f"SPX {sl_:,.2f}",
                              xanchor="right" if side == "put" else "left", xshift=-4 if side == "put" else 4,
                              font=dict(color="#e6edf3", size=13), bgcolor="rgba(14,17,23,0.8)")
             f.update_xaxes(range=[lo, hi], title_text="strike")
