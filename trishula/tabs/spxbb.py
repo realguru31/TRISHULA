@@ -680,7 +680,8 @@ def _live(trk: BB.Tracker):
         # v0.41.0: the boxes follow the saved value when the tracker clears an expired strike
         for wk, ck in (("bb_sc", "sold_call"), ("bb_sp", "sold_put")):
             cv = float(trk.cfg.get(ck) or 0.0)
-            if st.session_state.get(f"_{wk}_cfg") != cv:
+            # v0.53.1: Streamlit drops a widget's value while the Straddle page hides it → re-seed from the tracker
+            if wk not in st.session_state or st.session_state.get(f"_{wk}_cfg") != cv:
                 st.session_state[wk] = cv
                 st.session_state[f"_{wk}_cfg"] = cv
         hc = "0 = none · tied to the expiry you are viewing when you enter it — clears when that expiry ends"

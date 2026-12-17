@@ -3,6 +3,10 @@
 Semantic versioning: MAJOR.MINOR.PATCH. The running version is shown in the app's
 status bar, every tab footer, and the Recorder diagnostics panel.
 
+## SPX BB v0.53.1 — 2026-12-17 · sold C / P kept when switching Live ↔ Straddle
+- Bug (v0.53.0): the Straddle page hides the sold-strike boxes, Streamlit forgets their values, and on the way back the
+  empty boxes (0) overwrote the saved sold strikes. The boxes now re-seed from the tracker's saved strikes.
+
 ## SPX BB v0.53.0 — 2026-12-17 · straddle decay clock + "if you'd sold at …" (user APPROVE 17 Dec; idea from the Hedgewall video)
 - New "⏳ Straddle" page (switch at the top, next to "📈 Live"; computed only when open):
   · decay clock — today's 0DTE ATM straddle as % of its 09:30 price vs the usual of past 0DTE sessions (median + middle
