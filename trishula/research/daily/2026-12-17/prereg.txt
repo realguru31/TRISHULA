@@ -1,0 +1,23 @@
+Pre-registration, 17 Dec 2026, written 17:14 ET BEFORE n56n58.py was coded or run. Not SPX BB (no straddle / width / decay
+quantity is used). 17 Dec itself has been seen (SPX 1-min: open 7055.47 = gap +81.4 over Yahoo prev close 6974.08, the open was
+the day's low, high 7198 in the last minute, close 7196.60 Yahoo, +222.5 / +3.19 %) — its value is listed separately as "seen"
+and kept out of every verdict.
+
+N56 — opening drive (open = the extreme) → hold the drive. Days = state/lean/*.json reaching 15:55 (money_frame minute bars).
+  O = SPX 09:30 bar open. L30 / H30 = low / high of the 09:30–09:59 bars. C10 = close of the 09:59 bar.
+  LONG if L30 ≥ O − 3 AND C10 ≥ O + 10 → entry C10, exit close of the 15:55 bar. Mirror SHORT if H30 ≤ O + 3 AND C10 ≤ O − 10.
+  pts = signed move. PASS if n ≥ 6, hit ≥ 60 %, mean > +5, and mean > the same days' signed "first-30-min direction" control
+  (sign(C10 − O) for ALL days with |C10 − O| ≥ 10, same entry/exit) by > 3. Related: N11 (30-min opening-range break) and N6 —
+  this asks only whether an opening drive that never looked back keeps going.
+
+N57 — unusual "new positions" flags tally by 11:00 → rest of day. Zip days, app code (core/unusual.py, UN.detect with the
+  tab default p = UN.DEF with drop_mid True, drop_cross True, 'single-leg', walk-forward cut-offs from the PREVIOUS sessions'
+  baselines exactly as n16.py). net = (# new flags with new_bull > 0) − (# with new_bull ≤ 0) whose ts is 09:30–10:59 ET.
+  If |net| ≥ 3 → direction sign(net), entry SPX close of the 11:00 bar, exit 15:50 bar close. PASS if n ≥ 8, hit ≥ 60 %,
+  mean > +5 and mean > the "always long 11:00 → 15:50" control signed by the trade's side by > 3.
+
+N58 — late trend with money → follow into the close. Lean days reaching 15:55. At the 14:00 bar: x = (C14 − day low so far) /
+  (day high so far − day low so far) using 09:30–14:00 bars; M = cumulative 0DTE single-leg (sb − sr) 09:30–14:00 (money_frame).
+  LONG if x ≥ 0.85 AND M > 0; SHORT if x ≤ 0.15 AND M < 0 → entry C14, exit 15:55 bar close. PASS if n ≥ 8, hit ≥ 60 %,
+  mean > +3, and mean > the price-only version (same x thresholds, no money condition) by > 2. Related: N38 is the late-day
+  FADE at 15:30 (failing forward); this is the follow version, earlier, with a money filter.

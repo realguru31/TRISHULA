@@ -1,0 +1,8 @@
+17 Dec (6 checkpoints) median rho by family: {'naive': -0.46, 'opening': -0.26, 'signed all': 0.09, 'single-leg': 0.31}
+by mode {'Aggregate': -0.49, 'Per-strike': 0.09}
+best                                                  cfg   rho        fam      mode
+single-leg|0+1DTE+book.35|OI + Volume|0.05|Aggregate -0.83 single-leg Aggregate
+  opening|0DTE+book1|OI (opening book)|1.0|Aggregate -0.77    opening Aggregate
+  single-leg|0DTE+book.35|OI + Volume|0.05|Aggregate -0.77 single-leg Aggregate
+default                                                    cfg   rho   fam      mode
+naive|0DTE+book.35|Vol else OI (legacy)|0.25|Aggregate -0.49 naive Aggregate
