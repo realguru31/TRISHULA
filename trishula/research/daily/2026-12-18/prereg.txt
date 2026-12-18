@@ -1,0 +1,15 @@
+Pre-registration, daily run 18 Dec 2026 — written 16:51 ET BEFORE n59n61.py is written or any of these numbers is looked at.
+Data: state/lean/*.json on trishula-state (25 RTH days 5 Nov – 17 Dec; SPX 1-min bars labelled by start minute, close(t) = close of bar t).
+18 Dec has NO lean file / zip (recorder did not run); its Yahoo bars were already seen this run, so 18 Dec values are listed as "seen" only.
+Cost 0.5 pt per round trip on every trade. Walk-forward: nothing is fitted; all thresholds are fixed here.
+
+N59 close-location carry. Day d-1 (previous lean day, only if it is the previous trading day): x = (close(15:59) - low)/(high - low) over 09:30-15:59.
+  x >= 0.85 -> LONG close(09:31) -> close(10:30) on day d;  x <= 0.15 -> SHORT; else no trade.
+  Control: always long 09:31 -> 10:30 on every scoreable day.  PASS = n >= 8, hit >= 60 %, mean > 0 and mean > control mean.
+N60 0DTE / 1DTE single-leg money disagreement. At 11:00: N0 = sum(sl_bull - sl_bear) g=0 over 09:30-10:59, N1 = same for g=1.
+  If sign(N0) != sign(N1) and |N1| >= 25 % of |N0| -> follow the 1DTE side, close(11:00) -> close(15:50). (Relation: N26, 1DTE first-hour
+  money alone, FAILED; this tests only the disagreement days.)  Control: always long 11:00 -> 15:50 on all days.
+  PASS = n >= 8, hit >= 60 %, mean > 0 and mean > control mean.
+N61 15-min opening-range breakout. OR = high/low of bars 09:30-09:44. First bar from 09:45 to 11:59 whose CLOSE is beyond OR high (long) or
+  OR low (short) -> enter at that close, exit close 60 min later (one trade per day, first break only).
+  Control: same day, same entry minute, always long (60 min).  PASS = n >= 15, hit >= 55 %, mean > 0 and mean > control mean.
