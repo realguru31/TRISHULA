@@ -2563,3 +2563,61 @@ Decisions for the user (each needs APPROVE):
     15 + 16 + 17 Dec; data only) **and add core/data/skewbot_taught_track.json**. Same request as §38 / §39, one day longer.
 (2) The three leads past 15 days (S6 fewer 15/20, unusual new dm ON 12/17, Terrain default 13 days) are all already the defaults — no
     default change is proposed.
+
+## §41 · 18 Dec — daily research run #19 (scheduled; scoring only, nothing in the app changed)
+**Data: NOTHING WAS RECORDED FOR 18 DEC (second time, after 10 Dec).** Checked 16:50–17:10 ET: **no release data-2026-12-18 at all**
+(gh api → 404; the release is normally created by the 12:00 copy — on 14–17 Dec at ≈ 12:00 ET), **no ship_log entry for 18 Dec** (last
+entries 17 Dec close / close#2 OK, 16:11 ET; not even a FAILED attempt), **no state/lean/2026-12-18.json, no state/unusual/2026-12-18_*.json,
+and state/skewbot/2026-12-18.json was NOT written.** No TRISHULA commit of any kind on trishula-state since 17 Dec 16:12 ET.
+status.json lives only in the zips, so rss / container / prints / mem_log / started for today cannot be seen.
+Likely cause (inference from commit times only — bb_history.json was NOT read, per 8 Dec): the separate SPX BB app's once-a-minute commits
+have **one gap, 08:17 → 09:40 ET today** (otherwise unbroken 17 Dec 16:00 → 18 Dec 16:48). That looks like a platform restart around
+08:17 ET; the BB app came back at 09:40, **the TRISHULA recorder did not** — it only starts when someone loads the TRISHULA page
+(§36: get_recorder() inside st.cache_resource). main has no commit since 17 Dec 15:27 ET (SPX BB v0.53.3), so no deploy caused it, and
+the 17 Dec close status (uptime since 23:34 16 Dec) shows that deploy did not restart TRISHULA. **This is the same failure as 10 Dec;
+the §36 keep-alive request (open TRISHULA before 09:30 ET, or APPROVE a small scheduled page load ≈ 09:00 ET) is still open.**
+Market (Yahoo ^GSPC 1-min, the only source today; research/daily/2026-12-18/spx1m_yahoo_20261218.csv): prev close 7196.60 · open 7199.26
+(gap +2.7) · **low 7181.06 at 09:34** · ramp to **high 7317.13 at 12:27** · flat 7290–7310 all afternoon · close (15:59 bar) 7302.84,
+official ≈ 7301.33 (**+104.7, +1.5 %**), range 136.1. Third-Friday (December quad-witching) session — the recorder missed it, and the
+morning trend leg with it. Second strong up day in a row (17 Dec +3.2 %).
+**No SPX BB item was read or scored (user, 8 Dec).** H4/H5/H6/AM-calls and the call log stay dropped (user APPROVE 9 Dec).
+Screenshots: research-screens still holds only 2026-12-11 and 2026-12-14 (both scored) → **no screenshots**.
+App code = origin/main, TRISHULA v0.52.0 (unchanged). Scripts / prereg / outputs: research/daily/2026-12-18/ (prereg.txt written 16:51 ET
+and committed before n59n61.py was written; fwd_price.py reads the Yahoo CSV). Days unchanged: lean 25 (5 Nov – 17 Dec), zips 17.
+
+What could NOT be scored today (no tape, no money, no chain): Lean A/B/D/E + null + neighbourhood, M1, F2, F3, N29, N33, DT v2 / S1–S7,
+extremes, unusual flags, cost baseline, ES flow, Terrain (H1/H2/H3, screenshot sweep), Volland as written (and tuned, H7–H9),
+SkewBot as written / as taught (and tuned, H10/H11). **Every cumulative figure stays exactly as in §40.** Consequences:
+- Rule A: forward check already FAILED on 14 Dec; A stays at the 90th pctile (25 days) — not on the APPROVE list.
+- S6 "fewer" (15/20) and unusual new dm ON (12/17) — unchanged; both already defaults.
+- Terrain default H1: unchanged (rho −0.18, shuffle p 0.002, 8/13 days).
+- **Volland guide track / SkewBot written + taught tracks: no 18 Dec rows (none exist)**; the branch copies still end 17 Dec.
+- **SkewBot averages:** no 18 Dec profile → SB.base_window's 15-session window is unchanged for the next recorded day (still non-provisional).
+- Unusual cut-offs: no 18 Dec baseline → the next day uses the same non-thin days as 17 Dec plus 17 Dec itself.
+
+a) LEAN — price-only forward items (Yahoo 1-min bars):
+   **N37(b) forward day 8: WRONG** — prev close → 10:00 = +21.1 → SHORT 15:30 (7297.35) → close (7302.84) = **−5.5**.
+     Forward **3/8, −26.7**. Verdict after ≥ 10 forward days (two more recorded or Yahoo-scoreable days).
+   **N38 forward day 7: WRONG** — 15:30 at x = 0.855 of the 09:30–15:29 range (≥ 0.85) → SHORT → **−5.5** (control always-long +5.5).
+     Forward **1/6, −92.9**. Six of seven forward signals went with the trend into the close; N38 is close to a fail already.
+   F2 / F3 / N29 / N33 / Rule A / M1: need money → not scored (F2 8/13, F3 5/9, N29 4/7, N33 2/5 unchanged).
+b)–f) Not scored (no zip) — see above.
+g) NEW IDEAS (prereg.txt, 16:51 ET; lean files only; 18 Dec seen → never in a verdict, listed as "seen"). Note on the data: the 6 Nov
+   lean file has no 6 Nov bars of its own (the v0.24.1 mislabel), so it drops out, as LN.rth_minutes does; 17 Nov is partial (259 RTH min).
+   **N59 close-location carry (prev day closed ≥ 0.85 / ≤ 0.15 of its range → follow 09:31 → 10:30): TOO FEW** — 3 trades (prev day
+     needed full: < 380 RTH-min days skipped as a range source, a check added in coding, not in the prereg — without it, the same 3):
+     23 Nov short −59.8 · 15 Dec short +55.9 · 16 Dec short +5.1 → hit 67 %, mean +0.4 vs control always-long −4.7 (n 25). 18 Dec (seen):
+     17 Dec closed at x 0.99 → LONG → +51.7.
+   **N60 0DTE / 1DTE money disagreement at 11:00 → follow 1DTE to 15:50: TOO FEW** — 2 days (9 Dec −38.8, 11 Dec −24.9), both wrong.
+     The two expiries almost always agree in sign by 11:00 (2 disagreements in 20 days) — the condition is rare, not informative.
+   **N61 15-min opening-range breakout → 60 min: FAIL** — 24 days · **hit 50 %** (needs ≥ 55 %) · mean +1.2 (control always-long
+     −16.5) · sum +29.9, of which 5 Nov alone is +134.4 (without it −104.5). 18 Dec (seen): first break 09:45 up → +47.9.
+   None goes forward as a candidate.
+Verdict: nothing in the app changes, and **18 Dec adds no data to any track** — the recorder was not running (no release, no ship_log,
+no lean / unusual / skewbot file). Forward tallies: N37(b) 3/8 (−26.7) · N38 1/6 (−92.9); all money/chain-based tallies paused at §40.
+New today: N59 too few, N60 too few, N61 fail.
+Decisions for the user (each needs APPROVE; unchanged from §40):
+(1) Refresh main's core/data/volland_guide_track.json, volland_alerts_track.json and skewbot_written_track.json from the research branch
+    (adds 15 + 16 + 17 Dec) and add core/data/skewbot_taught_track.json — data only.
+(2) **Recorder keep-alive** (open TRISHULA before 09:30 ET, or a small scheduled page load ≈ 09:00 ET) — two full sessions (10 + 18 Dec)
+    are now lost because nobody loaded the page after a restart.
