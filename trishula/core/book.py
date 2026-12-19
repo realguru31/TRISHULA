@@ -344,6 +344,31 @@ def key_levels_lines(rows, spot, strad_now, WHT, BULL, BEAR, CYAN, DIM, WARN, re
             return " ·TRADED THROUGH" if _hi > p + 2 else (" ·TESTED" if _hi >= p - 2 else "")
         return " ·TRADED THROUGH" if _lo < p - 2 else (" ·TESTED" if _lo <= p + 2 else "")
 
+    # v0.54.0 one-line summary in VolSignals' daily-TLDR shape (user APPROVE 19 Dec): tests · if lost → next range · else balance
+    def _tl():
+        def sh(x):                                   # 6865 → "65" when it shares the hundreds with the test it follows
+            return k(x)
+        p = []
+        if ups:
+            p.append(f"UP test {k(ups[0]['peak'])}")
+        if dns:
+            p.append(f"DN test {k(dns[0]['peak'])}")
+        if ups:
+            nx = ups[1]["peak"] if len(ups) > 1 else None
+            a = au[0]["peak"] if au else None
+            p.append(f"above {sh(ups[0]['peak'])} → " + (f"{k(ups[0]['peak'])}–{k(nx)}" if nx else "open")
+                     + (f" (bal {k(a)})" if a else ""))
+        if dns:
+            nx = dns[1]["peak"] if len(dns) > 1 else None
+            a = ad[0]["peak"] if ad else None
+            p.append(f"lose {sh(dns[0]['peak'])} → " + (f"{k(nx)}–{k(dns[0]['peak'])}" if nx else "open")
+                     + (f" (bal {k(a)})" if a else ""))
+        tests = [x for x in p if " test " in x]
+        br = [x for x in p if "→" in x]
+        tail = f"else balance {k(bal['peak'])}" if bal else "else no balance"
+        return ["TLDR · " + " · ".join(tests + [tail])] + (["TLDR ↳ " + " · ".join(br)] if br else [])
+    for _t in _tl():
+        L.append((_t, CYAN, 12, True))
     L.append((f"  range: spot {k(s0)} ± {S:,.0f} (1× straddle) = {k(s0 - S)}–{k(s0 + S)}", DIM, 10, False))
     n, f = lv.get("nstrikes", 0), lv.get("flips", 0)
     if n:
@@ -609,7 +634,7 @@ def method_card_jpg(lines, simple=True):
     _cut = next((k for k, t in enumerate(_L) if str(t[0]).startswith("Reject a test")), len(_L) - 1)
     _L = _L[:_cut + 1]
     if simple:
-        _keep = ("KEY LEVELS", "PREVIEW", "LOCKED", "BALANCE", "NO BALANCE", "UPSIDE", "DOWNSIDE", "Cross ", "Reject a test")
+        _keep = ("KEY LEVELS", "PREVIEW", "LOCKED", "TLDR", "BALANCE", "NO BALANCE", "UPSIDE", "DOWNSIDE", "Cross ", "Reject a test")
         _L = [t for t in _L if any(str(t[0]).lstrip().startswith(k) for k in _keep)]
         _L = [(str(t[0]).replace(" ·standing", "").replace(" ·today-only", ""), t[1], t[2], t[3]) for t in _L]
     _css = {"k": "#111111", "g": "#1a8f3c", "r": "#c62828", "d": "#666666", "y": "#8a6d00", "c": "#0a7c8c"}

@@ -3,6 +3,16 @@
 Semantic versioning: MAJOR.MINOR.PATCH. The running version is shown in the app's
 status bar, every tab footer, and the Recorder diagnostics panel.
 
+## v0.54.0 + SPX BB v0.53.4 — 2026-12-19 · Book TLDR line + FOMC / opex calendar markers (user APPROVE 19 Dec, VolSignals Pro study)
+- VS3D Book card: two TLDR lines under the header in VolSignals' daily-summary shape —
+  "TLDR · UP test 6,865 · DN test 6,840 · else balance 6,855" and
+  "TLDR ↳ above 6,865 → 6,865–6,880 (bal 6,875) · lose 6,840 → 6,820–6,840 (bal 6,825)". Same locked levels, no new logic.
+- Calendar line (gold) next to the Book card / Method card and under the SPX BB market clock: today's FOMC (14:00 ET),
+  the day after FOMC (bigger S&P move than FOMC day 20 of 32 meetings 2023–26, 6 of 8 in 2026), monthly opex (AM
+  settlement from the opening prints; quarterly = quad witching; XYLD call pick 11:00, selling ~11:30–13:30); otherwise the
+  next event within 7 days. FOMC 2027 = the Fed's revised schedule of 12 Nov 2026 (27 Jan, 17 Mar, 28 Apr, 9 Jun, 28 Jul,
+  15 Sep, 17 Nov; the October meeting has no policy decision).
+
 ## v0.53.0 — 2026-12-19 · Flow view: sized prints, cumulative line + band, flips, saved-day replay (user APPROVE 19 Dec)
 - VS3D ▸ OrderFlow has a page switch at the top: "Delta map" (unchanged, default) | "Flow" (new).
 - Flow = single-leg 0DTE SPX prints at the bid/ask (mid dropped), RTH, valid · bullish = calls bought / puts sold,

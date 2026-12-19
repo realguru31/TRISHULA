@@ -648,6 +648,7 @@ def _live(trk: BB.Tracker):
         try:                                         # v0.52.1: the clock shows even before the first edges (pre-market)
             st.markdown(f"<div style='font-size:1.05em;font-weight:600;color:#e6edf3'>{EX.clock_text(now_et())}</div>",
                         unsafe_allow_html=True)
+            _cal_line()
         except Exception:                            # noqa: BLE001
             pass
         st.info("waiting for quotes on this expiry… (the full strike set subscribes when the recorder starts)")
@@ -679,6 +680,7 @@ def _live(trk: BB.Tracker):
         try:                                         # v0.52.0 (user 16 Dec): market clock above the sold strikes
             st.markdown("<div style='margin:2px 0 4px;font-size:1.05em;font-weight:600;color:#e6edf3'>"
                         f"{EX.clock_text(now_et())}</div>", unsafe_allow_html=True)
+            _cal_line()
             st.markdown(_decay_line(trk), unsafe_allow_html=True)
         except Exception:                            # noqa: BLE001
             pass
@@ -882,6 +884,13 @@ def _decay_line(trk) -> str:
             f"straddle ${r['p']:,.2f} ({r['frac']:.0%}) · usual ${p0 * u.at[m, 'med']:,.2f} ({u.at[m, 'med']:.0%}) · "
             f"<b style='color:{VCOL[v]}'>{v.upper() or '—'}</b> <span style='color:#8b949e'>· {n} sessions</span></div>")
 
+
+
+def _cal_line():
+    """v0.54.0: FOMC / day-after / monthly-opex marker under the clock (user APPROVE 19 Dec)."""
+    t = EX.calendar_text(now_et())
+    if t:
+        st.markdown(f"<div style='font-size:.95em;font-weight:600;color:#f5c542'>{t}</div>", unsafe_allow_html=True)
 
 def _straddle_page(trk):
     BD.archive_finished(trk)

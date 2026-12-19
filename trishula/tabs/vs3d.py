@@ -37,6 +37,18 @@ SUBTABS = ["VS3D (combined)", "Book (by strike)", "Terrain (gradient)", "Interva
 
 
 # ── controls ─────────────────────────────────────────────────────────────
+
+def _cal():
+    """v0.54.0 FOMC / day-after / monthly-opex marker (core/expiry.calendar_text)."""
+    try:
+        from core import expiry as _EX
+        from core.timeutil import now_et as _now
+        t = _EX.calendar_text(_now())
+        if t:
+            st.markdown(f"<div style='font-size:.95em;font-weight:600;color:#f5c542'>{t}</div>", unsafe_allow_html=True)
+    except Exception:                                    # noqa: BLE001
+        pass
+
 def _expiries(rec, ctl):
     exps_all = rec.all_exps or [str(e) for e in rec.exps]
     n = int(st.session_state.get("vs_nexp", 1))
@@ -642,6 +654,7 @@ def render(rec, ctl, ts_ms=None):
                     with k2:
                         if bk["card"][0]:
                             st.caption(bk["card"][0])
+                        _cal()
                         if bk["div"]:
                             st.caption(f"⚡ Δ-book divergence — {bk['div']}")
                         for n in notes:
@@ -727,6 +740,7 @@ def render(rec, ctl, ts_ms=None):
                     _render_strip(rd["strip"])
                     if rd["hdr"]:
                         st.caption(rd["hdr"])
+                    _cal()
                     _img(rd["card"], "METHOD card — right-click copy, or download")
                 with b:
                     st.download_button("⬇ card", rd["card"], file_name=f"method_card_{dt.date.today()}.png",

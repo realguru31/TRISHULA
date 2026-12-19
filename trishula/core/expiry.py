@@ -132,3 +132,62 @@ def clock_text(now: dt.datetime) -> str:
     if k["state"] == "pre":
         return f"⏱ opens in {hm((k['open'] - now_).total_seconds())} (09:30 ET) · closes {k['close']:%H:%M} ET"
     return f"⏱ closed · next open {k['next_open']:%a %d %b} 09:30 ET"
+
+
+# ── v0.54.0 calendar markers (user APPROVE 19 Dec, from the VolSignals Pro commentary) ────────────────────────────────
+# FOMC policy-decision days (statement 14:00 ET). 2027 = the Fed's REVISED schedule of 12 Nov 2026: the 26–27 Oct 2027
+# meeting is a strategy meeting with no policy decision, and November 16–17 replaces December.
+FOMC_DAYS = {dt.date(2026, 12, 9),
+             dt.date(2027, 1, 27), dt.date(2027, 3, 17), dt.date(2027, 4, 28), dt.date(2027, 6, 9),
+             dt.date(2027, 7, 28), dt.date(2027, 9, 15), dt.date(2027, 11, 17)}
+
+
+def _next_trading(d: dt.date, listed) -> dt.date:
+    n = d + dt.timedelta(days=1)
+    for _ in range(14):
+        if _is_trading(n, listed):
+            return n
+        n += dt.timedelta(days=1)
+    return n
+
+
+def monthly_opex(year: int, month: int, listed=None) -> dt.date:
+    """Third Friday; the trading day before it when that Friday is a holiday."""
+    d = dt.date(year, month, 15)
+    d += dt.timedelta(days=(4 - d.weekday()) % 7)
+    listed = _trading_days() if listed is None else listed
+    while not _is_trading(d, listed):
+        d -= dt.timedelta(days=1)
+    return d
+
+
+def events(d: dt.date) -> list[str]:
+    """What the session `d` carries: FOMC day · the day after FOMC · monthly / quarterly opex."""
+    listed = _trading_days()
+    out = []
+    if d in FOMC_DAYS:
+        out.append("FOMC 14:00 ET · press conference 14:30")
+    prev = [f for f in FOMC_DAYS if f < d and _next_trading(f, listed) == d]
+    if prev:
+        out.append("day after FOMC · bigger move than FOMC day 20 of 32 times 2023–26 (6/8 in 2026)")
+    if d == monthly_opex(d.year, d.month, listed):
+        q = " · quarterly (quad witching)" if d.month in (3, 6, 9, 12) else ""
+        out.append("monthly opex · AM settlement from the opening prints (SOQ), not the open"
+                   + q + " · XYLD picks next month's call 11:00, sells ~11:30–13:30 (VolSignals)")
+    return out
+
+
+def calendar_text(now: dt.datetime) -> str:
+    """One line: today's events, else the next one within 7 calendar days."""
+    now_ = _to_et(now) or now
+    d = now_.date()
+    ev = events(d) if _is_trading(d, _trading_days()) else []
+    if ev:
+        return "📅 TODAY · " + " | ".join(ev)
+    for i in range(1, 8):
+        n = d + dt.timedelta(days=i)
+        if _is_trading(n, _trading_days()):
+            e = events(n)
+            if e:
+                return f"📅 {n:%a %d %b} · " + e[0].split(" · ")[0]
+    return ""
