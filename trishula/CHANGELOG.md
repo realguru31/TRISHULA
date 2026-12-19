@@ -3,6 +3,24 @@
 Semantic versioning: MAJOR.MINOR.PATCH. The running version is shown in the app's
 status bar, every tab footer, and the Recorder diagnostics panel.
 
+## v0.53.0 — 2026-12-19 · Flow view: sized prints, cumulative line + band, flips, saved-day replay (user APPROVE 19 Dec)
+- VS3D ▸ OrderFlow has a page switch at the top: "Delta map" (unchanged, default) | "Flow" (new).
+- Flow = single-leg 0DTE SPX prints at the bid/ask (mid dropped), RTH, valid · bullish = calls bought / puts sold,
+  bearish = calls sold / puts bought:
+  · main chart: time × strike (±1 % of spot), last 30 / 60 / 90 min or the day; tier 1 (default ≥ $15K) green / red,
+    tier 2 (default ≥ $50K) dodger blue / magenta, both thresholds on screen; dot area ∝ premium; white SPX line.
+  · tier-2 bullish vs bearish premium over 5 min (where the flip shows) · time & sales (strike, premium, BULLISH/BEARISH).
+  · cumulative tier-1 net premium since 09:30 with a band — 30-min z ± 1.4 (default), 60-min z, session z or past days
+    10–90 %; beyond the band in blue (above) / magenta (below); SPX faint on the right axis.
+  · flip: a tier-2 bearish burst making the lows, then tier-2 bullish takes over within 15 min near the hour's low after a
+    ≥ 10-pt drop (mirror at highs). Counts only when the cumulative line is beyond the band against it: hollow ▲▼ at the
+    flip, solid ▲▼ when the line is back inside the band. Causal — each flip uses data up to its own minute only.
+  · refresh Live (5 s) / 15 / 30 / 60 s. Today follows the page's replay player; saved days (1–17 Dec seeded, each later
+    session saved after the close to the state branch flowdays/<day>.json) have their own slider, ±1 / ±5 min and play.
+- Research behind the flip (9 sessions 1–17 Dec, in-sample): counted flips 15 Dec 13:42 L, 16 Dec 11:10 L (the day's low),
+  13:56 S, 15:03 S — 3 of 4 right 60 min after the line came back inside the band; the 14 Dec trend-day longs were inside
+  the band (ignored). Settings locked; scored forward.
+
 ## SPX BB v0.53.3 — 2026-12-17 · both model charts show the live SPX line
 - v0.53.2 drew the put chart's live SPX line on the chart's right edge when SPX rose (and the call chart's on its left edge
   when SPX fell), so it looked stuck. Both charts now keep ~0.15 % of room on the spot side.

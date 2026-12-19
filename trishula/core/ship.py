@@ -332,6 +332,13 @@ class AutoShip:
                                             done.add((today, "skewbot"))
                                     except Exception:    # noqa: BLE001
                                         pass
+                                if (today, "flowdays") not in done:    # v0.53.0: Flow view saved day (replay)
+                                    try:
+                                        from . import flowview as FV
+                                        if FV.save_day(self.rec, today):
+                                            done.add((today, "flowdays"))
+                                    except Exception:    # noqa: BLE001
+                                        pass
                                 if (today, "unusual") not in done:     # v0.44.0: unusual-flag baseline + score
                                     try:
                                         from . import unusual as UN
