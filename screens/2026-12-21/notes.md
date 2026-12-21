@@ -14,3 +14,15 @@ RIGHT (ours, Terrain, Gamma): OI + Volume · Aggregate (guide-spec §2) · Signe
 Score tonight: every sign source (naive / signed all / single-leg / opening book) × weightings, at 08:54 ET, vs BOTH his
 panels; report whether a sign flip alone explains it, the zero boundary (his ~7,345 nose at 13:00, ~7,310 / 7,395 at
 the close) and his close pocket ~7,350.
+
+## 2nd shot 09:36 ET (RTH open) — same Terrain settings as above (single-leg tape, OI+Volume, Aggregate, vw 0.05, book OFF, P95, Power 0.4)
+Dan's clock "21.12.2026, 9:36:00 GMT-5" = ET. SPX 7,351.78, straddle $35.00. His window is RTH 10:00 → 16:00, 1m.
+- His Gamma 0DTE: RED (−γ) from ~7,320 up to ~7,405 across the whole session (spot inside the red); zero line on the
+  bottom side rising from ~7,290 (10:00) to ~7,322 (13:30–14:30) then easing to ~7,315; GREEN below it; thin green above
+  ~7,405; green pocket at the close ~7,340–7,355. Magenta lines 7,386.78 / 7,316.78.
+- His Charm Total Position: GREEN background; RED wedge whose nose is ~7,345 at 10:00, widening to ~7,290–7,385 at the
+  close; green pockets inside at the close ~7,340–7,355 and ~7,375–7,385.
+- Ours (Gamma): RED background; GREEN wedge from spot (~7,330–7,360 at 09:36) widening to ~7,300–7,425 at the close; red
+  pockets at the close ~7,300–7,310 and ~7,345–7,365. "≈ +0 minis/$1 @spot".
+→ Inverse of his Gamma again (his red band around spot vs our green wedge; his green below 7,320 vs our red), and our
+  wedge geometry looks like his CHARM wedge with the colours flipped. Two shots, same inversion → check sign source first.
