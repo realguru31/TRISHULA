@@ -26,3 +26,17 @@ Dan's clock "21.12.2026, 9:36:00 GMT-5" = ET. SPX 7,351.78, straddle $35.00. His
   pockets at the close ~7,300–7,310 and ~7,345–7,365. "≈ +0 minis/$1 @spot".
 → Inverse of his Gamma again (his red band around spot vs our green wedge; his green below 7,320 vs our red), and our
   wedge geometry looks like his CHARM wedge with the colours flipped. Two shots, same inversion → check sign source first.
+
+## 3rd shot 13:30 ET — Dan switched to a GOLD / BLUE palette (sign mapping not confirmed by the user yet)
+Dan's clock "21.12.2026, 13:30:00 GMT-5" = ET. SPX 7,333.92, straddle $12.00. Magenta lines 7,345.92 / 7,321.92.
+- His Gamma 0DTE: GOLD almost everywhere; a BLUE tongue starting ~12:50 at spot and running flat to the close between
+  ~7,322 and ~7,346 (its zero lines sit on his 7,321.92 / 7,345.92 lines); blue in the top right above ~7,410 from ~14:30;
+  a black (≈0) hole ~7,295–7,310 at 11:00–11:30; blue solid lines (his max/min) ~7,385 rising to ~7,415 and ~7,300.
+- His Charm Total Position: BLUE region above spot (nose ~7,325 at 10:15, widening to ~7,345–7,385 by the close, top edge
+  ~7,395 at 16:00); GOLD below ~7,330 and above ~7,395; blue specks at the close ~7,350, ~7,315, ~7,280.
+- Ours (Gamma; user now has volume weight 0.10, else as before): RED background; green bands in the projection
+  ~7,380–7,420, ~7,345–7,355 (narrow), ~7,290–7,305 (narrow) and ~7,265–7,285; "≈ −6 minis/$1 @spot"; orange
+  ridge ~7,325–7,330. Charm panel header: "flip 7321 · ≈ 7,612 minis/5min" — our charm zero line 7,321 ≈ his 7,321.92 line
+  and his charm blue/gold boundary near spot at 12:00–13:30.
+Score: charm zero line vs his (looks matched today), gamma tongue 7,322–7,346 vs our bands, and both colour mappings
+(gold = + or −) until the user confirms his palette.
