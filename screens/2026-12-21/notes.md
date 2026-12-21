@@ -40,3 +40,7 @@ Dan's clock "21.12.2026, 13:30:00 GMT-5" = ET. SPX 7,333.92, straddle $12.00. Ma
   and his charm blue/gold boundary near spot at 12:00–13:30.
 Score: charm zero line vs his (looks matched today), gamma tongue 7,322–7,346 vs our bands, and both colour mappings
 (gold = + or −) until the user confirms his palette.
+USER 13:37 ET: "yellow is red" → in Dan's gold/blue palette GOLD = red = −γ (amplifying) / dealers SELL (charm),
+BLUE = green = +γ (suppressive) / dealers BUY (charm). So at 13:30 his Gamma = −γ almost everywhere (matches our red
+background) with a +γ PIN CHANNEL at spot ~7,322–7,346 to the close (ours: red there; our thin +γ band 7,345–7,355 sits
+on its top edge). Score the 13:30 shot with this mapping.
