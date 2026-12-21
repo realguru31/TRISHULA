@@ -332,6 +332,13 @@ class AutoShip:
                                             done.add((today, "skewbot"))
                                     except Exception:    # noqa: BLE001
                                         pass
+                                if (today, "ladderdays") not in done:  # v0.55.0: Ladder saved day (replay)
+                                    try:
+                                        from . import ladder as LDR
+                                        if LDR.save_day(self.rec, today):
+                                            done.add((today, "ladderdays"))
+                                    except Exception:    # noqa: BLE001
+                                        pass
                                 if (today, "flowdays") not in done:    # v0.53.0: Flow view saved day (replay)
                                     try:
                                         from . import flowview as FV

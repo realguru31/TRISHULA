@@ -365,13 +365,17 @@ def add_extremes(fig, ev_t, view, a, last=None, rowcol=None):
                                   "<extra></extra>", **kw)
 
 def render(rec):
-    page = st.segmented_control("orderflow page", ["Delta map", "Flow"], default="Delta map", key="of_page",
+    page = st.segmented_control("orderflow page", ["Delta map", "Flow", "Ladder"], default="Delta map", key="of_page",
                                 label_visibility="collapsed",
                                 help="v0.53.0 Flow = sized prints as they trade (tier 1 / tier 2), cumulative line + band, "
                                      "flips at lows / highs, saved-day replay") or "Delta map"
     if page == "Flow":
         from tabs import flow as FLT
         FLT.render(rec, getattr(rec, "ts_ms", None))
+        return
+    if page == "Ladder":                                 # v0.55.0 live gamma ladder (user APPROVE 21 Dec)
+        from tabs import ladder as LDT
+        LDT.render(rec, getattr(rec, "ts_ms", None))
         return
     rec = getattr(rec, "_rec", rec)
     st.caption("OrderFlow — options delta at the SPX price where it traded (OFL Delta Map idea with options delta): "

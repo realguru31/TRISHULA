@@ -3,6 +3,22 @@
 Semantic versioning: MAJOR.MINOR.PATCH. The running version is shown in the app's
 status bar, every tab footer, and the Recorder diagnostics panel.
 
+## v0.55.0 — 2026-12-21 · OrderFlow ▸ Ladder: live 0DTE gamma ladder (user APPROVE 21 Dec, after the Nightglass replays)
+- VS3D ▸ OrderFlow page switch is now Delta map | Flow | Ladder (Delta map still the default).
+- 0DTE net gamma rebuilt every 5 min from the chain snapshots: sign × Γ × (OI + 0.1 × today's volume) × 100 × S² × 1 %.
+  Sign switch: naive (default; calls +, puts −), single-leg tape, all-prints tape (dealer = −customer net ÷ total; legs
+  with no prints naive × 0.2). Built causally, one frame per 5 min, live and in replay.
+- Named levels within ±1.5 % of spot: ★ King (biggest |γ|), Ceiling (biggest above), Floor (biggest below), Flip (net-γ
+  zero nearest spot). A level moves only when a new strike beats the old by 10 % on two frames in a row. Their paths are
+  step lines through the day; the first levels stay as faint dotted lines.
+- Price × time heatmap (green = dealers long γ / calmer, red = short γ / faster; each column scaled at its own time, so
+  the past never repaints), the latest column carried to 16:00 dimmed, SPX line; net γ by strike with « » for strikes
+  that changed in the last 15 min; a plain read: calmer / fast and distance to the flip, King size + touch odds by 16:00
+  (from ATM vol — a reference, not tested), "if Floor breaks → next", "above Ceiling → next".
+- Saved days for replay (slider, ±5 / ±15 min, play): seed core/data/ladder_days.parquet = 12 sessions 23 Nov–17 Dec in
+  all three signs; every later session saved after the close to the state branch ladderdays/<day>.json.
+- Check vs Nightglass 15 Dec (naive): King 6,950 at the open, 6,900 from ~10:20; at the close −$11.8 B vs their −$11.7 B.
+
 ## v0.54.0 + SPX BB v0.53.4 — 2026-12-19 · Book TLDR line + FOMC / opex calendar markers (user APPROVE 19 Dec, VolSignals Pro study)
 - VS3D Book card: two TLDR lines under the header in VolSignals' daily-summary shape —
   "TLDR · UP test 6,865 · DN test 6,840 · else balance 6,855" and
