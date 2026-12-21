@@ -1,0 +1,15 @@
+Pre-registration, daily run 21 Dec 2026 — written ≈ 17:05 ET BEFORE n62n64.py is written or any of these numbers is looked at.
+(21 Dec's lean/flow files were loaded only for the locked tracks — Flow view 2h and 2i — not for these rules.)
+Data: state/lean/*.json (26 RTH days 5 Nov – 21 Dec; no 10 + 18 Dec) and the Flow view days (seed 1–17 Dec + state/flowdays/2026-12-21).
+Cost 0.5 pt per round trip on every directional trade. Walk-forward: thresholds are fixed here; "prior days" = lean days before the day only.
+
+N62 quiet / loud open -> afternoon range (volatility, not direction). Q = high - low of bars 09:30-09:59. Prior days (>= 5): if Q <= 25th pct
+  of their Q -> predict range(12:00-15:59) BELOW the prior days' median of that range; if Q >= 75th pct -> predict ABOVE; else no call.
+  PASS = n >= 10 calls, hit >= 65 % (base rate 50 % by construction of the median), and both the quiet and the loud side >= 55 %.
+N63 last-hour-but-one 0DTE single-leg money -> last 25 min. net = sum(sl_bull - sl_bear), g = 0, bars 14:30-15:29. Follow sign(net):
+  enter close(15:30), exit close(15:55). Control: always long 15:30 -> 15:55 on the same days. Days that end before 15:55 are skipped.
+  PASS = n >= 15, hit >= 60 %, mean > 0 and mean > control mean.
+N64 tier-2 opening flow -> late morning. Flow view engine (core/flowview.minute_sums, thr 50 000): net tier-2 premium 09:30-09:59
+  (minutes 0-29). |net| >= $1M -> follow its sign, SPX 1-min close(10:00) -> close(12:00) (flow day px series). Control: always long
+  10:00 -> 12:00 on all flow days. PASS = n >= 8, hit >= 60 %, mean > 0 and mean > control mean. (Only 10 flow days exist -> likely
+  "too few"; kept so it can be scored forward as flow days accumulate.)

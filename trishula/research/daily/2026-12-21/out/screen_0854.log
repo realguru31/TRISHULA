@@ -1,0 +1,18 @@
+Gamma 0DTE valid 5208 pos share 0.66 neg share 0.22
+  his lines: {'MAX': {}, 'MIN': {}}
+  his zero crossings @10:00: []
+  his zero crossings @12:00: []
+  his zero crossings @13:30: [7335, 7383]
+  his zero crossings @15:30: [7321]
+Charm Total valid 5208 pos share 0.66 neg share 0.21
+  his lines: {'MAX': {}, 'MIN': {}}
+  his zero crossings @10:00: []
+  his zero crossings @12:00: []
+  his zero crossings @13:30: [7303, 7355]
+  his zero crossings @15:30: [7297, 7333, 7353, 7377]
+snapshot 2026-12-21 08:50:51.396000-05:00 spot 7340.383333333334 exps ['2026-12-21', '2026-12-22'] 2
+naive 260
+signed all 520
+single-leg 780
+opening 1040
+rows 1040
