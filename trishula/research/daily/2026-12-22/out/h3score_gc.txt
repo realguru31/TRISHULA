@@ -1,0 +1,27 @@
+== Gamma
+
+A MAX: n 6  line rev 83%  null 76%  diff +7%  CI [-7%, +30%]  days + 1/5
+              n  line  null
+day                        
+
+A MIN: n 12  line rev 67%  null 64%  diff +3%  CI [-15%, +16%]  days + 1/4
+              n  line  null
+day                        
+
+B MAX: n 11  line rev 73%  null 72%  diff +1%  CI [-8%, +5%]  days + 1/6
+              n  line  null
+day                        
+
+B MIN: n 12  line rev 67%  null 64%  diff +3%  CI [-15%, +16%]  days + 1/4
+              n  line  null
+day                        
+== Charm
+
+A MIN: n 2  line rev 50%  null 80%  diff -30%  CI [-73%, +13%]  days + 1/2
+              n  line  null
+day                        
+
+B MIN: n 44  line rev 57%  null 57%  diff -0%  CI [-17%, +14%]  days + 7/16
+              n  line  null
+day                        
+2026-12-22  1.0  0.00  0.00

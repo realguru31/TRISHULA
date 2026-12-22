@@ -1,0 +1,16 @@
+Pre-registration, daily run 22 Dec 2026 — written ≈ 17:05 ET BEFORE n65n67.py is written or any of these numbers is looked at.
+(22 Dec's close/open/high/low had been seen from Yahoo; none of these rules' inputs.)
+Cost 0.5 pt per round trip on every directional trade. Walk-forward: "prior days" = days before the scored day only (>= 5).
+
+N65 big-print call share, late morning -> afternoon. Flow view days (seed 1–17 Dec + state/flowdays non-thin; a day whose 10:00–11:59
+  print count is < 30 % of the prior days' median is excluded as a thin morning). Count of single-leg 0DTE prints >= $10K whose direction
+  is bullish (calls bought / puts sold) as a share of all such prints, 10:00–11:59 = share. Signal = share − median(share of prior days).
+  |signal| >= 0.05 -> follow sign, SPX close(12:00) -> close(15:50). Control: always long 12:00 -> 15:50 on the same days.
+  PASS = n >= 8, hit >= 60 %, mean > 0 and > control mean.
+N66 midday ATM IV drift -> afternoon range. Zip days with a chain at 12:00 and 13:00: ATM 0DTE iv (strike nearest spot, mean of call and
+  put iv, bid > 0 & ask > 0, snapshot nearest the minute within 3 min). d = iv(13:00) − iv(12:00). Prior days' median of d.
+  d > prior median -> predict SPX range 13:00–15:59 ABOVE the prior days' median of that range; else BELOW.
+  PASS = n >= 10, hit >= 65 %.
+N67 lunch autocorrelation regime -> early afternoon. Lean-file SPX 1-min closes, r = 1-min returns 11:30–12:59, a = lag-1
+  autocorrelation of r. a > 0 -> follow sign(close(13:00) − close(11:30)), a <= 0 -> fade it; position close(13:00) -> close(15:00).
+  Control: always long 13:00 -> 15:00. PASS = n >= 15, hit >= 58 %, mean > 0 and > control mean, and both regimes' mean > 0.

@@ -1,0 +1,9 @@
+checkpoints [12, 13, 14, 15] configs 400
+rho min -1.00 median 0.00 max 1.00
+{'naive': -0.8, 'opening': 0.0, 'signed all': -0.4, 'single-leg': 0.6}
+{'0+1DTE': 0.0, '0+1DTE+book.35': 0.0, '0DTE': 0.0, '0DTE+book.35': 0.0, '0DTE+book1': -0.1}
+{'OI (opening book)': -0.4, 'OI + Volume': 0.0, 'Vol else OI (legacy)': 0.0, "Volume (today's flow)": 0.0}
+{'0.05': 0.0, '0.25': 0.0, '1.0': 0.0}
+{'Aggregate': 0.0, 'Per-strike': -0.2}
+naive|0DTE+book.35|Vol else OI (legacy)|0.25|Aggregate [-0.8]
+single-leg|0DTE|OI + Volume|0.05|Aggregate [1.0]
