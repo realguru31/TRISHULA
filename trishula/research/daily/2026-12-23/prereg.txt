@@ -1,0 +1,28 @@
+23 Dec pre-registration (written ≈ 17:25 ET, BEFORE n68n70.py was written; committed before testing).
+What I had seen before writing: 23 Dec's Yahoo ^GSPC 1-min bars (open 7316.93, low 09:31, close at the high, +0.8 %), the 22 Dec
+bb_strad_days curve (2i only), and the COLUMN layouts of chain_snapshots / es1m / flowdays (no outcomes). None of the rules below
+can be scored on 23 Dec (nothing was recorded), so 23 Dec is in no verdict.
+ES 1-min has no volume column, so a futures-volume climax idea was dropped before writing.
+
+N68 — 0DTE / 1DTE ATM IV term structure at 10:30 → rest-of-day range (volatility call, not direction).
+  Days: zip days with a chain snapshot within 10 min before 10:30 and full SPX 1-min to 15:59 (thin / half days 4, 7, 11, 22 Dec out).
+  At the last snapshot ≤ 10:30: ATM strike = strike nearest spot that has both a call and a put with bid > 0 and ask > 0 and iv in
+  both the 0DTE and the next listed expiry (1DTE); iv0 = mean(call iv, put iv) at that strike for 0DTE, iv1 the same for the next
+  expiry. r = iv0 / iv1. Walk-forward: med_r = median r of all EARLIER qualifying days (≥ 4 earlier days needed); med_R = median
+  of earlier days' 10:30 → 16:00 SPX range (high − low of the 1-min bars from 10:30). Call WIDE if r > med_r, NARROW if r < med_r.
+  Right if WIDE and range > med_R, or NARROW and range < med_R.
+  PASS if ≥ 12 calls AND hit ≥ 65 %. Control: the share of days whose range > med_R (an always-WIDE caller); and the Spearman rho of
+  (r − med_r) vs (range − med_R).
+
+N69 — gross 0DTE flow climax at a session extreme → fade 30 min.
+  Days: flow days (core/flowview.load_day: seed 1–17 Dec + state flowdays) with thin false. Prints = single-leg 0DTE ≥ $10K
+  [sec, strike, cp, prem, dir]. G(m) = sum of prem of all prints in minute m (both directions). SPX = the day's 1-min closes px[m].
+  Candidate minute m in 10:00 ≤ m < 15:00 (m 30..329): G(m) ≥ the 99th percentile of G(0..m−1) (needs ≥ 30 earlier minutes) AND
+  px[m] ≥ max(px[0..m]) − 2 (at the high) → SHORT; or px[m] ≤ min(px[0..m]) + 2 (at the low) → LONG. Entry px[m], exit px[m+30].
+  After a trade the next one needs ≥ 30 min. pts = side × (px[m+30] − px[m]).
+  PASS if ≥ 15 trades AND hit ≥ 60 % AND mean > +2. Controls: always-long on the same windows; the mirror (follow) is −mean.
+
+N70 — largest single 0DTE print of the late morning → follow 60 min.
+  Days: flow days, thin false. Among prints with 09:45 ≤ sec/60 < 11:30 (m 15..119), take the one with the largest prem (first if
+  tied); side = its dir (+1 bullish: calls bought / puts sold; −1 bearish). m = its minute; entry px[m], exit px[m+60].
+  PASS if ≥ 12 days AND hit ≥ 60 % AND mean > +3. Control: always-long on the same windows. Reported, not registered: 120 min.
