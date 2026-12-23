@@ -1,0 +1,83 @@
+
+(1) straddle share left minus usual -> range check->16:00 (zip days with >= 3 earlier days)
+       day  chk    dev  left    rng    rr   fwd  rebuilt
+2026-11-24   60 -0.157 60.30  81.16 1.346 False    False
+2026-11-24   90 -0.139 56.70  81.16 1.431 False    False
+2026-11-24  120 -0.148 51.95  76.81 1.479 False    False
+2026-11-24  150 -0.186 44.60  67.07 1.504 False    False
+2026-12-01   60 -0.062 34.75  49.94 1.437 False    False
+2026-12-01   90 -0.093 29.80  30.57 1.026 False    False
+2026-12-01  120 -0.119 26.05  30.57 1.174 False    False
+2026-12-01  150 -0.105 24.20  28.60 1.182 False    False
+2026-12-02   60 -0.013 31.10  39.56 1.272 False    False
+2026-12-02   90 -0.097 24.50  32.69 1.334 False    False
+2026-12-02  120 -0.089 22.30  28.41 1.274 False    False
+2026-12-02  150 -0.109 18.90  28.21 1.493 False    False
+2026-12-03   60 -0.117 31.80  59.25 1.863 False    False
+2026-12-03   90 -0.073 29.15  40.94 1.404 False    False
+2026-12-03  120 -0.062 26.20  37.12 1.417 False    False
+2026-12-03  150 -0.068 22.35  37.12 1.661 False    False
+2026-12-04   60  0.136 44.80  70.66 1.577 False    False
+2026-12-04   90  0.136 39.85  70.66 1.773 False    False
+2026-12-04  120  0.050 32.35  70.66 2.184 False    False
+2026-12-04  150  0.051 28.75  67.01 2.331 False    False
+2026-12-07   60 -0.071 35.60  51.08 1.435 False    False
+2026-12-07   90  0.004 34.45  35.95 1.044 False    False
+2026-12-07  120  0.031 32.20  35.95 1.116 False    False
+2026-12-07  150  0.010 27.40  31.54 1.151 False    False
+2026-12-09   60  0.081 52.40 115.61 2.206 False    False
+2026-12-09   90  0.126 49.75 112.17 2.255 False    False
+2026-12-09  120  0.181 49.65 103.54 2.085 False    False
+2026-12-09  150  0.298 51.75 103.54 2.001 False    False
+2026-12-11   60 -0.134 48.10  61.78 1.284 False    False
+2026-12-11   90 -0.117 43.15  61.78 1.432 False    False
+2026-12-11  120 -0.102 39.30  61.78 1.572 False    False
+2026-12-11  150 -0.066 35.90  50.50 1.407 False    False
+2026-12-14   60 -0.173 30.20 130.36 4.317 False    False
+2026-12-14   90 -0.146 26.80 117.38 4.380 False    False
+2026-12-14  120 -0.143 24.70 102.02 4.130 False    False
+2026-12-14  150  0.091 31.95  68.56 2.146 False    False
+2026-12-15   60  0.160 47.60  83.49 1.754 False    False
+2026-12-15   90  0.119 40.95  83.49 2.039 False    False
+2026-12-15  120  0.054 34.60  77.22 2.232 False    False
+2026-12-15  150  0.027 30.15  74.81 2.481 False    False
+2026-12-16   60  0.007 40.20 107.86 2.683 False    False
+2026-12-16   90  0.027 36.35 107.86 2.967 False    False
+2026-12-16  120  0.021 33.75 101.44 3.006 False    False
+2026-12-16  150  0.034 31.60  66.57 2.107 False    False
+2026-12-17   60 -0.027 34.40  77.90 2.265 False    False
+2026-12-17   90 -0.044 29.70  69.11 2.327 False    False
+2026-12-17  120 -0.024 28.35  44.37 1.565 False    False
+2026-12-17  150  0.013 27.35  40.79 1.491 False    False
+2026-12-21   60 -0.043 26.05  46.05 1.768  True    False
+2026-12-21   90 -0.043 22.65  43.47 1.919  True    False
+2026-12-21  120 -0.035 21.35  35.68 1.671  True    False
+2026-12-21  150 -0.067 18.50  35.68 1.929  True    False
+2026-12-22   60 -0.055 24.90  45.18 1.814  True    False
+2026-12-22   90 -0.072 21.20  45.18 2.131  True    False
+2026-12-22  120 -0.064 19.70  45.18 2.293  True    False
+2026-12-22  150 -0.140 15.50  45.18 2.915  True    False
+chk 630m (10:30): before 21 Dec n 12 r(range) +0.05 r(range/left) -0.19 | incl. forward n 14 r(range) +0.08 r(range/left) -0.19
+chk 660m (11:00): before 21 Dec n 12 r(range) +0.27 r(range/left) -0.00 | incl. forward n 14 r(range) +0.30 r(range/left) -0.01
+chk 690m (11:30): before 21 Dec n 12 r(range) +0.33 r(range/left) +0.04 | incl. forward n 14 r(range) +0.33 r(range/left) +0.02
+chk 720m (12:00): before 21 Dec n 12 r(range) +0.69 r(range/left) +0.53 | incl. forward n 14 r(range) +0.70 r(range/left) +0.21
+
+(2) 10-delta rr lean
+in-sample (< 21 Dec): checks 302 days 10 hit 57% avg +1.56 vs always-long -0.39 · within-day corr(sig, mv60) -0.07
+forward (>= 21 Dec): checks 50 days 2 hit 48% avg +0.71 vs always-long +3.21 · within-day corr(sig, mv60) -0.48
+all: checks 352 days 12 hit 55% avg +1.44 vs always-long +0.12 · within-day corr(sig, mv60) -0.14
+       day   fwd  n  bull_share     o2c  s60  rest60  s90  rest90  s150  rest150  read_right
+2026-12-01 False 37        0.57   36.88 -1.0   34.16 -1.0    7.89  -1.0     9.99        True
+2026-12-02 False 38        0.79   11.83  1.0   12.83  1.0    1.22   1.0    -1.50        True
+2026-12-03 False 38        0.26   49.65 -1.0   29.51 -1.0   19.65  -1.0    -4.72       False
+2026-12-08 False 38        0.34   21.49  1.0   18.81 -1.0   46.77   1.0    21.85       False
+2026-12-09 False 38        0.05   18.06 -1.0    3.15 -1.0   -8.71  -1.0    18.71       False
+2026-12-11 False 20        0.10   26.11  NaN     NaN  NaN     NaN   NaN      NaN       False
+2026-12-14 False 38        0.29  -96.97 -1.0 -127.14 -1.0 -103.30  -1.0   -67.04        True
+2026-12-15 False 38        0.32 -125.32 -1.0  -70.53 -1.0  -51.82  -1.0   -64.73        True
+2026-12-16 False 38        0.26   40.39 -1.0   53.11 -1.0   64.07  -1.0    41.11       False
+2026-12-17 False 38        0.61  142.57 -1.0   71.72  1.0   67.37   1.0    30.32        True
+2026-12-21  True 38        0.84    3.29  1.0    9.90  1.0   -5.62   1.0    23.61        True
+2026-12-22  True 24        0.75    2.20  NaN     NaN  NaN     NaN   1.0    19.01        True
+in-sample: day read 5/10 · sign@10:30 vs rest 4/9 · sign@11:00 vs rest 5/9 · sign@12:00 vs rest 5/9
+forward: day read 2/2 · sign@10:30 vs rest 1/1 · sign@11:00 vs rest 0/1 · sign@12:00 vs rest 2/2
