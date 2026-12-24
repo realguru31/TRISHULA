@@ -1,0 +1,16 @@
+== Gamma
+A MAX: n 7  line rev 86%  null 80%  diff +6%  CI [-6%, +25%]  days + 1/6
+2026-12-24  1.0   1.0  1.00
+A MIN: n 12  line rev 67%  null 64%  diff +3%  CI [-15%, +16%]  days + 1/4
+B MAX: n 12  line rev 75%  null 74%  diff +1%  CI [-7%, +5%]  days + 1/7
+2026-12-24  1.0  1.00  1.00
+B MIN: n 12  line rev 67%  null 64%  diff +3%  CI [-15%, +16%]  days + 1/4
+== Charm
+A MIN: n 2  line rev 50%  null 80%  diff -30%  CI [-73%, +13%]  days + 1/2
+B MIN: n 47  line rev 57%  null 60%  diff -2%  CI [-18%, +12%]  days + 7/17
+2026-12-24  3.0  0.67  1.00
+== Delta
+A MAX: n 1  line rev 100%  null 33%  diff +67%  CI [+67%, +67%]  days + 1/1
+2026-12-24  1.0   1.0  0.33
+B MAX: n 1  line rev 100%  null 50%  diff +50%  CI [+50%, +50%]  days + 1/1
+2026-12-24  1.0   1.0   0.5
