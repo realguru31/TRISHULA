@@ -1,0 +1,25 @@
+24 Dec 2026 — pre-registration of today's NEW ideas (written ~17:05 ET, BEFORE n71n73.py exists and before any of these
+rules' inputs were looked at; 24 Dec's OHLC had been seen). Not SPX BB. Walk-forward / no parameters fitted.
+Data: day zips 20 Nov – 24 Dec (21 days; 4 + 7 Dec thin prints, 11 + 22 Dec chain from midday). 24 Dec is a half day (close 13:00):
+every window below must end by 13:00 to count it, otherwise 24 Dec is left out.
+
+N71 SPOT-UP / VOL-UP (or spot-down / vol-down) OPENING → FADE.
+  Input: 0DTE ATM IV (mean of the call and put iv at the strike nearest spot, latest chain snapshot at or before the minute),
+  and SPX 1-min close. dIV = IV(10:30) − IV(09:45); dSPX = SPX(10:30) − SPX(09:45).
+  Rule: if |dSPX| >= 5 and sign(dIV) == sign(dSPX) (the unusual co-move) → trade AGAINST dSPX from 10:30 to 12:00.
+        Otherwise no trade. Days without a chain at 09:45 are skipped.
+  Score: pts = −sign(dSPX) × (SPX 12:00 − SPX 10:30). Pass if n >= 8 and hit >= 65 % and mean > always-long over the same windows.
+  Also printed (not a rule): the normal-co-move days (sign opposite), follow 10:30 → 12:00.
+
+N72 FLOW MAGNET (volume-weighted strike of the morning's 0DTE prints).
+  Input: zip prints.parquet, 0DTE, single-leg (spread_leg False), valid, RTH, ev_type != 2, aggressor != 0, premium >= $10K
+  (the Flow view filter). VWAS = premium-weighted mean strike of those prints 09:30–11:00.
+  Rule: at 11:00, gap = SPX(11:00) − VWAS. If |gap| >= 5 → trade TOWARD VWAS (short if SPX above) from 11:00 to 13:00.
+  Score: pts = −sign(gap) × (SPX 13:00 − SPX 11:00). Pass if n >= 10 and hit >= 60 % and mean > 0 and > always-long.
+  Thin-print days (4 + 7 Dec close copies, 22 Dec replay morning) are reported separately, not counted.
+
+N73 FIRST-HOUR CLOSE LOCATION → NEXT 90 MIN.
+  Input: SPX 1-min. R = 09:30–10:29 high − low; x = (SPX 10:30 − low) / R.
+  Rule: x >= 0.8 → LONG 10:30 → 12:00; x <= 0.2 → SHORT 10:30 → 12:00; else no trade.
+  Score: pts in the trade direction. Pass if n >= 8 and hit >= 60 % and mean > always-long over the same windows.
+  Days: all zip days with an SPX series 09:30–12:00 (incl. 4 / 7 / 11 / 22 Dec — price only).
