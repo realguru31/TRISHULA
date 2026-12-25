@@ -3283,4 +3283,4 @@ All cumulative tables (Lean A/B/D/E, F2/F3, N29/N33/N37, DT v2 + S1–S7, extrem
 written, SkewBot as written, Flow view forward, 2i reads) stand exactly as in §46; no track file appended (core/data/volland_guide_track.json and
 skewbot_written_track.json unchanged). No new ideas pre-registered or tested today — no new raw data to test them on.
 Open items carried from §46 (each still needs the user's APPROVE): flowview.save_day's 300-minute floor drops half days (fix proposal §46);
-refreshing main's copies of the two "as written" track files. Next scoreable day: Mon 28 Dec (S6 "fewer" reaches the 15-zip-day check then or soon after).
+refreshing main's copies of the two "as written" track files. Next scoreable day: Mon 28 Dec.
