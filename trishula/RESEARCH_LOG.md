@@ -3273,3 +3273,14 @@ Decisions for the user (each needs APPROVE):
 (3) Recorder keep-alive (§41 / §45): today the recorder was up at 08:18 ET and the day is complete; 23 Dec is still the last lost day. The scheduled
     pre-open page load request stands. Volland OOB on a late start (§44 (3)), bb_strad_days after-close archive (§43 (3); 23 Dec only arrived because
     the BB tab was opened the next day), Terrain Gamma sign vs Dan (§43 (2)) — all still open.
+
+## §47 · 25 Dec — daily research run #24 (scheduled; market holiday — nothing to score, nothing in the app changed)
+**No session: Christmas Day, US cash and options markets closed.** Checked: no release data-2026-12-25 (newest data-2026-12-24, scored in §46);
+trishula-state has no 25 Dec lean / unusual / skewbot / flowdays / ladderdays file (expected); bb_strad_days.json still ends 23 Dec (24 Dec half
+day not archived — §46 already scored it rebuilt from the chain and marked it not comparable); origin/main unchanged at **v0.55.0** (21 Dec).
+**Screenshots: branch research-screens still 11, 14, 21 Dec only — all scored** → no screenshots.
+All cumulative tables (Lean A/B/D/E, F2/F3, N29/N33/N37, DT v2 + S1–S7, extremes, unusual flags, cost baseline, Terrain H1–H3, Volland as
+written, SkewBot as written, Flow view forward, 2i reads) stand exactly as in §46; no track file appended (core/data/volland_guide_track.json and
+skewbot_written_track.json unchanged). No new ideas pre-registered or tested today — no new raw data to test them on.
+Open items carried from §46 (each still needs the user's APPROVE): flowview.save_day's 300-minute floor drops half days (fix proposal §46);
+refreshing main's copies of the two "as written" track files. Next scoreable day: Mon 28 Dec (S6 "fewer" reaches the 15-zip-day check then or soon after).
