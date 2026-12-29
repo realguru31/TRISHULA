@@ -1,0 +1,18 @@
+skip (half / short) 2026-11-27 43
+skip (half / short) 2026-12-24 43
+full sessions 38 2026-11-02 -> 2026-12-29
+
+N77 PDH/PDL first touch fade: in-sample n 19 on 17 days · hit 58% · mean -2.25 · sum -42.8 · break side +2.25 · always-long same windows -12.98
+   short at high: n 7 hit 86% mean +14.56
+   long at low: n 12 hit 42% mean -12.06
+   VERDICT FAIL | 29 Dec (not in verdict): [{'hm': '13:35', 'side': 1, 'entry': 7380.54, 'exit': 7386.25, 'pts': 5.71}]
+
+N78 ES overnight H/L first touch fade: in-sample n 36 on 33 days · hit 44% · mean -5.07 · sum -182.5 · break side +5.07 · always-long same windows -6.47
+   short at high: n 20 hit 45% mean +1.26
+   long at low: n 16 hit 44% mean -12.98
+   VERDICT FAIL | 29 Dec (not in verdict): [{'hm': '10:10', 'side': 1, 'entry': 7401.46, 'exit': 7403.26, 'pts': 1.8}]
+   N78 basis range -9.1 74.8
+N79 29 Dec (not in verdict): outside False Y 0.33 vs median 0.53
+
+N79: called days 26 · hit 54% (outside 62% n 13, inside 46% n 13) · mean Y outside 0.49 (n 16) vs inside 0.50 · perm p 0.518
+   VERDICT FAIL

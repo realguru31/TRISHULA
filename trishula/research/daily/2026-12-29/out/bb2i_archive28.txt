@@ -1,0 +1,10 @@
+archive days: 2026-11-18 ... ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-28'] n 23
+28 Dec app archive: 09:30 straddle 35.90 (rebuild 32.95)
+  chk 60: dev -0.223 (rebuild -0.183) left 18.60 (rebuild 18.40) range 35.1 rr 1.89
+  chk 90: dev -0.189 (rebuild -0.138) left 16.70 (rebuild 16.66) range 35.1 rr 2.10
+  chk 120: dev -0.203 (rebuild -0.165) left 14.30 (rebuild 14.11) range 29.1 rr 2.03
+  chk 150: dev -0.179 (rebuild -0.131) left 13.35 (rebuild 13.18) range 20.9 rr 1.56
+chk 10:30 n 16 r(range) +0.23 r(range/left) -0.23 | forward n 4: sign agree (dev<0 & range<median of earlier days' range, or dev>0 & above) 12-21:Y 12-22:Y 12-23:Y 12-28:Y
+chk 11:00 n 16 r(range) +0.36 r(range/left) -0.13 | forward n 4: sign agree (dev<0 & range<median of earlier days' range, or dev>0 & above) 12-21:Y 12-22:Y 12-23:Y 12-28:Y
+chk 11:30 n 16 r(range) +0.39 r(range/left) -0.16 | forward n 4: sign agree (dev<0 & range<median of earlier days' range, or dev>0 & above) 12-21:Y 12-22:Y 12-23:N 12-28:Y
+chk 12:00 n 16 r(range) +0.67 r(range/left) -0.12 | forward n 4: sign agree (dev<0 & range<median of earlier days' range, or dev>0 & above) 12-21:Y 12-22:Y 12-23:N 12-28:Y
