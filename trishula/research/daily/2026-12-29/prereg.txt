@@ -1,0 +1,26 @@
+29 Dec 2026 — daily run #26. Pre-registration, written BEFORE any 5-min history was downloaded or any test script written.
+Today has NO TRISHULA zip / lean / state (recorder not running, see log); today's SPX and ES come from Yahoo 1-min (saved here).
+So all three ideas are PRICE-ONLY and are tested on history the project has not used for them: Yahoo 5-min bars (the most
+Yahoo serves, ~60 sessions back from 29 Dec), ^GSPC (RTH 09:30–15:55 bars) and ES=F (continuous front month, 24 h).
+Common: bar labelled by its start time ET; close(t) = close of the bar labelled t; day close = close of the 15:55 bar; half days
+(26 Nov 2026 Black Friday? -> any session whose last bar < 15:55, and 24 Dec) skipped; prev day = previous full session.
+Pass bars are fixed here. In-sample = every session in the download except today; 29 Dec is printed separately and is NOT in a verdict.
+
+N77 — FIRST TOUCH OF THE PREVIOUS DAY'S HIGH / LOW → FADE 30 MIN.
+  PDH / PDL = high / low of the previous full session's RTH bars. From the 09:45 bar to the 15:00 bar, the FIRST bar whose high >= PDH
+  (while the open of the 09:30 bar was < PDH) → SHORT at that bar's close; the FIRST bar whose low <= PDL (09:30 open > PDL) → LONG.
+  At most one PDH and one PDL trade per day. Exit = close 6 bars (30 min) later.
+  Score: pts = side × (exit − entry). Control: the same entries in the BREAK direction (= −pts) and always-long on the same windows.
+  PASS if n >= 20, hit >= 55 %, mean > +1 pt and mean > the always-long control on the same windows.
+
+N78 — ES OVERNIGHT HIGH / LOW AS RTH REVERSAL LEVELS (fade 30 min).
+  ONH / ONL = high / low of ES=F bars from 18:00 ET of the previous session day to the 09:25 bar. Basis b = ES close(09:25 bar) −
+  SPX open(09:30 bar) (used as a fixed offset for the day). SPX levels: H = ONH − b, L = ONL − b. Same trading rule as N77 with H / L
+  in place of PDH / PDL (09:45–15:00, first touch only, opening bar must start inside (L, H)). Exit 30 min later.
+  Skip days with fewer than 150 overnight ES bars. Same scoring and PASS bar as N77.
+
+N79 — OPEN OUTSIDE THE PREVIOUS DAY'S RANGE → TREND DAY (a |move| call, no direction).
+  Outside = open(09:30) > PDH or < PDL. Y = |close(15:55) − open(09:30)| / (high − low of the day's RTH bars) (0 = round trip,
+  1 = open and close at the extremes). Walk-forward: compare with the median Y of all EARLIER sessions in the download (>= 10 earlier).
+  Prediction: outside → Y above that median; inside → Y below it. PASS if >= 20 called days, hit >= 60 %, and the outside-day mean Y
+  exceeds the inside-day mean Y with a permutation p < 0.10 (2,000 label shuffles).
