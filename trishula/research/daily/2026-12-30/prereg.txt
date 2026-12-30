@@ -1,0 +1,25 @@
+30 Dec 2026 — daily run #27. Pre-registration, written BEFORE any hourly history was downloaded or any test script written.
+Today again has NO TRISHULA zip / lean / state (recorder not running, see log). SPX 1-min for today from Yahoo (saved here); Yahoo
+served no ES=F intraday bars today. So all three ideas are PRICE-ONLY. Purpose: three earlier ideas ended "TOO FEW" or failed on
+15-25 recorded days; here each gets a NEW, coarser rule tested on a sample ~20x larger that this project has not used: Yahoo ^GSPC
+60-min bars (the most Yahoo serves, ~2 years back), RTH bars labelled 09:30, 10:30, ..., 14:30, 15:30 (the 15:30 bar = 15:30-16:00).
+Common: price(t) = close of the bar that ENDS at t (10:30 = close of the 09:30 bar; 15:30 = close of the 14:30 bar; close = close of
+the 15:30 bar); open = open of the 09:30 bar. Full sessions only (all 7 bars present; half days dropped). Prev day = previous full
+session; its H / L / C from its RTH hourly bars. In-sample = every full session up to and including 29 Dec 2026; 30 Dec is printed
+separately and is NOT in a verdict. No parameter below is tuned after seeing results.
+
+N80 — CLOSE-LOCATION CARRY, hourly (N59 was TOO FEW on 9 days).
+  CL = (C - L) / (H - L) of the previous day. CL >= 0.85 -> LONG open -> 10:30; CL <= 0.15 -> SHORT open -> 10:30. Else no trade.
+  Score pts = side x (price(10:30) - open). Control: always-long on the same windows.
+  PASS if n >= 40, hit >= 55 %, mean > +1 pt and mean > the control mean.
+
+N81 — AFTERNOON BREAK OF THE MORNING RANGE, hourly (N43 was TOO FEW on 5 trades).
+  Morning range = high / low of the 09:30, 10:30, 11:30 bars (09:30-12:30). At 14:30 (close of the 13:30 bar): price > morning high ->
+  LONG 14:30 -> close; price < morning low -> SHORT. Else no trade.
+  Score and control as N80. PASS if n >= 40, hit >= 55 %, mean > +1 pt and mean > the control (always-long) mean.
+
+N82 — INTRADAY MOMENTUM, first hour -> last half hour (N36 used prev close -> 10:00 on ~15 days and FAILED the other way;
+  the published version is Gao-Han-Li-Zhou 2018 on SPY). Signal = sign(price(10:30) - prev close). Trade = follow it 15:30 -> close.
+  Score pts = sign x (close - price(15:30)). Control: always-long 15:30 -> close.
+  PASS if n >= 200, hit >= 53 %, mean > +0.5 pt and a sign-flip permutation p < 0.10 (5,000 random sign vectors, one-sided).
+  Also printed (not a verdict): the same split by |first-hour move| above / below its running median.
