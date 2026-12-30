@@ -1,0 +1,2 @@
+N81 mirror (fade 14:30 break -> close): n 183 hit 56% mean +1.60 t 1.10 | 2025 n 109 +2.37 2026 n 74 +0.47
+N82 big first hour, FADE 15:30 -> close: n 253 hit 56% mean +1.80 t 1.91 | 2025 n 104 +0.64 2026 n 149 +2.62

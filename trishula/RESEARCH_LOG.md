@@ -3540,3 +3540,90 @@ Decisions for the user (each needs APPROVE):
     branch; adds 15, 16, 17, 21, 22, 24, 28 Dec; data only) and add core/data/skewbot_taught_track.json — standing request, no 29 Dec rows.
 (3) Flow view half-day save (§46 (1)), bb_strad_days after-close archive (§43 (3); 24 Dec still missing, 28 Dec arrived only when the BB tab was
     opened today), Volland OOB on a late start (§44 (3)), Terrain Gamma sign vs Dan (§43 (2), waiting for shots) — all still open.
+
+## §50 · 30 Dec — daily research run #27 (scheduled; scoring only, nothing in the app changed)
+**Data: NOTHING WAS RECORDED FOR 30 DEC — the second full session in a row (29 + 30 Dec), fifth lost day since 10 Dec.** Checked 16:49–17:10 ET:
+**no release data-2026-12-30** (gh api → 404; no intraday copy either) and still none for 29 Dec; **ship_log still ends 28 Dec close#2 16:11 (OK)**
+— no 29 or 30 Dec attempt, not even a FAILED one; trishula-state has **no lean / unusual / skewbot/2026-12-30.json (NOT written) /
+flowdays/2026-12-30.json (NOT written) / ladderdays** file dated 29 or 30 Dec. Last TRISHULA commit is still 28 Dec 16:15 ET (lean 2026-12-28).
+status.json lives only in the zips → rss / container / prints / mem_log / started cannot be seen (the 28 Dec close copy was healthy).
+New today: **the SPX BB app's once-a-minute commits ran without a single gap > 10 min from 29 Dec 16:00 to 30 Dec 16:49** (1,499 commits;
+bb_history.json NOT read, per 8 Dec — commit times only), and the BB tab was used (settings 11:19 → 15:47, straddle-days archive 11:35).
+So there was **no platform outage today: the TRISHULA recorder simply has not been loaded since the 29 Dec 04:18–08:47 ET gap.** It does not
+come back by itself. main unchanged (v0.55.0, 2f43711) → no deploy. **31 Dec (full session) will be lost too unless the TRISHULA page is
+opened before 09:30 ET.** 7 of the last 16 sessions are now lost or half lost (10, 18, 23, 29, 30 none; 11, 22 from midday).
+Market (Yahoo ^GSPC 1-min, research/daily/2026-12-30/spx1m_yahoo_20261230.csv): prev close 7393.40 · **open 7397.32 (gap +3.9)** · **high 7401.70
+at 09:48** · 10:00 7391.1 · 10:30 7382.9 · 11:00 7368.1 · 11:30 7350.6 · 12:00 7349.5 · 13:00 7336.6 · 14:00 7321.2 · **low 7300.64 at 14:42** ·
+15:00 7310.3 · 15:30 7321.8 · **close 7331.52 (−61.9, −0.84 %; open → close −65.8)**, range 101.1 — a one-way trend day down from 09:48 to
+14:42, then a +31 bounce into the close. The largest down day since the recorder lost its feed, and the first clear trend day that 2i(2)'s day
+read, the Flow view trend read and the Volland / SkewBot tracks could have been tested on — none of it was recorded.
+**Yahoo served no ES=F intraday bars today** (1-min and 5-min both empty; daily meta only: ES prev 7455 → 7388.25) → N76 cannot be read.
+**Screenshots: branch research-screens still 11, 14, 21 Dec only (all scored)** → no screenshots.
+**SPX BB: only the 2i reads (user OK 21 Dec).** H4/H5/H6/AM-calls and the call log stay dropped.
+App code = origin/main v0.55.0 (unchanged). Scripts / outputs: research/daily/2026-12-30/ (prereg.txt committed 9585c5d6b before the hourly
+history was downloaded or n80n82.py written; bb2i_archive29.py; n81_posthoc.py; out/). Days unchanged: lean 29, zips 21, flow days 12 + 24 Dec.
+
+What could NOT be scored today (no tape, no money, no chain): Lean A/B/D/E + null + neighbourhood, M1, F2, F3, N29, N33, DT v2 / S1–S7,
+extremes, unusual flags, cost baseline, ES flow, Terrain (H1/H2/H3; no screenshot), Volland as written (and tuned, H7–H9), SkewBot as written /
+as taught (and tuned, H10/H11), Flow view flips / trend read / absorption, 2i(2) skew lean, N64 / N66 — and N76 (no ES bars).
+**Every cumulative figure in those areas stays exactly as in §48.** Consequences:
+- Rule A: forward check failed 14 Dec; 90th pctile (29 days) — not on the APPROVE list. S6 "fewer" 15/20 zip days (17/23 incl. Nov) and unusual
+  new dm ON 13/21 — unchanged, both already defaults. Terrain default H1 unchanged (rho −0.22, p < 0.001, 12/17 days).
+- Volland guide track / SkewBot written + taught tracks: **no 29 or 30 Dec rows (none exist)**; branch copies still end 28 Dec.
+- SkewBot averages: no new profiles → SB.base_window unchanged. Unusual cut-offs: no new baseline.
+- Flow view forward table unchanged: counted 0 · ignored 5 (4 forward days). ~20 counted flips still far away.
+
+a) LEAN — price-only items: **N76 day 2: cannot be read** (no ES 1-min/5-min from Yahoo today; O30 = 10:00 7391.1 − open 7397.32 = −6.2).
+   Forward still 0 trades. Information only (both retired): N37(b) 10:00 −2.3 vs prev close → long 15:30 → close = +9.7 (right);
+   N38 x 0.21 at 15:30 → no trade. F2 / F3 / N29 / N33 / M1 need money → not scored (F2 10/16, F3 7/12, N29 5/11 days, N33 3/7 unchanged).
+b)–h) Not scored (no zip) — see above.
+i) SPX BB EXCEPTION — the two reads only.
+   (1) STRADDLE DECAY: **29 Dec is now in state/bb_strad_days.json** (app archive, written 30 Dec 11:35 ET; 390 minutes) and is scored with the
+     29 Dec Yahoo range (bb2i_archive29.py; 28 Dec from the archive as in §49): **09:30 straddle 26.35**; share left 0.588 / 0.577 / 0.516 / 0.444
+     vs usual 0.738 / 0.644 / 0.593 / 0.531 → **dev −0.150 / −0.067 / −0.077 / −0.087** (faster decay than usual at every check) · straddle left
+     15.50 / 15.20 / 13.60 / 11.70 · range check → 16:00 **30.3 / 24.0 / 24.0 / 20.6** (all below the earlier days' median) → **with the in-sample
+     sign at all four checks**. Correlations (n 17, half day out): **r(range) +0.28 / +0.35 / +0.39 / +0.66 · r(range ÷ left) −0.23 / −0.12 / −0.15 /
+     −0.11** (§49: +0.23 / +0.36 / +0.39 / +0.67 · −0.23 / −0.13 / −0.16 / −0.12). Forward 5 full days: sign agree 5/5 at 10:30 and 11:00,
+     4/5 at 11:30 and 12:00. Same reading: only the 12:00 check matches the 18-day baseline (+0.5–0.6); range ÷ left stays slightly negative.
+     **30 Dec cannot be read yet** (not archived; next run): SPX range check → 16:00 **83.3 · 68.6 · 52.8 · 50.8** at 10:30 / 11:00 / 11:30 / 12:00
+     (from spx1m_yahoo_20261230.csv) — a wide afternoon; if the archive shows SLOWER-than-usual decay for 30 Dec that is one more agree.
+     24 Dec (half day) still not in the archive.
+   (2) 10-DELTA SKEW LEAN: no chain for 29 or 30 Dec → not scored. Forward unchanged: day read 4/4 (all up days) · 60-min 97 checks · 61 % ·
+     +2.2 vs always-long +3.5. **Both missing days were down days (−13.5 and −65.8 open → close)** — the read is still untested on a down day.
+g) NEW IDEAS (pre-registered in research/daily/2026-12-30/prereg.txt, committed 9585c5d6b before the hourly history was downloaded or
+   n80n82.py written). Price-only. Purpose: give three ideas that ended TOO FEW / FAIL on 5–25 recorded days a decisive test on ~20× more
+   history this project has not used: Yahoo ^GSPC 60-min bars, 3 Jan 2025 – 29 Dec 2026, **492 full sessions** (6 half days dropped; 30 Dec
+   printed separately). Times are hourly bar closes (10:30, 14:30, 15:30), so each rule is a coarser cousin of the minute rule, not a re-run.
+   **N80 close-location carry (prev day CL ≥ 0.85 → long, ≤ 0.15 → short, open → 10:30): FAIL** — n 153 · hit 48 % · **mean −0.79** (always-long
+     same windows +0.49). Both sides negative (long 95 · −0.24, short 58 · −1.69). Confirms N59's "too few" was not a hidden edge.
+     30 Dec: CL 0.40 → no trade.
+   **N81 14:30 beyond the 09:30–12:30 range → follow to the close: FAIL** — n 183 · hit 44 % · **mean −1.60** (always-long +0.23); up-breaks −1.17,
+     down-breaks −2.21. The afternoon break of the morning range tended to give some back into the close. 30 Dec: 14:30 7304.7 < morning low
+     7343.8 → short → **−26.8** (the 14:42 low was the turn).
+   **N82 intraday momentum (sign prev close → 10:30 → follow 15:30 → close): FAIL** — n 491 · hit 49 % · **mean −0.32** · sign-flip p 0.68
+     (2025 −0.04, 2026 −0.60). The published SPY effect is not visible in SPX at this resolution in 2025–26; N36's "the other way" was mostly
+     noise. 30 Dec: first hour −9.3 → short 15:30 → close = **−9.4**.
+   POST-HOC only (n81_posthoc.py, NOT pre-registered, NOT a finding): fading the N81 break → n 183 · 56 % · +1.60 · **t 1.10** (2025 +2.37,
+   2026 +0.47); fading N82 when the first hour is bigger than its running median → n 253 · 56 % · +1.80 · **t 1.91** (2025 +0.64, 2026 +2.62).
+   Both weak and fitted after the fact; I would pre-register them only as price-only forward watch items (N83 / N84) if you want them tracked —
+   they need no recorder.
+Verdict: nothing in the app changes, and **30 Dec adds no data to any track** — the TRISHULA recorder is still not running.
+Forward tallies (unchanged unless noted): F2 10/16 · F3 7/12 · N33 3/7 (−104.4) · N29 5/11 days · H7 6/16 (−59.6) · H8 2/5 · H9 1/2 · H10 4/6 ·
+H11 ≈ −4.2/alert · Flow view counted flips 0 (ignored 5) · trend-day read 2/2 · absorption 2/5 · 2i day read 4/4, 2i 60-min 61 % ·
+**2i(1) forward sign agree 5/5 (10:30, 11:00), 4/5 (11:30, 12:00)** · N64 / N66 candidates (no new calls) · N76 forward 0 trades (day 2 unreadable).
+New today: N80 fail, N81 fail, N82 fail (each on 150–490 sessions).
+Leads still alive (unchanged): Terrain default H1 (p < 0.001, 12/17 — already the default), S6 fewer (the default), unusual new dm ON (the tab
+default), Volland FADE on BofA days (10/11) and PARADIGM (9/10 graded @30, 6/10 to its own exit), SkewBot-as-taught RECROSS (63 % over 56),
+DT follow & GEX>0 (6/10 days). Nothing new has held ≥ 15 days that is not already a default.
+New settings worth testing (unchanged from §48; nothing changes in the app): (a) Terrain on screen with expiry set 0DTE+book.35 if you keep
+single-leg / OI+Vol / .05; (b) N76 as a watch-only read.
+Decisions for the user (each needs APPROVE):
+(1) **Recorder keep-alive — URGENT.** The recorder has been down since the 29 Dec 04:18 ET platform gap and did not come back on 30 Dec although
+    the platform was up all day. **Open the TRISHULA page before 09:30 ET on 31 Dec** (full session; 1 Jan closed), or APPROVE a small scheduled
+    page load ≈ 09:00 ET (ops / code change) so this stops depending on someone opening the page.
+(2) Refresh main's core/data/volland_guide_track.json, volland_alerts_track.json and skewbot_written_track.json from research/2026-12-28 (= this
+    branch; adds 15, 16, 17, 21, 22, 24, 28 Dec; data only) and add core/data/skewbot_taught_track.json — standing request, no new rows.
+(3) Flow view half-day save (§46 (1)), bb_strad_days after-close archive (§43 (3); 24 Dec still missing; 29 Dec arrived only when the BB tab was
+    opened on 30 Dec), Volland OOB on a late start (§44 (3)), Terrain Gamma sign vs Dan (§43 (2), waiting for shots) — all still open.
+(4) Optional: track N83 (fade the 14:30 break of the morning range → close) and N84 (fade 15:30 → close after a bigger-than-usual first hour)
+    as price-only forward watch items — say yes and the next run pre-registers them exactly as in n81_posthoc.py.

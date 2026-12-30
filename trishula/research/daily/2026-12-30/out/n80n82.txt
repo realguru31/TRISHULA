@@ -1,0 +1,14 @@
+full sessions 492 (2025-01-03 .. 2026-12-29); half days dropped
+N80 close-location carry open->10:30: n 153 hit 48% mean -0.79 sum -120.4 | control always-long same windows mean +0.49 
+   long side n 95 mean -0.24 | short side n 58 mean -1.69
+   N80 FAIL
+N81 14:30 beyond 09:30-12:30 range -> follow to close: n 183 hit 44% mean -1.60 sum -293.1 | control always-long same windows mean +0.23 
+   up-break n 107 mean -1.17 | down-break n 76 mean -2.21
+   N81 FAIL
+N82 sign(prev close->10:30) -> follow 15:30->close: n 491 hit 49% mean -0.32 sum -156.7 | control always-long same windows mean +0.06 | sign-flip perm p 0.684
+   (not a verdict) big first hour n 253 hit 44% mean -1.80 | small n 238 mean +1.26
+   N82 FAIL
+   by year 2025: N82 n 246 mean -0.04
+   by year 2026: N82 n 245 mean -0.60
+30 Dec built from the 1-min file
+30 Dec (not in verdict): prev H/L/C 7418.03/7376.74/7393.38 CL 0.40 open 7397.32 10:30 7384.13 morning range 7343.81-7401.70 14:30 7304.70 15:30 7322.13 close 7331.52

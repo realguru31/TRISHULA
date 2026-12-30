@@ -1,0 +1,10 @@
+archive days: 2026-11-18 ... ['2026-12-22', '2026-12-23', '2026-12-28', '2026-12-29'] n 24
+29 Dec app archive: 09:30 straddle 26.35, archived minutes 390
+  chk 60: share left 0.588 usual 0.738 dev -0.150 left 15.50 range 30.3 rr 1.95
+  chk 90: share left 0.577 usual 0.644 dev -0.067 left 15.20 range 24.0 rr 1.58
+  chk 120: share left 0.516 usual 0.593 dev -0.077 left 13.60 range 24.0 rr 1.76
+  chk 150: share left 0.444 usual 0.531 dev -0.087 left 11.70 range 20.6 rr 1.76
+chk 10:30 n 17 r(range) +0.28 r(range/left) -0.23 | forward n 5: sign agree 12-21:Y 12-22:Y 12-23:Y 12-28:Y 12-29:Y
+chk 11:00 n 17 r(range) +0.35 r(range/left) -0.12 | forward n 5: sign agree 12-21:Y 12-22:Y 12-23:Y 12-28:Y 12-29:Y
+chk 11:30 n 17 r(range) +0.39 r(range/left) -0.15 | forward n 5: sign agree 12-21:Y 12-22:Y 12-23:N 12-28:Y 12-29:Y
+chk 12:00 n 17 r(range) +0.66 r(range/left) -0.11 | forward n 5: sign agree 12-21:Y 12-22:Y 12-23:N 12-28:Y 12-29:Y
