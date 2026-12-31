@@ -1,0 +1,26 @@
+31 Dec 2026 — pre-registration of N85-N87 (written ~17:05 ET, BEFORE ladder_test.py exists and before any ladder
+frame was read for scoring). Not SPX BB. Subject: the v0.55.0 OrderFlow > Ladder engine (core/ladder.py), never scored.
+
+Data / engine (fixed for all three):
+- Frames: the app's own saved replays (core/data/ladder_days.parquet seed + trishula-state ladderdays/<day>.json) via
+  LD._unpack; for zip days with no saved replay, frames rebuilt from the zip's chain_snapshots.parquet with LD.frame(snap, m)
+  (naive sign; 0DTE expiry = the day; first snapshot at least 5 min after the previous frame, as LD.today does).
+- Levels: LD.build(frames) (King / Ceiling / Floor with the app's hysteresis, Flip, gamma_at) — causal per frame.
+- Registered sign = "naive" (the tab default). single-leg / all prints printed for the saved days only, no verdict on them.
+- SPX = day zip spx1m.parquet, that day's 09:30-15:59 closes (Yahoo ^GSPC 1-min only where the zip has no SPX for the day).
+- A level is "live" at minute t only from the first frame with frame m <= t (the frame's own time); never earlier.
+
+N85 KING MAGNET: at 11:00, 12:00, 13:00, 14:00, 15:00 (the last frame at or before that minute), if |King - S| >= 5 pts:
+  side = sign(King - S); score = side x (SPX close 60 min later (15:59 cap) - SPX close at the check).
+  PASS if n >= 30, hit >= 55 %, mean pts > 0 and mean > the same windows' signed always-long baseline
+  (side replaced by +1), and a day-level sign-flip permutation p < 0.10.
+
+N86 CEILING / FLOOR FIRST TOUCH -> FADE 30 MIN: each day, the first minute after 10:00 at which the SPX 1-min high >=
+  the live Ceiling (-> short) or the 1-min low <= the live Floor (-> long), at most one trade per side per day,
+  entry = that minute's close, exit 30 min later. PASS if n >= 20, hit >= 55 %, mean pts > 0.
+
+N87 NET GAMMA AT SPOT -> NEXT-60-MIN RANGE: every 30 min 10:00-15:00, sign of gamma_at (the price profile at spot);
+  y = SPX high-low over the next 60 min / that day's median of the same y. PASS if mean y(gamma_at < 0) -
+  mean y(gamma_at > 0) >= 0.10, both groups >= 10 checks, and a within-day label-shuffle p < 0.10.
+
+Reported honestly whatever comes out; nothing is changed in the app.
