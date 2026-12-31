@@ -1,0 +1,4 @@
+single-leg|0DTE+book.35|OI + Volume|0.05|Aggregate           n 91 days 18 pooled rho -0.34 p(<=) 0.002 days neg 13/18 | 31 Dec -1.00
+single-leg|0DTE+book.35|Vol else OI (legacy)|0.05|Aggregate  n 91 days 18 pooled rho -0.27 p(<=) 0.011 days neg 13/18 | 31 Dec -1.00
+single-leg|0DTE|OI + Volume|0.05|Aggregate                   n 92 days 19 pooled rho +0.13 p(<=) 0.871 days neg 7/18 | 31 Dec -1.00
+single-leg|0DTE|Vol else OI (legacy)|0.05|Aggregate          n 92 days 19 pooled rho +0.12 p(<=) 0.854 days neg 7/18 | 31 Dec -1.00
