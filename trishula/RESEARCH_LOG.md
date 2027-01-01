@@ -3817,3 +3817,14 @@ Decisions for the user (each needs APPROVE):
     for a day the recorder joined late would keep the afternoon. bb_strad_days after-close archive (§43 (3)), Volland OOB / opening straddle on a
     late start (§44 (3); 31 Dec used the 13:33 straddle 74 as "opening"), Terrain Gamma sign vs Dan (§43 (2), waiting for shots) — all still open.
 (4) Optional (from §50): track N83 / N84 as price-only forward watch items — still waiting for a yes.
+
+## §52 · 1 Jan 2027 — daily research run #29 (scheduled; market holiday — nothing to score, nothing in the app changed)
+**No session: New Year's Day, US cash and options markets closed.** Checked: no release data-2027-01-01 (newest data-2026-12-31, scored in §51);
+trishula-state has no 1 Jan lean / unusual / skewbot / flowdays file (expected); origin/main unchanged at **v0.55.0** (21 Dec).
+**Screenshots: branch research-screens still 11, 14, 21 Dec only — all scored** → no screenshots.
+All cumulative tables (Lean A/B/D/E, F2/F3, N29/N33/N37, DT v2 + S1–S7, extremes, unusual flags, cost baseline, Terrain H1–H3, Volland as
+written, SkewBot as written, Flow view forward, 2i reads) stand exactly as in §51; no track file appended. No new ideas pre-registered or tested
+today: there is no new raw data to test them on.
+Open items carried from §51 (each still needs the user's APPROVE): (1) recorder keep-alive: 8 of the last 17 sessions lost or half lost; open the
+TRISHULA page before 09:30 ET on Fri 2 Jan; (2) refresh main's Volland / SkewBot track files from the research branch; (3) half-day save floors
+(flowdays 300 min, ladderdays 40 frames); (4) N83 / N84 price-only watch, still waiting for a yes. Next scoreable day: Fri 2 Jan 2027.
